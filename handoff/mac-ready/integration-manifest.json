@@ -2,9 +2,9 @@
  "manifest_version": "mac-ready/1.0",
  "candidate": {
   "branch": "dev/windows-tm04",
-  "sha": "d3a9bff",
+  "sha": "01a70c3",
   "rc3_frozen_ancestor": "1f645b6 (verified ancestor, untouched)",
-  "status": "RC4 development candidate (line definition: docs/management/windows/RC4-CANDIDATE.md)",
+  "status": "RC4 CANDIDATE FROZEN (TM-04 J08, 2026-11-28) - see docs/management/windows/RC4-CANDIDATE.md; freeze verification: Python 1705/0, Swift 240/0, gate 12/12",
   "windows_verified": {
    "python": "1663 passed / 3 skipped / 0 failed (full pytest re-run)",
    "gate": "12/12 PASSED",

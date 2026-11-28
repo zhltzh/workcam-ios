@@ -1342,29 +1342,37 @@
   {
    "id": "J08",
    "queue": "J",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "depends on J01 + B/C queue completion"
+   "commit": "01a70c3",
+   "tests": [
+    "freeze verification at 01a70c3: Python 1705/0, Swift 240/0 (real Windows toolchain), gate 12/12, RC3 ancestor verified, G10 perf gate PASSED, soak ladder 30s/5min/30min zero-error",
+    "docs/management/windows/RC4-CANDIDATE.md (freeze manifest + 23 named continuation slices + quarantine table)"
+   ],
+   "notes": "RC4 stable candidate FROZEN at 01a70c3; WorkCamCore 0.4.0-rc4-candidate.1; Mac batch delivery pinned in manifest; nothing in this freeze touches RC3 or the single-user product"
   },
   {
    "id": "J09",
    "queue": "J",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "RC5 experimental candidate; not a release"
+   "commit": "01a70c3",
+   "tests": [
+    "docs/management/windows/RC5-EXPERIMENTAL.md"
+   ],
+   "notes": "RC5 experimental candidate DEFINED (not a release): the promotion pool with per-capability evidence and named promotion gates (enterprise reserve, registration phase-2, OCR device pass, compare integration, C2PA applicability, W028, storage quota); individual promotion only, never batch; isolation enforced mechanically"
   },
   {
    "id": "J10",
    "queue": "J",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "continuous: unified report + matrix + pinned SHAs + Mac-ready final delivery"
+   "commit": "01a70c3",
+   "tests": [
+    "docs/management/windows/WORKCAM-WINDOWS-TECH-MARATHON-04-REPORT.md (final)",
+    "handoff/mac-ready/integration-manifest.json (pinned to freeze SHA + version)"
+   ],
+   "notes": "unified final report: inheritance, per-queue ledger, all executed tests, honest Swift-compile scoping, API contracts, RC3/RC4/RC5 SHAs, Mac intake, device-pending list, known defects/blocks, push+backup state"
   }
  ],
  "initial_counts": {
@@ -1463,6 +1471,19 @@
     "BLOCKED": 1,
     "NOT_STARTED": 2
    }
+  },
+  "sprint_4_close": {
+   "commits": [
+    "01a70c3"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 96,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 22,
+    "BLOCKED": 1
+   },
+   "rc4_frozen_at": "01a70c3",
+   "final": true
   }
  }
 }
