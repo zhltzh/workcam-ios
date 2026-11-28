@@ -1,0 +1,1762 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "TECH-MARATHON-06",
+ "created_on": "2026-11-29",
+ "baseline": {
+  "tm05_head": "528f0a5",
+  "rc4_frozen": "01a70c3",
+  "python": "1756 passed",
+  "swift": "270 tests 0 failures",
+  "tm05_final": "45/100 DV",
+  "production_defects_fixed": 7,
+  "dev_branch": "dev/windows-tm06"
+ },
+ "task_count": 150,
+ "states": [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "DESKTOP_VERIFIED",
+  "CROSS_PLATFORM_PENDING",
+  "XCODE_PENDING",
+  "DEVICE_PENDING",
+  "POC_VERIFIED",
+  "BLOCKED"
+ ],
+ "instruction": "Initial states reconciled 2026-11-29 against the TM-04/TM-05 matrices and the real code/tests. Inherited DV items cite their evidence and are NOT re-coded; I-queue inherited items re-run in every full pytest. Every state change cites a real commit + real test file. No count inflation.",
+ "tasks": [
+  {
+   "id": "A01",
+   "queue": "A",
+   "title": "v1.1 signature coverage audit",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 C01 (a57d52d)",
+   "commit": null,
+   "tests": [
+    "backend/tests/test_techlab/test_tm05_c01_sig_coverage.py (16)",
+    "docs/tech-lab/tm05-c01-signature-coverage-audit.md"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "A02",
+   "queue": "A",
+   "title": "next-version protocol candidate design",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "P0 tonight: closes the C01 gaps (gps source/fix-time/missing-reason signed coverage)"
+  },
+  {
+   "id": "A03",
+   "queue": "A",
+   "title": "CaptureContext in the candidate signed payload",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C02/C03 (7671340)",
+   "commit": null,
+   "tests": [
+    "swift CaptureContextTests 10/10 + vector tests 3/3",
+    "python parity (7)"
+   ],
+   "notes": "context exists + vectors; remaining: bind it into the v2 candidate payload"
+  },
+  {
+   "id": "A04",
+   "queue": "A",
+   "title": "Python/Swift/OpenSSL cross-language canonical serialization",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A05",
+   "queue": "A",
+   "title": "Unicode/float/-0/null/order/time-format consistency",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A06",
+   "queue": "A",
+   "title": "unknown protocol version safe-parse + sign refusal",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C02 probe",
+   "commit": null,
+   "tests": [
+    "CaptureContextVectorTests.test_unknown_schema_refused_via_the_probe"
+   ],
+   "notes": "probe exists for contexts; generalize to the evidence protocol"
+  },
+  {
+   "id": "A07",
+   "queue": "A",
+   "title": "legacy v1/v1.1 read/verify/export compatibility",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A08",
+   "queue": "A",
+   "title": "signature coverage matrix: original/location/time/device/project",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A09",
+   "queue": "A",
+   "title": "annotation/measurement/derivative verifiable relations",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A10",
+   "queue": "A",
+   "title": "Merkle tree + inclusion proofs + batch verification",
+   "state": "IN_PROGRESS",
+   "inherits": "chain fields (seq/prev_hash) are signed since v1",
+   "commit": null,
+   "tests": [
+    "canonical_payload covers sequence_number+previous_record_hash"
+   ],
+   "notes": "chain substrate exists; Merkle candidate is new work"
+  },
+  {
+   "id": "A11",
+   "queue": "A",
+   "title": "signing checkpoints, chain head/tail, missing-record detection",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A12",
+   "queue": "A",
+   "title": "external checkpoint candidates + local truncation limits",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A13",
+   "queue": "A",
+   "title": "cross-device/project wrong-association detection",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "A14",
+   "queue": "A",
+   "title": "W018 expansion: new+old protocols + per-field tamper",
+   "state": "IN_PROGRESS",
+   "inherits": "W018 verifier (TM-03 D09)",
+   "commit": null,
+   "tests": [
+    "backend/tools/web_verifier.py (4) + real browser run"
+   ],
+   "notes": "verifier exists for v1.x; expansion targets the v2 candidate + per-field tamper matrix"
+  },
+  {
+   "id": "A15",
+   "queue": "A",
+   "title": "deliver protocol candidate + vectors + Swift SDK + Mac notes",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B01",
+   "queue": "B",
+   "title": "server-signed time anchors deepening",
+   "state": "IN_PROGRESS",
+   "inherits": "time_anchor service (W003 DV)",
+   "commit": null,
+   "tests": [
+    "app/services/time_anchor.py + api/time_anchor.py"
+   ],
+   "notes": "anchor service verified; deepening = RTT/uncertainty + monotonic mapping work"
+  },
+  {
+   "id": "B02",
+   "queue": "B",
+   "title": "RTT + time-uncertainty interval computation",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B03",
+   "queue": "B",
+   "title": "monotonic clock <-> system time mapping",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B04",
+   "queue": "B",
+   "title": "restart invalidates old monotonic mapping",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B05",
+   "queue": "B",
+   "title": "system clock rollback detection",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B06",
+   "queue": "B",
+   "title": "large forward clock jump detection",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B07",
+   "queue": "B",
+   "title": "timezone/DST change isolation",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B08",
+   "queue": "B",
+   "title": "long-offline time trust states",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B09",
+   "queue": "B",
+   "title": "location snapshot monotonic aging",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C03 (7671340)",
+   "commit": null,
+   "tests": [
+    "LocationSnapshotPolicy fresh/acceptable/stale ladder + monotone burst"
+   ],
+   "notes": "aging ladder delivered; adds configurable thresholds + jump/speed advisories"
+  },
+  {
+   "id": "B10",
+   "queue": "B",
+   "title": "location source/authorization/quality classification",
+   "state": "IN_PROGRESS",
+   "inherits": "LocationQuality (TM60) + timegeo trust",
+   "commit": null,
+   "tests": [
+    "WorkCamLocation/LocationQuality.swift"
+   ],
+   "notes": "classification exists at model level; formalize authorization tiers"
+  },
+  {
+   "id": "B11",
+   "queue": "B",
+   "title": "stale/missing/negative-accuracy/illegal-coordinate handling",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C02 signing gate",
+   "commit": null,
+   "tests": [
+    "CaptureContextTests refusals (negative accuracy, ranges)"
+   ],
+   "notes": "all four refusal classes named + tested; consolidated audit record remains"
+  },
+  {
+   "id": "B12",
+   "queue": "B",
+   "title": "simulated location + external accessory source marking",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B13",
+   "queue": "B",
+   "title": "burst snapshot isolation + consistency checks",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C03 burst monotone",
+   "commit": null,
+   "tests": [
+    "burst vectors (10/40/70/100s)"
+   ],
+   "notes": "isolation delivered; adds consistency-drift checks between shots"
+  },
+  {
+   "id": "B14",
+   "queue": "B",
+   "title": "coordinate distance/jump/speed quality advisories",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "B15",
+   "queue": "B",
+   "title": "TimeLocationCore package + vectors + device-data import tool",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "C01",
+   "queue": "C",
+   "title": "device lifecycle audit (register/bind/authenticate)",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity (W009)",
+   "commit": null,
+   "tests": [
+    "enroll/revoke/suspend/resume/rotate suites in full pytest"
+   ],
+   "notes": "lifecycle implemented + tested; written audit record remains"
+  },
+  {
+   "id": "C02",
+   "queue": "C",
+   "title": "key rotation + historical pubkey verification",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity.rotate_key",
+   "commit": null,
+   "tests": [
+    "rotation tests in full pytest"
+   ],
+   "notes": "rotation exists; historical-pubkey verification record remains"
+  },
+  {
+   "id": "C03",
+   "queue": "C",
+   "title": "revocation/suspend/re-register",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity.revoke/suspend/resume",
+   "commit": null,
+   "tests": [
+    "revoke kills outstanding challenges; suspend/resume suites green"
+   ],
+   "notes": "implemented; re-register flow drill remains"
+  },
+  {
+   "id": "C04",
+   "queue": "C",
+   "title": "App Attest challenge single-consume",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 (999be3f)",
+   "commit": null,
+   "tests": [
+    "tests/test_app_attest.py challenge_already_used"
+   ],
+   "notes": "single-use proven; concurrent-consume race test remains"
+  },
+  {
+   "id": "C05",
+   "queue": "C",
+   "title": "challenge expiry/duplicate-submit/concurrency guards",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07",
+   "commit": null,
+   "tests": [
+    "tests/test_app_attest.py challenge_expired"
+   ],
+   "notes": "expiry + single-use exist; concurrency race + duplicate-submit drills remain"
+  },
+  {
+   "id": "C06",
+   "queue": "C",
+   "title": "App Attest cert-chain verification candidate",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 contract (contract-only step)",
+   "commit": null,
+   "tests": [
+    "verification_contract() cert_chain step"
+   ],
+   "notes": "candidate = verifier-side design doc + fixture harness (Apple root stays with verifier)"
+  },
+  {
+   "id": "C07",
+   "queue": "C",
+   "title": "nonce/AppID/environment/pubkey binding verification",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07",
+   "commit": null,
+   "tests": [
+    "nonce_recompute/key_id/environment steps in the contract"
+   ],
+   "notes": "binding steps defined in contract; server checks against them remain"
+  },
+  {
+   "id": "C08",
+   "queue": "C",
+   "title": "assertion counter concurrency + rollback guards",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 counters",
+   "commit": null,
+   "tests": [
+    "tests/test_app_attest.py replay/rollback refusals"
+   ],
+   "notes": "single-threaded proof done; concurrent-update race remains"
+  },
+  {
+   "id": "C09",
+   "queue": "C",
+   "title": "production/development environment isolation",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 environment_check",
+   "commit": null,
+   "tests": [
+    "environment_mismatch refusals tested"
+   ],
+   "notes": "isolation enforced; env pinned in stored attest state e2e remains"
+  },
+  {
+   "id": "C10",
+   "queue": "C",
+   "title": "trust roots + configuration + rotation strategy",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "C11",
+   "queue": "C",
+   "title": "App Attest server real-HTTP endpoints",
+   "state": "IN_PROGRESS",
+   "inherits": "challenge infra + TM-05 stores",
+   "commit": null,
+   "tests": [
+    "tests/test_app_attest.py (15)"
+   ],
+   "notes": "stores + contract exist; FastAPI routes wiring them remain"
+  },
+  {
+   "id": "C12",
+   "queue": "C",
+   "title": "SE signing key <-> App Attest identity binding candidate",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "C13",
+   "queue": "C",
+   "title": "honest missing/failed/revoked attestation states",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "C14",
+   "queue": "C",
+   "title": "independent test matrix: identity/signature/integrity/server",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "C15",
+   "queue": "C",
+   "title": "Mac App Attest integration kit + contract + vectors + triage tools",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "D01",
+   "queue": "D",
+   "title": "unified coordinate systems/units/matrices",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "D02",
+   "queue": "D",
+   "title": "two-point distance + error propagation",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py distance_3d + error propagation x4"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D03",
+   "queue": "D",
+   "title": "horizontal/vertical distance + height difference",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py horizontal_and_vertical"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D04",
+   "queue": "D",
+   "title": "multi-segment + closed paths",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py polyline"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D05",
+   "queue": "D",
+   "title": "angles/slopes/tilt",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py angle_between/slope"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D06",
+   "queue": "D",
+   "title": "parallelism/plumb/direction comparison",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py plumb + deviation_from_vertical"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D07",
+   "queue": "D",
+   "title": "irregular polygon area",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py shoelace/concave/3d-area"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D08",
+   "queue": "D",
+   "title": "coplanarity/self-intersection/degeneracy",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py coplanar/self-intersection/degenerate"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "D09",
+   "queue": "D",
+   "title": "robust plane fitting + outlier filtering",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 RANSAC tests",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py plane fitting/RANSAC"
+   ],
+   "notes": "exists; rejection-order determinism + robustness metrics remain"
+  },
+  {
+   "id": "D10",
+   "queue": "D",
+   "title": "wall/floor flatness experiment",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "D11",
+   "queue": "D",
+   "title": "point-cloud downsampling + spatial index",
+   "state": "IN_PROGRESS",
+   "inherits": "TM21 pointcloud",
+   "commit": null,
+   "tests": [
+    "test_tm21_pointcloud.py"
+   ],
+   "notes": "filtering exists; voxel + spatial index remain"
+  },
+  {
+   "id": "D12",
+   "queue": "D",
+   "title": "simple volume PoC + applicable-geometry conditions",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 volume suite",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py volumes"
+   ],
+   "notes": "EXPERIMENTAL labels enforced; conditions writeup remains"
+  },
+  {
+   "id": "D13",
+   "queue": "D",
+   "title": "raw points/reference plane/algorithm version records",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "D14",
+   "queue": "D",
+   "title": "three-source calibration statistics",
+   "state": "IN_PROGRESS",
+   "inherits": "E15 per-mode profiles",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py repeatability/uncalibrated"
+   ],
+   "notes": "per-mode profiles exist; statistics engine remains"
+  },
+  {
+   "id": "D15",
+   "queue": "D",
+   "title": "MeasurementCore SDK + CSV tools + device-data import",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E01",
+   "queue": "E",
+   "title": "EXIF 8 orientations + coordinate mapping",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C02",
+   "commit": null,
+   "tests": [
+    "test_m03_c01_c02_exif_extremes.py (56 subset)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E02",
+   "queue": "E",
+   "title": "original<->thumbnail coordinate transforms",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E03",
+   "queue": "E",
+   "title": "blur detection",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "commit": null,
+   "tests": [
+    "test_m03_c04_c05_photo_quality.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E04",
+   "queue": "E",
+   "title": "over/under-exposure + low contrast",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "commit": null,
+   "tests": [
+    "test_m03_c04_c05_photo_quality.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E05",
+   "queue": "E",
+   "title": "perceptual hash + near-duplicate retrieval",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C05",
+   "commit": null,
+   "tests": [
+    "test_m03_c04_c05_photo_quality.py aHash/dHash"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E06",
+   "queue": "E",
+   "title": "Before/After registration deepening",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E07 (0b841ce)",
+   "commit": null,
+   "tests": [
+    "test_tm04_e07_registration_poc.py (19)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E07",
+   "queue": "E",
+   "title": "registration error + failure judgment",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E07 refusals",
+   "commit": null,
+   "tests": [
+    "low_peak_sharpness/low_ncc_score named refusals"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E08",
+   "queue": "E",
+   "title": "manual align/rotate/scale correction model",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E08",
+   "commit": null,
+   "tests": [
+    "CompareLogicTests 9/9"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E09",
+   "queue": "E",
+   "title": "offline OCR candidates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E09 (d5296d7)",
+   "commit": null,
+   "tests": [
+    "OCRContractTests 9/9 + ocr parity 11 + 108 samples"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E10",
+   "queue": "E",
+   "title": "nameplate model/serial field extraction candidates",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E11",
+   "queue": "E",
+   "title": "photo text index + offline search",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E12",
+   "queue": "E",
+   "title": "scene classification research candidate",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E13",
+   "queue": "E",
+   "title": "face/plate/sensitive-area redaction",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C09",
+   "commit": null,
+   "tests": [
+    "test_m03_c09_privacy.py (9)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "E14",
+   "queue": "E",
+   "title": "license-clean eval set + failure library",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "E15",
+   "queue": "E",
+   "title": "ImageCore + OCR interface + registration + eval report",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "F01",
+   "queue": "F",
+   "title": "atomic transactions: original/evidence/project",
+   "state": "IN_PROGRESS",
+   "inherits": "W008 + TM-05 F02/F03",
+   "commit": null,
+   "tests": [
+    "test_tm05_f02_f03_midflight.py"
+   ],
+   "notes": "per-op atomicity + midflight states proven; local-tx consolidation record remains"
+  },
+  {
+   "id": "F02",
+   "queue": "F",
+   "title": "interrupt recovery state machine",
+   "state": "IN_PROGRESS",
+   "inherits": "TM32 crash recovery",
+   "commit": null,
+   "tests": [
+    "test_tm32_crash_recovery.py (14)"
+   ],
+   "notes": "restart recovery proven; writeup remains"
+  },
+  {
+   "id": "F03",
+   "queue": "F",
+   "title": "incremental evidence index",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 F03 evidence_scan",
+   "commit": null,
+   "tests": [
+    "techlab/evidence_scan + scan-cost profile"
+   ],
+   "notes": "snapshot/delta delivered; PhotoIndex unification remains"
+  },
+  {
+   "id": "F04",
+   "queue": "F",
+   "title": "orphan record identification + safe recovery",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "F05",
+   "queue": "F",
+   "title": "outbox persistence",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 B01 OutboxEngine",
+   "commit": null,
+   "tests": [
+    "OutboxRuleTests 7/7"
+   ],
+   "notes": "engine + memory store green; file-backed adapter remains"
+  },
+  {
+   "id": "F06",
+   "queue": "F",
+   "title": "dependency graph + independent task scheduling",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 C09",
+   "commit": null,
+   "tests": [
+    "SyncSchedulerTests 6/6"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F07",
+   "queue": "F",
+   "title": "field-level conflict detection",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B03",
+   "commit": null,
+   "tests": [
+    "FieldDiffTests 8/8"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F08",
+   "queue": "F",
+   "title": "keepLocal/takeServer/manualMerge/deferred",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B02",
+   "commit": null,
+   "tests": [
+    "ConflictResolutionTests 7/7"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F09",
+   "queue": "F",
+   "title": "post-resolution new op ids + intent audit",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B04",
+   "commit": null,
+   "tests": [
+    "IntentImportTests (supersession subset)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F10",
+   "queue": "F",
+   "title": "cursors/filters/atomic commit",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B10 + B13",
+   "commit": null,
+   "tests": [
+    "SyncBookkeepingTests cursor cases + B13 7/7"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F11",
+   "queue": "F",
+   "title": "resumable upload/expiry/chunk verification",
+   "state": "IN_PROGRESS",
+   "inherits": "TM35 + TM91",
+   "commit": null,
+   "tests": [
+    "test_tm91_weak_network.py (7)"
+   ],
+   "notes": "restart/partial/dup proven; expiry/cancel matrix remains"
+  },
+  {
+   "id": "F12",
+   "queue": "F",
+   "title": "ACK-loss idempotent recovery",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 F04/F05",
+   "commit": null,
+   "tests": [
+    "test_tm05_f04_f05_f07.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F13",
+   "queue": "F",
+   "title": "cancel/timeout/Retry-After/classification",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B11/B12",
+   "commit": null,
+   "tests": [
+    "SyncRecoveryTests 9/9"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F14",
+   "queue": "F",
+   "title": "cross-version migration + backup + restore",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "upgrade matrix v1..v15",
+   "commit": null,
+   "tests": [
+    "test_tm93_upgrade_matrix.py (20) + backup suites"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "F15",
+   "queue": "F",
+   "title": "StorageCore/SyncCore + real-HTTP + fault-injection report",
+   "state": "IN_PROGRESS",
+   "inherits": "B15 SDK doc",
+   "commit": null,
+   "tests": [
+    "docs/tech-lab/tm04-b15-sync-sdk.md + suites"
+   ],
+   "notes": "core packaging record remains"
+  },
+  {
+   "id": "G01",
+   "queue": "G",
+   "title": "general project template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G02",
+   "queue": "G",
+   "title": "site inspection template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G03",
+   "queue": "G",
+   "title": "equipment installation acceptance template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G04",
+   "queue": "G",
+   "title": "facility maintenance template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G05",
+   "queue": "G",
+   "title": "roof/exterior inspection template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G06",
+   "queue": "G",
+   "title": "MEP inspection template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G07",
+   "queue": "G",
+   "title": "defect record template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01+B04",
+   "commit": null,
+   "tests": [
+    "test_m03_b04_b06_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G08",
+   "queue": "G",
+   "title": "progress record template",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G09",
+   "queue": "G",
+   "title": "conditional fields/dynamic forms/required rules",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B02/B03 + TM-04 D04",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py + D04 matrix"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G10",
+   "queue": "G",
+   "title": "area/floor/room/device location model",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 D07",
+   "commit": null,
+   "tests": [
+    "LocationModelTests 11/11 + parity 12"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G11",
+   "queue": "G",
+   "title": "deadlines/severity/ownership",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B04",
+   "commit": null,
+   "tests": [
+    "test_m03_b04_b06_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G12",
+   "queue": "G",
+   "title": "B/P/A photos + history",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B08",
+   "commit": null,
+   "tests": [
+    "test_tm04_b08_role_matrix.py (5)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G13",
+   "queue": "G",
+   "title": "activity timeline + daily log candidates",
+   "state": "IN_PROGRESS",
+   "inherits": "B11 digest + event log",
+   "commit": null,
+   "tests": [
+    "test_m03_b09_b11_business.py"
+   ],
+   "notes": "digest substrate inherited; aggregation remains"
+  },
+  {
+   "id": "G14",
+   "queue": "G",
+   "title": "asset records + nameplates + maintenance candidates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B09",
+   "commit": null,
+   "tests": [
+    "test_m03_b09_b11_business.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "G15",
+   "queue": "G",
+   "title": "unified business Models/ViewModels + e2e samples",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamBusiness.swift",
+   "commit": null,
+   "tests": [
+    "BusinessRuleTests 11 + EvidenceMatrix 9"
+   ],
+   "notes": "ViewModel packaging + e2e sample remains"
+  },
+  {
+   "id": "H01",
+   "queue": "H",
+   "title": "Site Photo Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H02",
+   "queue": "H",
+   "title": "Inspection Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H03",
+   "queue": "H",
+   "title": "Defect Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H04",
+   "queue": "H",
+   "title": "Before/After Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H05",
+   "queue": "H",
+   "title": "Measurement Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H06",
+   "queue": "H",
+   "title": "Evidence Report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H07",
+   "queue": "H",
+   "title": "A4 + Letter dual layout",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06 (12 samples)",
+   "commit": null,
+   "tests": [
+    "test_m03_d06_report_types.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H08",
+   "queue": "H",
+   "title": "complex pagination/long notes/many photos",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D07",
+   "commit": null,
+   "tests": [
+    "test_m03_d07_d08_pagination_branding.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H09",
+   "queue": "H",
+   "title": "logo/report-id/template config",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D08",
+   "commit": null,
+   "tests": [
+    "test_m03_d07_d08_pagination_branding.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H10",
+   "queue": "H",
+   "title": "PDF evidence references + verification info",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "evpack/PDF suites",
+   "commit": null,
+   "tests": [
+    "report family regression"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H11",
+   "queue": "H",
+   "title": "Evidence ZIP V2 + manifest",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D04",
+   "commit": null,
+   "tests": [
+    "test_m03_d04_evpack_v2.py (11)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H12",
+   "queue": "H",
+   "title": "ZIP64 streaming + memory budget",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D05",
+   "commit": null,
+   "tests": [
+    "test_m03_d05_streaming_zip.py (8)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H13",
+   "queue": "H",
+   "title": "offline browser verifier + readable report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D09 W018",
+   "commit": null,
+   "tests": [
+    "web_verifier.py (4) + real browser run"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "H14",
+   "queue": "H",
+   "title": "C2PA/RFC3161/long-term experiments",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 D01/D02/D03",
+   "commit": null,
+   "tests": [
+    "test_m03_d02_tsa.py (7) + test_m03_d03_long_term.py (14) + c2pa-poc"
+   ],
+   "notes": "all three verified in isolation; combined sign-off remains"
+  },
+  {
+   "id": "H15",
+   "queue": "H",
+   "title": "ReportCore/ZIPCore + 12+ real samples",
+   "state": "IN_PROGRESS",
+   "inherits": "D06 twelve-sample suite",
+   "commit": null,
+   "tests": [
+    "12 PDF samples generated + verified"
+   ],
+   "notes": "core packaging record remains"
+  },
+  {
+   "id": "I01",
+   "queue": "I",
+   "title": "100k metadata scale",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F01",
+   "commit": null,
+   "tests": [
+    "test_m03_f01_f02_perf.py + perf_baseline.json"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I02",
+   "queue": "I",
+   "title": "10k photo index/search",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F02 + TM-04 F03",
+   "commit": null,
+   "tests": [
+    "perf suites + scan-cost profile"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I03",
+   "queue": "I",
+   "title": "multi-client concurrency",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B13",
+   "commit": null,
+   "tests": [
+    "test_tm04_b13_multiclient.py (7, twice)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I04",
+   "queue": "I",
+   "title": "SQLite lock contention",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F08 + TM45",
+   "commit": null,
+   "tests": [
+    "test_m03_f08_races.py + test_tm45_fault_injection.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I05",
+   "queue": "I",
+   "title": "process kill mid-write",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM32 + TM-05 F-queue",
+   "commit": null,
+   "tests": [
+    "test_tm32_crash_recovery.py + F02-F05 suites"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I06",
+   "queue": "I",
+   "title": "disk-full/permission faults",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM45 + TM-04 G08",
+   "commit": null,
+   "tests": [
+    "fault-injection suites"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I07",
+   "queue": "I",
+   "title": "network flap/throttle",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM91 + TM-05 F06",
+   "commit": null,
+   "tests": [
+    "test_tm91_weak_network.py + FlappingConvergenceTests 3/3"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I08",
+   "queue": "I",
+   "title": "server restart + ACK loss",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM91 + TM-05 F04/F05",
+   "commit": null,
+   "tests": [
+    "restart survival + all-duplicate replays"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I09",
+   "queue": "I",
+   "title": "upload expiry + duplicate chunks",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM35/TM91",
+   "commit": null,
+   "tests": [
+    "weak-network partial/dup-chunk/resume cases"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I10",
+   "queue": "I",
+   "title": "parser + ZIP security fuzz",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM44 + gate",
+   "commit": null,
+   "tests": [
+    "test_tm44_parser_fuzz.py + gate ZIP safety"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I11",
+   "queue": "I",
+   "title": "signature tamper/replay/identity misbinding",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C01 + F02 guards",
+   "commit": null,
+   "tests": [
+    "tm05_c01_sig_coverage.py + midflight binding guards"
+   ],
+   "notes": "tamper + cross-photo misbinding proven; identity-misbinding expansion remains"
+  },
+  {
+   "id": "I12",
+   "queue": "I",
+   "title": "cross-user + tenant isolation",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B13 + H10 gate",
+   "commit": null,
+   "tests": [
+    "isolation cases + tenant gate tests"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I13",
+   "queue": "I",
+   "title": "tiered soak",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 G07",
+   "commit": null,
+   "tests": [
+    "soak ladder 30s/5min/30min zero-error"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I14",
+   "queue": "I",
+   "title": "memory budgets",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "F06 + CacheBudgetTests",
+   "commit": null,
+   "tests": [
+    "streaming suites + budget matrix"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "I15",
+   "queue": "I",
+   "title": "defect regression library + baselines + auto gates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "7 defects + baselines",
+   "commit": null,
+   "tests": [
+    "feature-suite regressions + perf_regression_gate.py"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "J01",
+   "queue": "J",
+   "title": "TM-05 remainder reconciliation",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 45/100",
+   "commit": null,
+   "tests": [
+    "TECH-MARATHON-05-STATUS.json"
+   ],
+   "notes": "55 named slices folded into this matrix at init"
+  },
+  {
+   "id": "J02",
+   "queue": "J",
+   "title": "TM-04 remainder reconciliation",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 103/120",
+   "commit": null,
+   "tests": [
+    "TECH-MARATHON-04-STATUS.json"
+   ],
+   "notes": "17 slices remain; cited, not re-coded"
+  },
+  {
+   "id": "J03",
+   "queue": "J",
+   "title": "RC4 freeze + RC5 pool maintenance",
+   "state": "IN_PROGRESS",
+   "inherits": "RC4 01a70c3 + RC5 doc",
+   "commit": null,
+   "tests": [
+    "ancestor verified; RC5-EXPERIMENTAL.md"
+   ],
+   "notes": "continuous; re-verify at close"
+  },
+  {
+   "id": "J04",
+   "queue": "J",
+   "title": "RC6 experimental pool",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "J05",
+   "queue": "J",
+   "title": "WorkCamCore modularization",
+   "state": "IN_PROGRESS",
+   "inherits": "8 targets, no cycles",
+   "commit": null,
+   "tests": [
+    "swift build real toolchain"
+   ],
+   "notes": "audit record + cycle gate remain"
+  },
+  {
+   "id": "J06",
+   "queue": "J",
+   "title": "public API compatibility + version management",
+   "state": "IN_PROGRESS",
+   "inherits": "j02_version_lock",
+   "commit": null,
+   "tests": [
+    "j02_version_lock.py"
+   ],
+   "notes": "exported-symbol diff tool remains"
+  },
+  {
+   "id": "J07",
+   "queue": "J",
+   "title": "one-command Swift intake",
+   "state": "IN_PROGRESS",
+   "inherits": "mac-intake-onecommand.sh",
+   "commit": null,
+   "tests": [
+    "4-step runner"
+   ],
+   "notes": "CROSS_PLATFORM_PENDING until Mac runs it"
+  },
+  {
+   "id": "J08",
+   "queue": "J",
+   "title": "Mac Ready manifest + pinned SHAs",
+   "state": "IN_PROGRESS",
+   "inherits": "manifest (14 components)",
+   "commit": null,
+   "tests": [
+    "pinned to RC4 + 0.4.0-rc4-candidate.1"
+   ],
+   "notes": "continuous re-pin"
+  },
+  {
+   "id": "J09",
+   "queue": "J",
+   "title": "English strings/glossary/international units",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 I07",
+   "commit": null,
+   "tests": [
+    "ui_glossary_check.py (171 literals)"
+   ],
+   "notes": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "id": "J10",
+   "queue": "J",
+   "title": "accessibility + outdoor high-contrast spec",
+   "state": "IN_PROGRESS",
+   "inherits": "WCAG AA + a11y ids",
+   "commit": null,
+   "tests": [
+    "UIGoldenBaseline"
+   ],
+   "notes": "consolidated spec doc remains"
+  },
+  {
+   "id": "J11",
+   "queue": "J",
+   "title": "Free/Pro/Team entitlement candidates",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 I01/I02/I03",
+   "commit": null,
+   "tests": [
+    "EntitlementsTests 11 + StoreAdapterTests 9"
+   ],
+   "notes": "review packaging remains"
+  },
+  {
+   "id": "J12",
+   "queue": "J",
+   "title": "tenant/enterprise experiments",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamEnterprise quarantine",
+   "commit": null,
+   "tests": [
+    "EnterpriseReserve suites 37 tests"
+   ],
+   "notes": "experimental, quarantined"
+  },
+  {
+   "id": "J13",
+   "queue": "J",
+   "title": "Docker/local deploy/backup/ops diagnostics",
+   "state": "IN_PROGRESS",
+   "inherits": "W027 + backup_v2",
+   "commit": null,
+   "tests": [
+    "backup suites"
+   ],
+   "notes": "Docker BLOCKED; health-check surface + deploy-test script remain"
+  },
+  {
+   "id": "J14",
+   "queue": "J",
+   "title": "SBOM/licenses/privacy/App Store checklist",
+   "state": "IN_PROGRESS",
+   "inherits": "TM04-SBOM + I06 + I10",
+   "commit": null,
+   "tests": [
+    "OSV scan 0 vulns; inventory; checklist"
+   ],
+   "notes": "refresh at close"
+  },
+  {
+   "id": "J15",
+   "queue": "J",
+   "title": "final clean-clone acceptance",
+   "state": "IN_PROGRESS",
+   "inherits": "J07 drill (TM-03 8d79c20)",
+   "commit": null,
+   "tests": [
+    "historical fresh-clone proof"
+   ],
+   "notes": "re-run against TM-06 line at close"
+  }
+ ],
+ "initial_counts": {
+  "DESKTOP_VERIFIED": 66,
+  "IN_PROGRESS": 48,
+  "NOT_STARTED": 36
+ }
+}
