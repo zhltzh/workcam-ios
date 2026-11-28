@@ -16,6 +16,7 @@ from app.api.reports import router as reports_router
 from app.api.inspection import router as inspection_router
 from app.api.photo_batch import router as photo_batch_router
 from app.api.storage import router as storage_router
+from app.api.attest import router as attest_router
 from app.services.security_config import check_startup_security
 
 logging.basicConfig(level=logging.INFO)
@@ -57,6 +58,7 @@ app.include_router(mvp_router)      # /api/v1 business surface (W006)
 app.include_router(originals_router)  # /api/v1 originals (W007)
 app.include_router(sync_router)     # /api/v1/sync (W008)
 app.include_router(device_admin_router)  # /api/v1/devices (W009)
+app.include_router(attest_router)      # /api/v1/attest (TM-06 C11, RC6 candidate)
 app.include_router(derivatives_router)  # /api/v1 derivatives (W011)
 app.include_router(reports_router)    # /api/v1 reports (W012)
 app.include_router(inspection_router)  # /api/v1 annotations+issues (W013)

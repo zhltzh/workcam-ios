@@ -577,6 +577,20 @@ CREATE TABLE IF NOT EXISTS mvp_photo_exports (
     CREATE INDEX IF NOT EXISTS idx_sync_events_owner
         ON mvp_sync_events(owner_token, seq ASC);
     """,
+    # v16 (TM-06 C11): App Attest server-side state. attest_state
+    # vocabulary is DELIBERATELY 'server_checks_passed' - never
+    # 'apple_attested' (the cert-chain check runs where the Apple
+    # root cert lives; see app/api/attest.py).
+    16: """
+    CREATE TABLE IF NOT EXISTS mvp_attest_state (
+        key_hash       TEXT PRIMARY KEY,
+        attest_state   TEXT NOT NULL CHECK (attest_state IN
+                          ('server_checks_passed')),
+        environment    TEXT NOT NULL CHECK (environment IN
+                          ('production', 'sandbox')),
+        created_at     TEXT NOT NULL
+    );
+    """,
 }
 
 _write_lock = threading.Lock()
