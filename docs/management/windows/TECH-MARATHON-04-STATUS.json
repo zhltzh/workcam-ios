@@ -1029,13 +1029,13 @@
   {
    "id": "G10",
    "queue": "G",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 F10 (perf_baseline.json)",
-   "commit": "79933e4",
+   "commit": "38b7383",
    "tests": [
-    "backend/tools/perf_baseline.json"
+    "backend/tools/perf_regression_gate.py - FIRST RUN PASSED (errors=0, p50 174ms vs 438 limit, ops 6.00 vs 2.33 floor, monotone growth)"
    ],
-   "notes": "baseline exists; automated P50/P95/P99 regression comparison gate pending"
+   "notes": "repeatable regression gate: errors + monotone growth are HARD functional gates; p50 in a 2.5x noise envelope (relative, never absolute - two-flakes rule generalized to perf); ops/s collapse floor; DESKTOP labels re-asserted"
   },
   {
    "id": "H01",
@@ -1086,11 +1086,13 @@
   {
    "id": "H05",
    "queue": "H",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "enterprise reserve, isolated"
+   "commit": "589476f",
+   "tests": [
+    "swift SharingBrandingBackupIsolationTests (subset, REAL)"
+   ],
+   "notes": "share grants: owner seat not shareable, revoke terminal + named, effective role = strongest ACTIVE grant; H queue 10/10"
   },
   {
    "id": "H06",
@@ -1118,29 +1120,35 @@
   {
    "id": "H08",
    "queue": "H",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "enterprise reserve, isolated"
+   "commit": "589476f",
+   "tests": [
+    "swift SharingBrandingBackupIsolationTests (subset, REAL)"
+   ],
+   "notes": "org branding validated at set-boundary (lowercase-64hex digest, #RRGGBB, footer<=300) - a broken upload cannot poison every report"
   },
   {
    "id": "H09",
    "queue": "H",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 G06 design notes only",
-   "commit": null,
-   "tests": [],
-   "notes": "enterprise reserve, isolated"
+   "commit": "589476f",
+   "tests": [
+    "swift SharingBrandingBackupIsolationTests (subset, REAL)"
+   ],
+   "notes": "org backup/portability: digest verify-then-restore named refusal; manifest counts reconcile EXACTLY per field (silent drops/dupes refused)"
   },
   {
    "id": "H10",
    "queue": "H",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "enterprise reserve, isolated"
+   "commit": "589476f",
+   "tests": [
+    "swift SharingBrandingBackupIsolationTests (subset, REAL)"
+   ],
+   "notes": "tenant isolation gate model: cross-tenant refuse-as-NOT-FOUND (mirrors B13), listings drop foreign rows entirely (no existence leaks)"
   },
   {
    "id": "I01",
@@ -1167,11 +1175,13 @@
   {
    "id": "I03",
    "queue": "I",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "StoreKit 2 adapter protocol; real purchases stay Mac"
+   "commit": "76430c8",
+   "tests": [
+    "swift StoreAdapterTests 9/9 (REAL execution)"
+   ],
+   "notes": "StoreKit 2 seam: PurchaseStore protocol (entitlements/purchase-with-requestID/restore) + resolver fuse; broken receipt states NEVER grant (inconsistentFreeze), real purchases stay Mac; scripted double pins requestID idempotency (no double charge)"
   },
   {
    "id": "I04",
@@ -1437,6 +1447,21 @@
     "IN_PROGRESS": 24,
     "NOT_STARTED": 7,
     "BLOCKED": 1
+   }
+  },
+  "sprint_4": {
+   "commits": [
+    "a90b4ad",
+    "76430c8",
+    "589476f",
+    "38b7383"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 93,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 23,
+    "BLOCKED": 1,
+    "NOT_STARTED": 2
    }
   }
  }
