@@ -514,11 +514,13 @@
    "id": "C13",
    "queue": "C",
    "title": "honest missing/failed/revoked attestation states",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "HEAD",
+   "tests": [
+    "swift AttestationDisplayTests 7/7 (REAL, run twice)"
+   ],
+   "notes": "honest display model mirroring the C11 CHECK-constrained vocabulary; two-sided copy; claims kept distinct; future server states degrade to none; invariant executable over the copy"
   },
   {
    "id": "C14",
@@ -1809,6 +1811,13 @@
    "counts": {
     "DESKTOP_VERIFIED": 81,
     "NOT_STARTED": 26,
+    "IN_PROGRESS": 43
+   }
+  },
+  "night_sprint_3": {
+   "counts": {
+    "DESKTOP_VERIFIED": 82,
+    "NOT_STARTED": 25,
     "IN_PROGRESS": 43
    }
   }
