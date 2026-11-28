@@ -272,11 +272,13 @@
    "id": "B07",
    "queue": "B",
    "title": "timezone/DST change isolation",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "HEAD",
+   "tests": [
+    "swift TimezoneIsolationTests 8/8 (REAL, run twice)"
+   ],
+   "notes": "instants are the only comparison currency; DST transitions never fake or reorder history; offsets are display data with two-sided annotation copy"
   },
   {
    "id": "B08",
@@ -1818,6 +1820,13 @@
    "counts": {
     "DESKTOP_VERIFIED": 82,
     "NOT_STARTED": 25,
+    "IN_PROGRESS": 43
+   }
+  },
+  "night_sprint_4": {
+   "counts": {
+    "DESKTOP_VERIFIED": 83,
+    "NOT_STARTED": 24,
     "IN_PROGRESS": 43
    }
   }
