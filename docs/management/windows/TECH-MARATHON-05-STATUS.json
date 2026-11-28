@@ -300,28 +300,38 @@
    "id": "C01",
    "queue": "C",
    "title": "audit which fields the evidence signature actually covers",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "read signature_payload construction + enumerate covered fields; emit the coverage record"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "a57d52d",
+   "tests": [
+    "backend/tests/test_techlab/test_tm05_c01_sig_coverage.py (16)",
+    "docs/tech-lab/tm05-c01-signature-coverage-audit.md"
+   ],
+   "notes": "EXECUTABLE audit: tamper-test per FIELD_ORDER field proves the signed bytes change; signature/public_key proven out-of-payload; gaps routed to C04 (gps source/fix-time unsigned in v1.1; both timestamps device-claimed - signature proves consistency not truth; key-tamper detection indirect via chain+registry)"
   },
   {
    "id": "C02",
    "queue": "C",
    "title": "versioned CaptureContext (id, sample time, coords, accuracy, source, missing-reason)",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "Mac KEY-03 needs this FIRST - top of tonight's C queue"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "7671340",
+   "tests": [
+    "swift CaptureContextTests 10/10 + CaptureContextVectorTests 3/3 (REAL Windows execution)",
+    "backend/tests/test_techlab/test_tm05_capture_context_parity.py (7)",
+    "test-vectors/capture/capture-context-vectors.json (16 shared cases)"
+   ],
+   "notes": "KEY-03 batch 1: capture-context/1 wire schema - photo id, capture session (burst isolation), device-claimed sample time with explicit trust label, location present OR missing-with-reason (never zeros/silent nil), reported device model; forward-compat: unknown schemas PARSE but are REFUSED for signing; all signing-gate refusals named; dual-language vector contract cannot drift"
   },
   {
    "id": "C03",
    "queue": "C",
    "title": "capture-time location snapshot pinning, expiry, burst isolation, cross-language vectors",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "depends on C02; feeds the new evidence protocol"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "7671340",
+   "tests": [
+    "swift CaptureContextVectorTests (burst monotone) + Python parity TestBurstIsolation",
+    "shared vectors: freshness ladder fresh<=15/acceptable<=60-labeled/stale, future-fix + absent-fix = unknown_age (clock-rollback hostile)"
+   ],
+   "notes": "location snapshot pinning: fixTime separate from shutter time; freshness ladder ADVISORY only (never deletes/downgrades); burst isolation: reused fix ages monotonically (10/40/70/100s), never improves"
   },
   {
    "id": "C04",
@@ -358,10 +368,12 @@
    "id": "C07",
    "queue": "C",
    "title": "App Attest server-side verification prep",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "cert chain, challenge, nonce, assertion, counter, env isolation, replay guards - Windows authors the server contract"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "999be3f",
+   "tests": [
+    "backend/tests/test_app_attest.py (15, run twice)"
+   ],
+   "notes": "App Attest server prep: single-use expiring attestation challenges with 15s skew headroom, nonce derivation single-source, strictly-monotone assertion counters (replay/rollback named refusals, refusals never corrupt state), sandbox/production isolation, machine-readable verification contract with proof separation; HONESTY: cert-chain step contract-only (Apple root lives with the verifier), synthetic fixtures never described as real attestation"
   },
   {
    "id": "C08",
@@ -625,61 +637,68 @@
    "id": "F02",
    "queue": "F",
    "title": "original saved but signature not completed",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "new injection over the real two-phase flow"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "da67435",
+   "tests": [
+    "backend/tests/test_techlab/test_tm05_f02_f03_midflight.py::TestF02SignatureNotCompleted (2, run twice)",
+    "defect #7 regression inside the suite"
+   ],
+   "notes": "original-saved-but-unsigned state over the REAL two-step flow: registered-unverified links show honest awaiting status (never verified); register replay idempotent (DEFECT #7 fixed: raw 500 UNIQUE leak -> existing-link replay / typed 409 on type rebind); recovery verification completes exactly once; cross-photo material refused with no state change; originals byte-identical throughout"
   },
   {
    "id": "F03",
    "queue": "F",
    "title": "signature completed but project link not committed",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "new injection"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "da67435",
+   "tests": [
+    "backend/tests/test_techlab/test_tm05_f02_f03_midflight.py::TestF03SignatureWithoutRoleAssociation (1, run twice)"
+   ],
+   "notes": "signature-verified-but-role-not-committed state: the verification fact is about the photo, never a business claim; role link completes the flow exactly once (replay=duplicate); original survives every recovery path"
   },
   {
    "id": "F04",
    "queue": "F",
    "title": "upload succeeded but client missed the ACK",
-   "state": "IN_PROGRESS",
-   "commit": null,
+   "state": "DESKTOP_VERIFIED",
+   "commit": "978d929",
    "tests": [
-    "TM91 duplicate_response fault mode + ledger replay = duplicate"
+    "backend/tests/test_techlab/test_tm05_f04_f05_f07.py::TestF04UploadAckLost"
    ],
-   "notes": "transport-level ACK-loss proven; remaining: the client-side retry drill"
+   "notes": "upload-ACK-lost: identical-byte retry converges (one original, bytes unchanged, metadata replay=duplicate, exactly one photo row)"
   },
   {
    "id": "F05",
    "queue": "F",
    "title": "server committed but connection dropped",
-   "state": "IN_PROGRESS",
-   "commit": null,
+   "state": "DESKTOP_VERIFIED",
+   "commit": "978d929",
    "tests": [
-    "TM91 reset mode + outbox pending-requeue semantics"
+    "backend/tests/test_techlab/test_tm05_f04_f05_f07.py::TestF05CommitThenDrop"
    ],
-   "notes": "server committed + transport reset proven; formalize the drill"
+   "notes": "commit-then-drop: full batch replay after a dropped response is ALL duplicates with exactly one project+issue - the ledger already decided, no second effect"
   },
   {
    "id": "F06",
    "queue": "F",
    "title": "Wi-Fi/cellular/offline flapping",
-   "state": "IN_PROGRESS",
-   "commit": null,
+   "state": "DESKTOP_VERIFIED",
+   "commit": "256286f",
    "tests": [
-    "TM91 intermittent schedule + OfflineState model + offline-never-blocks-shutter"
+    "swift FlappingConvergenceTests 3/3 (three consecutive runs)"
    ],
-   "notes": "fault transport exists; remaining: the flapping scenario suite"
+   "notes": "two realities pinned: transport-level flap converges a dependency chain through real offline hits + retry rounds (clock-injected); receipt-level typed rejection routes the poison op to .conflict while batchmates apply - single conflict never blocks independents; midflight drop = exactly one resend then duplicate"
   },
   {
    "id": "F07",
    "queue": "F",
    "title": "clock rollback, timezone changes, restart, offline sync",
-   "state": "NOT_STARTED",
-   "commit": null,
-   "tests": [],
-   "notes": "inject clock anomalies into time anchors + sync"
+   "state": "DESKTOP_VERIFIED",
+   "commit": "978d929",
+   "tests": [
+    "backend/tests/test_techlab/test_tm05_f04_f05_f07.py::TestF07ClockAndRestart"
+   ],
+   "notes": "clock rollback stored as DATA never fact (server anchor is server-sourced); offline-queued replays converge through the ledger; independent new ops never blocked"
   },
   {
    "id": "F08",
@@ -1103,5 +1122,45 @@
   "BLOCKED": 1,
   "NOT_STARTED": 14,
   "DESKTOP_VERIFIED": 35
+ },
+ "session_updates": {
+  "sprint_1": {
+   "commits": [
+    "c62337f",
+    "7671340",
+    "999be3f",
+    "a57d52d"
+   ],
+   "counts": {
+    "IN_PROGRESS": 50,
+    "BLOCKED": 1,
+    "NOT_STARTED": 10,
+    "DESKTOP_VERIFIED": 39
+   }
+  },
+  "sprint_2": {
+   "commits": [
+    "da67435"
+   ],
+   "counts": {
+    "IN_PROGRESS": 50,
+    "BLOCKED": 1,
+    "NOT_STARTED": 8,
+    "DESKTOP_VERIFIED": 41
+   },
+   "production_defects_fixed_total": 7
+  },
+  "sprint_3": {
+   "commits": [
+    "978d929",
+    "256286f"
+   ],
+   "counts": {
+    "IN_PROGRESS": 47,
+    "BLOCKED": 1,
+    "NOT_STARTED": 7,
+    "DESKTOP_VERIFIED": 45
+   }
+  }
  }
 }
