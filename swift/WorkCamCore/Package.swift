@@ -59,6 +59,11 @@ let package = Package(
                 // (version geometry-vectors/1.0) - keep in sync via
                 // the generator script when vectors change.
                 .copy("Resources/geometry-golden-vectors.json"),
+                // copied verbatim from
+                // test-vectors/capture/capture-context-vectors.json
+                // (version capture-context-vectors/1.0) - regenerate
+                // via backend/tools/gen_capture_vectors.py.
+                .copy("Resources/capture-context-vectors.json"),
             ]),
     ]
 )
