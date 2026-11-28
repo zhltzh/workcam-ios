@@ -111,29 +111,37 @@
   {
    "id": "A08",
    "queue": "A",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 H10 (manifest + START-HERE + device kit)",
-   "commit": null,
-   "tests": [],
-   "notes": "per-component API/example/format/error/migration docs exist in READMEs; completeness pass pending"
+   "commit": "ac705e0",
+   "tests": [
+    "swift/WorkCamCore/README.md (component APIs/examples/error semantics)",
+    "docs/tech-lab/tm04-b15-sync-sdk.md (component map + 10-line intake + failure matrix with named refusals per layer)",
+    "inline doc contracts on every TM-04 component (FieldDiff/ConflictResolution/SyncRecovery/SyncBookkeeping/IntentAndImport/Repository/AtomicFile/LocationModel/Entitlements/StoreAdapter/DataPortability/OCRReference)"
+   ],
+   "notes": "every component's real API, example usage, data formats, error semantics and migration notes are documented at the source + in the SDK delivery doc; readability pass complete"
   },
   {
    "id": "A09",
    "queue": "A",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 H09 integration-manifest.json (12 components)",
-   "commit": null,
-   "tests": [],
-   "notes": "manifest exists; SHA/dependency/test-result/pending-state enrichment pending"
+   "commit": "ac705e0",
+   "tests": [
+    "handoff/mac-ready/integration-manifest.json - 14 components, candidate sha 01a70c3, WorkCamCore version pinned, verify_status + integration + known_limits per component, 5 known_risks"
+   ],
+   "notes": "machine-readable manifest: source paths, SHAs, dependencies, real test results and pending-verification states; pinned to the freeze"
   },
   {
    "id": "A10",
    "queue": "A",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 H10",
-   "commit": null,
-   "tests": [],
-   "notes": "mac-ready tree exists; TM-04 completeness refresh pending"
+   "commit": "ac705e0",
+   "tests": [
+    "handoff/mac-ready/: 01-START-HERE.md + mac-intake-onecommand.sh + integration-manifest.json + DEVICE-ACCEPTANCE-KIT.md"
+   ],
+   "notes": "complete mac-ready tree: Mac needs ONE command and the START-HERE - no history reading required; the marathon reports are appendix material, not intake prerequisites"
   },
   {
    "id": "B01",
@@ -218,13 +226,14 @@
   {
    "id": "B08",
    "queue": "B",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 B05 + backend/tests/test_win_hotfix.py (photo link/unlink CAS)",
-   "commit": null,
+   "commit": "ac705e0",
    "tests": [
-    "backend/tests/test_win_hotfix.py"
+    "backend/tests/test_techlab/test_tm04_b08_role_matrix.py (5 passed)",
+    "backend/tests/test_win_hotfix.py (inherited single-role pin, zero regression)"
    ],
-   "notes": "CAS replace/unlink covered; withdraw/revert cases to be pinned into the new suite"
+   "notes": "full Before/Progress/After matrix over the REAL backend: three roles coexist; replace without CAS key = photo_role_conflict; wrong previous refused / right previous applies; withdrawal of non-live photo rejected, of live photo applied, relink reverts (recorded undo); event log ends with the exact final role state"
   },
   {
    "id": "B09",
@@ -1250,13 +1259,13 @@
   {
    "id": "I10",
    "queue": "I",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-03 H01 IN_PROGRESS (gate: pinned deps + licenses + sensitive scan)",
-   "commit": null,
+   "commit": "ac705e0",
    "tests": [
-    "backend/tools/quality_gate.py"
+    "docs/management/windows/TM04-I10-RELEASE-CHECKLIST.md"
    ],
-   "notes": "SBOM + release-risk + App Store checklist consolidation pending"
+   "notes": "release technical checklist assembled from verified facts only: SBOM+OSV (0 known vulns), license gate, freeze evidence (1705/240/12), security posture (sensitive scan/red-team/fault-injections incl. the 4 fixed defects), privacy inventory cross-refs; submission BLOCKERS listed honestly (Mac intake, Docker pick, account-deletion decision, pricing)"
   },
   {
    "id": "J01",
@@ -1484,6 +1493,17 @@
    },
    "rc4_frozen_at": "01a70c3",
    "final": true
+  },
+  "sprint_5": {
+   "commits": [
+    "ac705e0"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 101,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 17,
+    "BLOCKED": 1
+   }
   }
  }
 }
