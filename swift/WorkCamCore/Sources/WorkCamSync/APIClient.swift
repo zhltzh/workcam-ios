@@ -23,6 +23,36 @@ public struct APIErrorBody: Codable, Sendable, Equatable {
     public let message: String
     public let details: APIErrorDetails
 
+    /// TM-04 C08 fix: the server's real envelope nests the body
+    /// under "detail" (FastAPI ApiError shape). Without this the
+    /// decode FAILED for every real error and the catch-all
+    /// replaced it with "invalid_error_envelope" - losing the
+    /// code/message/details (the first real execution of the
+    /// contract tests caught it).
+    public init(from decoder: Decoder) throws {
+        let outer = try decoder.container(
+            keyedBy: EnvelopeCodingKeys.self)
+        let inner = try outer.nestedContainer(
+            keyedBy: CodingKeys.self, forKey: .detail)
+        code = try inner.decode(String.self, forKey: .code)
+        message = try inner.decode(String.self, forKey: .message)
+        details = try inner.decodeIfPresent(
+            APIErrorDetails.self, forKey: .details) ?? .empty
+    }
+
+    enum EnvelopeCodingKeys: String, CodingKey {
+        case detail
+    }
+
+    public init(code: String, message: String,
+                details: APIErrorDetails) {
+        self.code = code
+        self.message = message
+        self.details = details
+    }
+
+    // encode omitted: the error body is server -> client only
+
     public struct APIErrorDetails: Codable, Sendable, Equatable {
         public var currentRevision: Int?
         public var missingChunks: [Int]?
@@ -224,6 +254,12 @@ public final class WorkCamAPIClient: Sendable {
             (status, data) = try await transport.request(
                 method, baseURL + path, headers: headers,
                 body: bodyData)
+        } catch is CancellationError {
+            // TM-04 C08 fix: structured-concurrency cancellation must
+            // PROPAGATE untouched - wrapping it in .transport would
+            // make callers treat a cancelled call as a network
+            // failure (retry loops instead of stopping).
+            throw CancellationError()
         } catch {
             throw APIError.transport(String(describing: error))
         }
