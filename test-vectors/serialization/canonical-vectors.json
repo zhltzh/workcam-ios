@@ -1,0 +1,199 @@
+{
+ "version": "canonical-vectors/1.0",
+ "grammar": "key=value line + trailing \\n, UTF-8; floats via the v1.1 10-significant-digit formatter",
+ "notes": "consumed by the Python suite directly and by the Swift suite via the copied resource; line_sha256 vs line_sha256_openssl proves hashlib==OpenSSL over the SAME canonical bytes",
+ "cases": [
+  {
+   "name": "float_0.0",
+   "kind": "float",
+   "value": 0.0,
+   "expected_line": "x=0.0",
+   "line_sha256": "083de56e8bd214756dd8d45e572ba659e7121672eca564355363b5c2bd73637f",
+   "line_sha256_openssl": "083de56e8bd214756dd8d45e572ba659e7121672eca564355363b5c2bd73637f"
+  },
+  {
+   "name": "float_-0.0",
+   "kind": "float",
+   "value": -0.0,
+   "expected_line": "x=-0.0",
+   "line_sha256": "7701e71efef2edafd3623a20f657d89ac08c86ba6163c0d64b83292b71d6f8dd",
+   "line_sha256_openssl": "7701e71efef2edafd3623a20f657d89ac08c86ba6163c0d64b83292b71d6f8dd"
+  },
+  {
+   "name": "float_40.5",
+   "kind": "float",
+   "value": 40.5,
+   "expected_line": "x=40.5",
+   "line_sha256": "de85823c076e0c69fd8557a5dbf676b7b168c33834ad8592bfa22081c024828d",
+   "line_sha256_openssl": "de85823c076e0c69fd8557a5dbf676b7b168c33834ad8592bfa22081c024828d"
+  },
+  {
+   "name": "float_-3.5",
+   "kind": "float",
+   "value": -3.5,
+   "expected_line": "x=-3.5",
+   "line_sha256": "d62f6c70b84debf0d7a5a92f5d8fcd3731dc518d695cc438881142bdae28fc45",
+   "line_sha256_openssl": "d62f6c70b84debf0d7a5a92f5d8fcd3731dc518d695cc438881142bdae28fc45"
+  },
+  {
+   "name": "float_1e-05",
+   "kind": "float",
+   "value": 1e-05,
+   "expected_line": "x=1e-05",
+   "line_sha256": "3e1ea7d6050542771b367d5544067911840e5bb976aedbda6a5ba86cbbd5727d",
+   "line_sha256_openssl": "3e1ea7d6050542771b367d5544067911840e5bb976aedbda6a5ba86cbbd5727d"
+  },
+  {
+   "name": "float_123456789.0",
+   "kind": "float",
+   "value": 123456789.0,
+   "expected_line": "x=123456789.0",
+   "line_sha256": "7ea563026d0b68829b3f67b8ca40845d9167fc47dd55c6bb0c496e164f3b6bf3",
+   "line_sha256_openssl": "7ea563026d0b68829b3f67b8ca40845d9167fc47dd55c6bb0c496e164f3b6bf3"
+  },
+  {
+   "name": "float_0.1",
+   "kind": "float",
+   "value": 0.1,
+   "expected_line": "x=0.1",
+   "line_sha256": "19f70d11ae710d09f0fcacdbb1e41d62bd5487087f77a40904e6c1bada469d0c",
+   "line_sha256_openssl": "19f70d11ae710d09f0fcacdbb1e41d62bd5487087f77a40904e6c1bada469d0c"
+  },
+  {
+   "name": "float_1234567891.0",
+   "kind": "float",
+   "value": 1234567891.0,
+   "expected_line": "x=1234567891.0",
+   "line_sha256": "3a31077445020d9967ba40ee86e6afeae44a05eb41a4ffd265940c16bcf65756",
+   "line_sha256_openssl": "3a31077445020d9967ba40ee86e6afeae44a05eb41a4ffd265940c16bcf65756"
+  },
+  {
+   "name": "float_12345678912.0",
+   "kind": "float",
+   "value": 12345678912.0,
+   "expected_line": "x=12345678912.0",
+   "line_sha256": "abd96a71baafbffc097add274aa70991755da732aa30c719080c69a762275413",
+   "line_sha256_openssl": "abd96a71baafbffc097add274aa70991755da732aa30c719080c69a762275413"
+  },
+  {
+   "name": "float_3.141592654",
+   "kind": "float",
+   "value": 3.14159265358979,
+   "expected_line": "x=3.141592654",
+   "line_sha256": "a9349c62cc64cf3429dddfe78ffc83ef7523b062baf9afbb7be294f127b139d2",
+   "line_sha256_openssl": "a9349c62cc64cf3429dddfe78ffc83ef7523b062baf9afbb7be294f127b139d2"
+  },
+  {
+   "name": "float_-99999.99999",
+   "kind": "float",
+   "value": -99999.99999,
+   "expected_line": "x=-99999.99999",
+   "line_sha256": "5e1e0662624131c3b3e338eee6d96a4dcc84ca89e6ce8896f07dcf447e612708",
+   "line_sha256_openssl": "5e1e0662624131c3b3e338eee6d96a4dcc84ca89e6ce8896f07dcf447e612708"
+  },
+  {
+   "name": "float_100.0",
+   "kind": "float",
+   "value": 100.0,
+   "expected_line": "x=100.0",
+   "line_sha256": "08222b6621a65a9c604786d83ddd71d03029e2c2c9c05db2381ba1791a57d815",
+   "line_sha256_openssl": "08222b6621a65a9c604786d83ddd71d03029e2c2c9c05db2381ba1791a57d815"
+  },
+  {
+   "name": "float_10000000000000000.0",
+   "kind": "float",
+   "value": 1e+16,
+   "expected_line": "x=10000000000000000.0",
+   "line_sha256": "9a51fc74148cfbc67c7b2910123723c5be5f1ca2d0ed42d3894683e537f8be7f",
+   "line_sha256_openssl": "9a51fc74148cfbc67c7b2910123723c5be5f1ca2d0ed42d3894683e537f8be7f"
+  },
+  {
+   "name": "string_ascii",
+   "kind": "string",
+   "value": "plain",
+   "expected_line": "x=plain",
+   "line_sha256": "a8dfbbe49f3b93d024b40ffdd9a8325208c7ede0d36b7d1123871084bf7621ea",
+   "line_sha256_openssl": "a8dfbbe49f3b93d024b40ffdd9a8325208c7ede0d36b7d1123871084bf7621ea"
+  },
+  {
+   "name": "string_cjk",
+   "kind": "string",
+   "value": "中文标签",
+   "expected_line": "x=中文标签",
+   "line_sha256": "051823cd19342fc2ec721d8e2a1fd71a7d8ca3026cdd977d83095216c016d963",
+   "line_sha256_openssl": "051823cd19342fc2ec721d8e2a1fd71a7d8ca3026cdd977d83095216c016d963"
+  },
+  {
+   "name": "string_emoji",
+   "kind": "string",
+   "value": "site 🔧 wrench",
+   "expected_line": "x=site 🔧 wrench",
+   "line_sha256": "7307efe6e0254cb9ce4d600b3cf182dea825e76506cc118e4518c18888dcc293",
+   "line_sha256_openssl": "7307efe6e0254cb9ce4d600b3cf182dea825e76506cc118e4518c18888dcc293"
+  },
+  {
+   "name": "string_combining",
+   "kind": "string",
+   "value": "école",
+   "expected_line": "x=école",
+   "line_sha256": "82c8dd8c8dbe04049d9c921802a93533c99c83cf85c209b73a1f2b4109406bd7",
+   "line_sha256_openssl": "82c8dd8c8dbe04049d9c921802a93533c99c83cf85c209b73a1f2b4109406bd7"
+  },
+  {
+   "name": "string_rtl",
+   "kind": "string",
+   "value": "موقع",
+   "expected_line": "x=موقع",
+   "line_sha256": "94a1a9489e51adcf5aeb8e54dc056b29c831dc304a757b81a01d956f3ac02f4b",
+   "line_sha256_openssl": "94a1a9489e51adcf5aeb8e54dc056b29c831dc304a757b81a01d956f3ac02f4b"
+  },
+  {
+   "name": "string_spaces",
+   "kind": "string",
+   "value": "a b  c",
+   "expected_line": "x=a b  c",
+   "line_sha256": "22d9c1d79025893e886c5abdf46871d4fcd87d76f996c5746401909fdd7ff591",
+   "line_sha256_openssl": "22d9c1d79025893e886c5abdf46871d4fcd87d76f996c5746401909fdd7ff591"
+  },
+  {
+   "name": "null_value",
+   "kind": "null",
+   "value": null,
+   "expected_line": "x=none",
+   "line_sha256": "60efe21b8002a078f4dad849cabf03a4f4cca30acbf3888fc68a86ea5c353458",
+   "line_sha256_openssl": "60efe21b8002a078f4dad849cabf03a4f4cca30acbf3888fc68a86ea5c353458"
+  },
+  {
+   "name": "empty_string",
+   "kind": "string",
+   "value": "",
+   "expected_line": "x=",
+   "line_sha256": "805bda9d8d4629fc92949170fb4652c59fcbad12a4a01f829459e4b4012bebf6",
+   "line_sha256_openssl": "805bda9d8d4629fc92949170fb4652c59fcbad12a4a01f829459e4b4012bebf6"
+  },
+  {
+   "name": "time_utc_z",
+   "kind": "time",
+   "value": "2026-11-29T00:00:00Z",
+   "expected_line": "x=2026-11-29T00:00:00Z",
+   "line_sha256": "ba57519b8df67d668c62cfedaf82283f1144103b4a1d621da6a49d19695c7864",
+   "line_sha256_openssl": "ba57519b8df67d668c62cfedaf82283f1144103b4a1d621da6a49d19695c7864"
+  },
+  {
+   "name": "time_offset",
+   "kind": "time",
+   "value": "2026-11-29T08:30:00+08:00",
+   "expected_line": "x=2026-11-29T08:30:00+08:00",
+   "line_sha256": "6dec6a845e53e2b0ea0a67ec2d6b91b93290029200f84ee6e7f4e430729cd331",
+   "line_sha256_openssl": "6dec6a845e53e2b0ea0a67ec2d6b91b93290029200f84ee6e7f4e430729cd331"
+  },
+  {
+   "name": "time_fractional",
+   "kind": "time",
+   "value": "2026-11-29T00:00:00.123456+00:00",
+   "expected_line": "x=2026-11-29T00:00:00.123456+00:00",
+   "line_sha256": "9f86f68f7d15a631fff4ff7ac4f4502ffb69f04f2e7fa8aaaa561387a07b0c32",
+   "line_sha256_openssl": "9f86f68f7d15a631fff4ff7ac4f4502ffb69f04f2e7fa8aaaa561387a07b0c32"
+  }
+ ]
+}
