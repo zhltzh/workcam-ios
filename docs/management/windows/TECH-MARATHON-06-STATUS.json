@@ -42,76 +42,87 @@
    "id": "A02",
    "queue": "A",
    "title": "next-version protocol candidate design",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "P0 tonight: closes the C01 gaps (gps source/fix-time/missing-reason signed coverage)"
+   "commit": "dc15d9a",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_evidence_v2_candidate.py (34, run twice)"
+   ],
+   "notes": "WorkCam-Sig-v2-CANDIDATE: per-field tamper coverage proof, C01 gaps closed by bytes (location_source/fix_time signed, missing_reason signed honest absence, time-trust label explicit, burst session signed); float grammar == v1.1; domain separator distinct; candidate only - promotion needs Mac + lead review; historical payloads untouched"
   },
   {
    "id": "A03",
    "queue": "A",
    "title": "CaptureContext in the candidate signed payload",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-05 C02/C03 (7671340)",
-   "commit": null,
+   "commit": "dc15d9a",
    "tests": [
-    "swift CaptureContextTests 10/10 + vector tests 3/3",
-    "python parity (7)"
+    "evidence_v2 candidate maps CaptureContext fields 1:1 (photo_id->record_id domain, capture_session_id, sample_time+trust, location present|missing-with-reason)"
    ],
-   "notes": "context exists + vectors; remaining: bind it into the v2 candidate payload"
+   "notes": "CaptureContext IS the v2 payload's capture half (C02 struct -> CandidateV2Context); wire binding happens at Mac KEY-03 integration"
   },
   {
    "id": "A04",
    "queue": "A",
    "title": "Python/Swift/OpenSSL cross-language canonical serialization",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "9c3f8b0",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_a04_a05_serialization.py (30, run twice)",
+    "test-vectors/serialization/canonical-vectors.json (24 shared cases, hashlib==OpenSSL proven per case)"
+   ],
+   "notes": "Python/Swift/OpenSSL canonical vectors: unicode, float boundaries, null vs empty, ISO-8601, field order; -0.0 sign PRESERVED (historical grammar pinned - a Swift port collapsing it would fail verification against signed history)"
   },
   {
    "id": "A05",
    "queue": "A",
    "title": "Unicode/float/-0/null/order/time-format consistency",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "9c3f8b0",
+   "tests": [
+    "same suite (grammar consistency cases)"
+   ],
+   "notes": "Unicode exactness (canonical serialization is NOT normalization), 10-significant-digit rounding, 1e16 as integer, e-notation budget, hashlib==OpenSSL re-proven in-suite"
   },
   {
    "id": "A06",
    "queue": "A",
    "title": "unknown protocol version safe-parse + sign refusal",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "TM-05 C02 probe",
-   "commit": null,
+   "commit": "f5cfe2f",
    "tests": [
-    "CaptureContextVectorTests.test_unknown_schema_refused_via_the_probe"
+    "backend/tests/test_techlab/test_tm06_a06_a07_gateway.py (10)"
    ],
-   "notes": "probe exists for contexts; generalize to the evidence protocol"
+   "notes": "version gateway: domain-line sniffing precedes body interpretation; unknown future versions parse as data but are refused for signing BY NAME; candidate lane allowed and labeled"
   },
   {
    "id": "A07",
    "queue": "A",
    "title": "legacy v1/v1.1 read/verify/export compatibility",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "f5cfe2f",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_a06_a07_gateway.py (historical-compat cases)"
+   ],
+   "notes": "v1/v1.1 route through the EXISTING trusted verifiers; export_stable emits byte-exact canonical bytes (b64+sha256) re-verifiable by third parties; historical payloads never rewritten"
   },
   {
    "id": "A08",
    "queue": "A",
    "title": "signature coverage matrix: original/location/time/device/project",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "f5cfe2f",
+   "tests": [
+    "docs/tech-lab/tm06-a08-coverage-matrix.md",
+    "proof citations: C01 suite (16) + v2 suite (34) + gateway (10)"
+   ],
+   "notes": "cross-protocol claim table: v2 closes the C01 gaps while historical grammar stays exact; public-key swap detection indirect by design; timestamps stay device-claimed (consistency, never truth)"
   },
   {
    "id": "A09",
@@ -127,23 +138,25 @@
    "id": "A10",
    "queue": "A",
    "title": "Merkle tree + inclusion proofs + batch verification",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "chain fields (seq/prev_hash) are signed since v1",
-   "commit": null,
+   "commit": "fa8017e",
    "tests": [
-    "canonical_payload covers sequence_number+previous_record_hash"
+    "backend/tests/test_techlab/test_tm06_a10_a11_merkle.py (14, twice)"
    ],
-   "notes": "chain substrate exists; Merkle candidate is new work"
+   "notes": "RFC-6962-flavored merkle: domain-prefixed leaves, inclusion proofs verify for every leaf at 2..17 sizes, tampered/wrong leaves NEVER verify, deterministic root"
   },
   {
    "id": "A11",
    "queue": "A",
    "title": "signing checkpoints, chain head/tail, missing-record detection",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "fa8017e",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_a10_a11_merkle.py (chain cases)"
+   ],
+   "notes": "chain inspector: head-with-previous refused, gaps = named missing_record refusals (never silently skipped), broken links named, checkpoint = head+tail+count+merkle root (A12 substrate), detect_missing reports gaps without repairing order"
   },
   {
    "id": "A12",
@@ -203,11 +216,13 @@
    "id": "B02",
    "queue": "B",
    "title": "RTT + time-uncertainty interval computation",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "457ad61",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_b02_time_intervals.py (16, twice)"
+   ],
+   "notes": "NTP-symmetric exchange math: receipts carry an INTERVAL never a point; asymmetry only widens; named refusals (negative rtt/clock non-monotonicity/negative bounds); offline widening by justified 50ppm drift bound, monotone in elapsed, no-anchor = unverified-infinite"
   },
   {
    "id": "B03",
@@ -233,21 +248,25 @@
    "id": "B05",
    "queue": "B",
    "title": "system clock rollback detection",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "29ef93a",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_b05_b06_clock_integrity.py (14, twice)"
+   ],
+   "notes": "monotonic-lattice discipline: micro-step within 2s tolerance normal, beyond-tolerance backward = ROLLBACK, wall-silence until explicit re-anchor; detector never adjusts clocks"
   },
   {
    "id": "B06",
    "queue": "B",
    "title": "large forward clock jump detection",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "29ef93a",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_b05_b06_clock_integrity.py (forward-jump cases)"
+   ],
+   "notes": "wall advance beyond mono span + 2-day tolerance = FORWARD_JUMP (DST/travel inside, real sleeps advance both clocks, teleports flagged); degraded wall contributes nothing until re-anchor"
   },
   {
    "id": "B07",
@@ -331,11 +350,13 @@
    "id": "B14",
    "queue": "B",
    "title": "coordinate distance/jump/speed quality advisories",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "d6ec3c8",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_b14_location_jumps.py (13, twice)"
+   ],
+   "notes": "haversine + speed verdicts: stationary/plausible_walk(1.4m/s)/plausible_vehicle(33.3m/s)/jump_implausible/unknown (dt<=0 never guessed); burst pairs judged independently; advisory only"
   },
   {
    "id": "B15",
@@ -469,13 +490,15 @@
    "id": "C11",
    "queue": "C",
    "title": "App Attest server real-HTTP endpoints",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "challenge infra + TM-05 stores",
-   "commit": null,
+   "commit": "2c6f45f",
    "tests": [
-    "tests/test_app_attest.py (15)"
+    "backend/tests/test_app_attest_http.py (11, run twice)",
+    "test_tm93_upgrade_matrix.py 14/14 incl. v15->v16",
+    "fresh install v1..v16 verified"
    ],
-   "notes": "stores + contract exist; FastAPI routes wiring them remain"
+   "notes": "real-HTTP attest endpoints over the W009 identity layer: challenge/complete/assertion/state; server_checks_passed vocabulary CHECK-constrained in the v16 schema (never apple_attested); cert-chain deferred to the Apple-root holder by design; per-test key isolation (found store-state leak on first run)"
   },
   {
    "id": "C12",
@@ -1615,11 +1638,13 @@
    "id": "J04",
    "queue": "J",
    "title": "RC6 experimental pool",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "dc15d9a",
+   "tests": [
+    "docs/management/windows/RC6-EXPERIMENTAL.md"
+   ],
+   "notes": "RC6 pool defined: v2 protocol candidate, attest endpoints, C12 candidate, D10/E12 experiments; individual promotion, evidence-cited, isolation removed only with stable tests"
   },
   {
    "id": "J05",
@@ -1758,5 +1783,34 @@
   "DESKTOP_VERIFIED": 66,
   "IN_PROGRESS": 48,
   "NOT_STARTED": 36
+ },
+ "session_updates": {
+  "night_sprint_1": {
+   "commits": [
+    "a719b19",
+    "dc15d9a",
+    "457ad61",
+    "29ef93a",
+    "d6ec3c8",
+    "2c6f45f"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 74,
+    "NOT_STARTED": 31,
+    "IN_PROGRESS": 45
+   }
+  },
+  "night_sprint_2": {
+   "commits": [
+    "fa8017e",
+    "9c3f8b0",
+    "f5cfe2f"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 81,
+    "NOT_STARTED": 26,
+    "IN_PROGRESS": 43
+   }
+  }
  }
 }
