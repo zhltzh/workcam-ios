@@ -548,13 +548,35 @@ async def verify_evidence_link(photo_id: str, evidence_link_id: str,
 
 @router.post("/photos/{photo_id}/evidence-links", status_code=201)
 async def create_evidence_link(photo_id: str, body: EvidenceLinkCreate,
-                               request: Request):
+                                request: Request):
     token = require_caller(request)
     _require_uuid(photo_id, "photo_id")
-    link_id = str(uuid.uuid4())
     now = utc_now()
     with db() as conn:
         photo = _get_owned_photo(conn, photo_id, token)
+
+        # TM-05 F02 fix: the (photo_id, evidence_reference) pair is
+        # UNIQUE in the schema; a replay used to leak a raw 500
+        # IntegrityError (the exact W006 violation photo_register
+        # fixed long ago - missed here). Same reference + same type
+        # = idempotent replay of the EXISTING link; same reference
+        # + different type = typed 409, never a leaked constraint.
+        existing = conn.execute(
+            "SELECT * FROM mvp_evidence_links "
+            "WHERE photo_id = ? AND evidence_reference = ?",
+            (photo_id, body.evidence_reference)).fetchone()
+        if existing is not None:
+            if existing["evidence_type"] != body.evidence_type:
+                raise ApiError(
+                    409, "reference_conflict",
+                    f"evidence_reference "
+                    f"{body.evidence_reference!r} is already "
+                    f"registered as "
+                    f"{existing['evidence_type']}; refusing to "
+                    f"rebind it as {body.evidence_type}")
+            return row_to_evidence_link(existing)   # idempotent
+
+        link_id = str(uuid.uuid4())
         # bind the photo's CURRENT immutable hash at link time (P2 #4)
         status, reason = _resolve_evidence_status(
             conn, photo["original_sha256"],
