@@ -1,0 +1,1107 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "TECH-MARATHON-05",
+ "created_on": "2026-11-28",
+ "baseline": {
+  "tm04_head": "4fbb766",
+  "rc4_frozen": "01a70c3",
+  "python": "1710 passed",
+  "swift": "254 tests 0 failed",
+  "gate": "12/12",
+  "tm04_final": "103/120 DV",
+  "dev_branch": "dev/windows-tm05"
+ },
+ "task_count": 100,
+ "states": [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "DESKTOP_VERIFIED",
+  "CROSS_PLATFORM_PENDING",
+  "XCODE_PENDING",
+  "DEVICE_PENDING",
+  "POC_VERIFIED",
+  "BLOCKED"
+ ],
+ "instruction": "Initial states reconciled 2026-11-28 against the TM-04 final matrix and the real code/tests. Inherited DESKTOP_VERIFIED items cite their evidence and are NOT re-coded. Every later state change cites a real commit + real test file.",
+ "tasks": [
+  {
+   "id": "A01",
+   "queue": "A",
+   "title": "B10 final verification: cursors/pagination/atomic commit/filter isolation/fault recovery",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "Swift SyncBookkeepingTests 14/14 (CursorStateStore: owner+entity scopes, atomic AtomicFile persistence, crash-restart exact resume, anti-rewind no-op)"
+   ],
+   "notes": "cursor core verified in TM-04; remaining slice: server-side filtered-cursor fault-recovery e2e over the REAL backend"
+  },
+  {
+   "id": "A02",
+   "queue": "A",
+   "title": "B14 upload-session expiry, server restart, cancel, resume",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "test_tm91_weak_network.py (7, inherited: restart survival, partial resume, duplicate chunks, out-of-order)"
+   ],
+   "notes": "TM91/TM35 evidence inherited; remaining slice: expiry/cancel naming matrix against the current server"
+  },
+  {
+   "id": "A03",
+   "queue": "A",
+   "title": "C01 WorkCamCore module architecture + dependency audit",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "swift build BUILD COMPLETE + Package.swift review: WorkCamEvidence->WorkCamGeometry explicit, WorkCamSync->[Models,Evidence], Enterprise quarantine"
+   ],
+   "notes": "audit is a review deliverable: module boundaries fixed at first-real-compile; produce the written architecture record"
+  },
+  {
+   "id": "A04",
+   "queue": "A",
+   "title": "C02 unified data models + historical compatibility",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "BusinessRuleTests + RepositoryTests green; OpenAPI gate 88 ops"
+   ],
+   "notes": "models unified + wire contracts pinned by gate; remaining: the written unification record"
+  },
+  {
+   "id": "A05",
+   "queue": "A",
+   "title": "C06 evidence-directory index, incremental scan, pagination",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "techlab/evidence_scan (F03): snapshot+delta, unchanged files reuse digests, only touched rehashed; 1k/5k/10k profile recorded"
+   ],
+   "notes": "scan engine delivered; remaining: PhotoIndex pagination/incremental unification writeup"
+  },
+  {
+   "id": "A06",
+   "queue": "A",
+   "title": "C10 evidence protocol parsing, canonical serialization, version compat",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "gate evidence schema: v1 parses, versions pinned, refusal rule present; test_m03_a06_night05_contract.py"
+   ],
+   "notes": "protocol contracts pinned by gate + tests; remaining: Swift canonical-serialization consolidation record"
+  },
+  {
+   "id": "A07",
+   "queue": "A",
+   "title": "C11 time anchors + uncertainty verification",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WorkCamTime/TimeEstimate.swift + test_timegeo_trust.py (server-side DV)"
+   ],
+   "notes": "time engine verified server-side; remaining: Swift-side coverage audit record"
+  },
+  {
+   "id": "A08",
+   "queue": "A",
+   "title": "C12 location-quality engine + anomaly scenarios",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WorkCamLocation/LocationQuality.swift + test_timegeo_trust.py"
+   ],
+   "notes": "same pattern: server-side DV inherited; Swift coverage audit record"
+  },
+  {
+   "id": "A09",
+   "queue": "A",
+   "title": "D15 engineering-business Swift packaging",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WorkCamBusiness.swift (Models/Services) + BusinessRuleTests 11 + ChecklistEvidenceMatrixTests 9"
+   ],
+   "notes": "Models/Services packaged; remaining: ViewModel-layer packaging + parity pass"
+  },
+  {
+   "id": "A10",
+   "queue": "A",
+   "title": "F07 ZIP safety + hostile inputs",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "gate ZIP safety: bombs + traversal + case collisions rejected (3 tests in gate)"
+   ],
+   "notes": "gates green; remaining: corrupt-archive matrix expansion"
+  },
+  {
+   "id": "A11",
+   "queue": "A",
+   "title": "F10 C2PA/RFC3161/long-term-signature candidates",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "test_m03_d02_tsa.py (7), test_m03_d03_long_term.py (14), tools/c2pa-poc/"
+   ],
+   "notes": "three isolated experiments verified; remaining: combined applicability report sign-off"
+  },
+  {
+   "id": "A12",
+   "queue": "A",
+   "title": "G09 security audit, parser fuzzing, sensitive scan",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "test_fe_a12_redteam.py 10/10; gate sensitive scan (3 sub-checks); tm44 parser fuzz subset in gate"
+   ],
+   "notes": "red team + scans green; remaining: parser-fuzzing expansion beyond the gate subset"
+  },
+  {
+   "id": "A13",
+   "queue": "A",
+   "title": "I04 storage quota, cache budget, original protection",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "CacheBudgetTests 6/6; no-original cache tripwire; fsck/orphan suites (inherited)"
+   ],
+   "notes": "budget + protection verified; remaining: quota-tier strategy consolidation record"
+  },
+  {
+   "id": "A14",
+   "queue": "A",
+   "title": "I08 accessibility spec + automated test references",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WCAG AA 141/141 (inherited), UIGoldenBaseline pinned, a11y ids on reference views, glossary gate"
+   ],
+   "notes": "verification + ids done; remaining: the consolidated spec document"
+  },
+  {
+   "id": "A15",
+   "queue": "A",
+   "title": "J04/J05/J07 freeze-point protocol/migrations/originals/clean-env re-verification",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "J04 vectors: m03_a06_night05_contract + win_hotfix protocol tests; J05: upgrade matrix 20/20 + original-byte immutability; J07 fresh clone proven at TM-03 8d79c20"
+   ],
+   "notes": "all three carry real evidence; remaining: re-run the J07 clean-clone drill against the TM-05 line and pin"
+  },
+  {
+   "id": "A16",
+   "queue": "A",
+   "title": "Docker BLOCKED handling: free-tool survey + reproducible deploy-test scripts",
+   "state": "BLOCKED",
+   "commit": null,
+   "tests": [
+    "W027 Dockerfile + compose authored (never built - no Docker Desktop)"
+   ],
+   "notes": "honest BLOCKED; tonight: survey podman-free options, complete the script-level deploy test so it runs the moment a runtime exists"
+  },
+  {
+   "id": "A17",
+   "queue": "A",
+   "title": "CROSS_PLATFORM_PENDING reconciliation + final 120-item audit",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "runs at marathon close: counts every TM-04 item against real evidence, emits the final audit"
+  },
+  {
+   "id": "B01",
+   "queue": "B",
+   "title": "standalone RC5 development candidate (RC4 frozen)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "RC5-EXPERIMENTAL.md definition; WorkCamEnterprise quarantine; techlab isolation"
+   ],
+   "notes": "the RC5 line IS dev/windows-tm05; formalize the candidate record"
+  },
+  {
+   "id": "B02",
+   "queue": "B",
+   "title": "WorkCamCore dependency audit, cycle elimination",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "swift build on 8 targets; explicit dependency direction: Geometry<-Evidence, Models+Evidence<-Sync, Models+Sync<-Enterprise"
+   ],
+   "notes": "no cycles exist (build proves acyclicity); produce the audit record + a gate"
+  },
+  {
+   "id": "B03",
+   "queue": "B",
+   "title": "public-API compatibility check + versioning strategy",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "design + tool: exported-symbol diff between versions"
+  },
+  {
+   "id": "B04",
+   "queue": "B",
+   "title": "unified error model (domain/network/persistence/user-visible)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "APIError 3-case, RepositoryError, BusinessError.named, LocationModelError, TeamBookkeepingError, named refusals everywhere"
+   ],
+   "notes": "existing errors are already typed + named; remaining: the cross-module taxonomy document + unification pass"
+  },
+  {
+   "id": "B05",
+   "queue": "B",
+   "title": "physical isolation + feature flags stable vs experimental",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WorkCamEnterprise target boundary; techlab isolation gate; E07/E09 quarantine"
+   ],
+   "notes": "isolation exists mechanically; remaining: feature-flag model for candidate UI affordances"
+  },
+  {
+   "id": "B06",
+   "queue": "B",
+   "title": "DI: testable clock, filesystem, network, randomness",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "BackoffClock (Fixed/Mutable), HTTPTransport, OutboxStore, TokenProvider, UUIDProvider, SequentialUUIDProvider"
+   ],
+   "notes": "five seams injectable; remaining: filesystem abstraction seam + random source"
+  },
+  {
+   "id": "B07",
+   "queue": "B",
+   "title": "layered test execution (module/integration/real-HTTP)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "Swift suite 254 = module layer; TestClient suites = integration; win_hotfix_live + B13/B08 = real-HTTP layer"
+   ],
+   "notes": "layers exist in practice; remaining: the runner that executes them as named tiers"
+  },
+  {
+   "id": "B08",
+   "queue": "B",
+   "title": "automatic component version/SHA/env/dep tracking",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "j02_version_lock.py (VERSION + zero-deps gate + manifest pinning); SBOM TM04-SBOM.json"
+   ],
+   "notes": "tracking exists; remaining: one report combining gate outputs per stable commit"
+  },
+  {
+   "id": "C01",
+   "queue": "C",
+   "title": "audit which fields the evidence signature actually covers",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "read signature_payload construction + enumerate covered fields; emit the coverage record"
+  },
+  {
+   "id": "C02",
+   "queue": "C",
+   "title": "versioned CaptureContext (id, sample time, coords, accuracy, source, missing-reason)",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "Mac KEY-03 needs this FIRST - top of tonight's C queue"
+  },
+  {
+   "id": "C03",
+   "queue": "C",
+   "title": "capture-time location snapshot pinning, expiry, burst isolation, cross-language vectors",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "depends on C02; feeds the new evidence protocol"
+  },
+  {
+   "id": "C04",
+   "queue": "C",
+   "title": "new evidence-protocol candidate, v1.1-history compatible",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "candidate only - promotion needs Mac + lead review"
+  },
+  {
+   "id": "C05",
+   "queue": "C",
+   "title": "verifiable relations across originals/signatures/links/annotations/measurements/derivatives",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "evpack v2 manifest (F05 inherited); original-byte immutability; annotation/issue CASS proven"
+   ],
+   "notes": "relations exist per-pair; remaining: the cross-entity verification walk"
+  },
+  {
+   "id": "C06",
+   "queue": "C",
+   "title": "server time anchors: monotonic clock, restart invalidation, rollback, uncertainty",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "time_anchor service (server-side DV inherited); TimeEstimate.swift"
+   ],
+   "notes": "server anchor verified; remaining: rollback + uncertainty-interval e2e additions"
+  },
+  {
+   "id": "C07",
+   "queue": "C",
+   "title": "App Attest server-side verification prep",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "cert chain, challenge, nonce, assertion, counter, env isolation, replay guards - Windows authors the server contract"
+  },
+  {
+   "id": "C08",
+   "queue": "C",
+   "title": "device key registration, rotation, revocation, historical signatures, device states",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "key_registry + device_identity services (inherited DV); challenges + rate limiting"
+   ],
+   "notes": "registration/challenge DV inherited; remaining: rotation + revocation lifecycle e2e"
+  },
+  {
+   "id": "C09",
+   "queue": "C",
+   "title": "evidence chain / Merkle tree / checkpoints / external anchoring candidates",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "long_term + TSA experiments (F10 inherited)"
+   ],
+   "notes": "experiments exist; remaining: Merkle candidate + local-truncation-limits document"
+  },
+  {
+   "id": "C10",
+   "queue": "C",
+   "title": "W018 verifier expansion (old+new protocols, tampered locations, wrong associations, missing signatures, untrusted device states)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "W018 standalone verifier (DV inherited, 2 defects found+fixed historically)"
+   ],
+   "notes": "remaining: the new coverage matrix incl. future-protocol hooks"
+  },
+  {
+   "id": "D01",
+   "queue": "D",
+   "title": "3D vectors/matrices/coordinate systems/unit conversion",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "GeometryGoldenVectorTests + tm88 vectors (distance/area/volume inherited)"
+   ],
+   "notes": "core exists; remaining: matrix ops + unit-conversion surface"
+  },
+  {
+   "id": "D02",
+   "queue": "D",
+   "title": "horizontal/vertical/diagonal/multi-segment distances",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py (distance_3d/horizontal_and_vertical/polyline)"
+   ],
+   "notes": "inherited TM-04 DV - no re-coding"
+  },
+  {
+   "id": "D03",
+   "queue": "D",
+   "title": "angles, slopes, plumb, parallelism",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py (angle_between/slope/plumb)"
+   ],
+   "notes": "inherited TM-04 DV"
+  },
+  {
+   "id": "D04",
+   "queue": "D",
+   "title": "irregular polygon area, coplanarity, self-intersection, degeneracy",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py (shoelace/concave/self-intersection/3d-area)"
+   ],
+   "notes": "inherited TM-04 DV"
+  },
+  {
+   "id": "D05",
+   "queue": "D",
+   "title": "robust plane fitting + outlier rejection",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "plane fitting/RANSAC tests inherited (E14 basis)"
+   ],
+   "notes": "exists; remaining: robustness metrics + rejection-order determinism"
+  },
+  {
+   "id": "D06",
+   "queue": "D",
+   "title": "point-cloud filtering, voxel downsampling, spatial index",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "test_tm21_pointcloud.py inherited"
+   ],
+   "notes": "filtering exists; voxel + spatial-index candidates remain"
+  },
+  {
+   "id": "D07",
+   "queue": "D",
+   "title": "wall/floor flatness research (isolated experiment)",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "new isolated techlab experiment on top of plane fitting"
+  },
+  {
+   "id": "D08",
+   "queue": "D",
+   "title": "simple-volume PoC, applicable-geometry conditions",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "E14 volume suite inherited; EXPERIMENTAL assumption labels enforced"
+   ],
+   "notes": "exists; remaining: the explicit geometry-conditions writeup"
+  },
+  {
+   "id": "D09",
+   "queue": "D",
+   "title": "calibration statistics engine (Raycast/Scene Depth/Smoothed separately)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "E15 per-mode error profiles inherited (repeatability/uncalibrated)"
+   ],
+   "notes": "per-mode profiles exist; remaining: the statistics engine consolidating them"
+  },
+  {
+   "id": "D10",
+   "queue": "D",
+   "title": "Swift measurement SDK + fixed vectors + error tools + Mac CSV import",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "GeometryGoldenVectorTests consume shared vectors; E15 fixed vectors"
+   ],
+   "notes": "SDK surface exists in WorkCamGeometry; remaining: packaging + CSV tool"
+  },
+  {
+   "id": "E01",
+   "queue": "E",
+   "title": "blur/exposure/contrast quality assessment",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_m03_c04_c05_photo_quality.py (15 subset inherited)"
+   ],
+   "notes": "inherited TM-04 DV"
+  },
+  {
+   "id": "E02",
+   "queue": "E",
+   "title": "duplicate / near-duplicate candidates",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "aHash/dHash + SHA-256 candidates; never auto-delete (inherited)"
+   ],
+   "notes": "inherited TM-04 DV"
+  },
+  {
+   "id": "E03",
+   "queue": "E",
+   "title": "auto-registration PoC deepening",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_tm04_e07_registration_poc.py (19)"
+   ],
+   "notes": "TM-04 delivered; deepening = real-photo validation (Mac side)"
+  },
+  {
+   "id": "E04",
+   "queue": "E",
+   "title": "registration failure detection, confidence, manual fallback",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "named refusals + AlignmentSession pending-proposal semantics (E07+E08)"
+   ],
+   "notes": "confidence gates + manual-align path delivered in TM-04"
+  },
+  {
+   "id": "E05",
+   "queue": "E",
+   "title": "equipment nameplate OCR candidates",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "E09 contract + 108 synthetic samples"
+   ],
+   "notes": "recognition accuracy itself = Mac device pass"
+  },
+  {
+   "id": "E06",
+   "queue": "E",
+   "title": "photo text index + offline search data model",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "B08 search-index gate (confirmed-only); PhotoIndex keyset search"
+   ],
+   "notes": "index contract exists; remaining: OCR-text index integration record"
+  },
+  {
+   "id": "E07",
+   "queue": "E",
+   "title": "photo auto-classification candidates",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "new candidate; free/offline rule; advisory only"
+  },
+  {
+   "id": "E08",
+   "queue": "E",
+   "title": "human confirmation + correction model for smart results",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "OCR confirmation machine; duplicate candidates are suggestions; E07/B02 decisions"
+   ],
+   "notes": "confirmation discipline already enforced across OCR/conflicts"
+  },
+  {
+   "id": "E09",
+   "queue": "E",
+   "title": "face/plate/sensitive-area redaction derivatives",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_m03_c09_privacy.py (9, derivative-only, originals intact)"
+   ],
+   "notes": "inherited TM-04 DV"
+  },
+  {
+   "id": "E10",
+   "queue": "E",
+   "title": "unified image-algorithm evaluation set",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "framework recording accuracy/failures/timing/memory/licenses for E-queue algorithms"
+  },
+  {
+   "id": "F01",
+   "queue": "F",
+   "title": "process kill during photo write",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "test_tm32_crash_recovery.py (14 inherited)"
+   ],
+   "notes": "crash suites exist; remaining: the write-midpoint kill drill specifically"
+  },
+  {
+   "id": "F02",
+   "queue": "F",
+   "title": "original saved but signature not completed",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "new injection over the real two-phase flow"
+  },
+  {
+   "id": "F03",
+   "queue": "F",
+   "title": "signature completed but project link not committed",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "new injection"
+  },
+  {
+   "id": "F04",
+   "queue": "F",
+   "title": "upload succeeded but client missed the ACK",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "TM91 duplicate_response fault mode + ledger replay = duplicate"
+   ],
+   "notes": "transport-level ACK-loss proven; remaining: the client-side retry drill"
+  },
+  {
+   "id": "F05",
+   "queue": "F",
+   "title": "server committed but connection dropped",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "TM91 reset mode + outbox pending-requeue semantics"
+   ],
+   "notes": "server committed + transport reset proven; formalize the drill"
+  },
+  {
+   "id": "F06",
+   "queue": "F",
+   "title": "Wi-Fi/cellular/offline flapping",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "TM91 intermittent schedule + OfflineState model + offline-never-blocks-shutter"
+   ],
+   "notes": "fault transport exists; remaining: the flapping scenario suite"
+  },
+  {
+   "id": "F07",
+   "queue": "F",
+   "title": "clock rollback, timezone changes, restart, offline sync",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "inject clock anomalies into time anchors + sync"
+  },
+  {
+   "id": "F08",
+   "queue": "F",
+   "title": "DB corruption, disk full, permissions",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "TM45 db-lock + disk path + G08 tmpfile/corruption injections"
+   ],
+   "notes": "three of four covered; DB-corruption drill remains"
+  },
+  {
+   "id": "F09",
+   "queue": "F",
+   "title": "upgrade failure, interrupted migration, backup restore",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "upgrade matrix 20/20 (v1..v15) + poisoned-level rollback + backup verify/restore suites"
+   ],
+   "notes": "inherited evidence is complete for this scope"
+  },
+  {
+   "id": "F10",
+   "queue": "F",
+   "title": "automatic fault-injection framework + per-defect regression tests",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "TM91 NetworkFault harness + TM45 + G08 pattern: every TM-04 defect has a regression test"
+   ],
+   "notes": "the framework IS the pattern; remaining: unify runners into one entry point"
+  },
+  {
+   "id": "G01",
+   "queue": "G",
+   "title": "eight templates: real fields + examples",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "test_m03_b01_b03_business.py (templates suite inherited)"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "G02",
+   "queue": "G",
+   "title": "dynamic checklists, conditional fields, required evidence",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B02/B03 suites + D04 matrix"
+   ],
+   "notes": "inherited + deepened"
+  },
+  {
+   "id": "G03",
+   "queue": "G",
+   "title": "remediation deadlines, severity, ownership, history",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B04 lifecycle + D14 archive/restore"
+   ],
+   "notes": "inherited + deepened"
+  },
+  {
+   "id": "G04",
+   "queue": "G",
+   "title": "B/P/A multi-photo relations + role replacement",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B08 full role matrix (5) + B07 link semantics"
+   ],
+   "notes": "inherited + deepened this marathon"
+  },
+  {
+   "id": "G05",
+   "queue": "G",
+   "title": "project activity timeline candidate",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "sync event log (append-only, cursor-paged) IS the timeline substrate"
+   ],
+   "notes": "substrate exists; remaining: the timeline aggregation candidate"
+  },
+  {
+   "id": "G06",
+   "queue": "G",
+   "title": "daily construction record + activity digest candidate",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B11 deterministic daily digest (inherited)"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "G07",
+   "queue": "G",
+   "title": "equipment nameplate/asset/maintenance records candidate",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B09 asset candidates + human confirm (inherited)"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "G08",
+   "queue": "G",
+   "title": "entity association queries (project/area/floor/room/device/photo)",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "D07 location hierarchy + B08 offline index (by location tag)"
+   ],
+   "notes": "hierarchy + index exist; remaining: the joined query surface"
+  },
+  {
+   "id": "G09",
+   "queue": "G",
+   "title": "six report types, complex pagination, many photos",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F01-F04 suites (six types, 12 samples, 100-photo pagination)"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "G10",
+   "queue": "G",
+   "title": "full business dataset + real-HTTP e2e",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "m03_a07 e2e (6) + B13 multiclient + B08 role matrix; G01 100k seed generator"
+   ],
+   "notes": "e2e exists; remaining: the combined business-scenario dataset run"
+  },
+  {
+   "id": "H01",
+   "queue": "H",
+   "title": "100k metadata query performance",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F01/F02 perf suites (100k seed, query latencies pinned in baseline)"
+   ],
+   "notes": "inherited; numbers in perf_baseline.json"
+  },
+  {
+   "id": "H02",
+   "queue": "H",
+   "title": "10k-photo index/pagination/directory scan",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F02 medium tier + F03 scan-cost profile (1k/5k/10k)"
+   ],
+   "notes": "inherited + deepened"
+  },
+  {
+   "id": "H03",
+   "queue": "H",
+   "title": "thumbnail cache eviction, concurrency, memory budget",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "CacheBudgetTests 6/6 + PhotoCacheRuleTests (thread-safe LRU)"
+   ],
+   "notes": "deepened this marathon"
+  },
+  {
+   "id": "H04",
+   "queue": "H",
+   "title": "large-file chunked upload + streaming SHA-256",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F04/F06 chunk suites + TM35 streaming hash"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "H05",
+   "queue": "H",
+   "title": "100/500/1000-photo PDF generation",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F05 stress suite"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "H06",
+   "queue": "H",
+   "title": "ZIP64 streaming export + independent verification",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "F06 ZIP64 suite + W018 verify"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "H07",
+   "queue": "H",
+   "title": "multi-client concurrency + sync throughput",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "B13 multiclient (7, twice) + F03 races"
+   ],
+   "notes": "deepened this marathon"
+  },
+  {
+   "id": "H08",
+   "queue": "H",
+   "title": "DB long-run, WAL growth, backup restore",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "soak ladder (30min, monotone growth) + backup verify/restore"
+   ],
+   "notes": "long-run proven to 30min; WAL-specific drill remains"
+  },
+  {
+   "id": "H09",
+   "queue": "H",
+   "title": "tiered soak 5min/30min/longer",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "G07 ladder: 5min 1400it / 30min 6187it, 0 errors"
+   ],
+   "notes": "inherited; longer tier = tonight's stretch if machine load allows"
+  },
+  {
+   "id": "H10",
+   "queue": "H",
+   "title": "automated P50/P95/P99 + resource-growth regression report",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "G10 perf_regression_gate.py PASSED"
+   ],
+   "notes": "inherited + gate-ified"
+  },
+  {
+   "id": "I01",
+   "queue": "I",
+   "title": "Free/Pro/Team entitlement abstraction",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "EntitlementsTests matrix subset (11 total)"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "I02",
+   "queue": "I",
+   "title": "offline license, restore purchases, entitlement cache candidate",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "grace engine tests + StoreAdapterTests (resolver + scripted double)"
+   ],
+   "notes": "inherited + deepened"
+  },
+  {
+   "id": "I03",
+   "queue": "I",
+   "title": "multi-tenant isolation + cross-tenant security tests",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "H10 TenantIsolationGate model tests + W028 PoC (quarantined) + B13 404/rejected on the real single-user backend"
+   ],
+   "notes": "model + PoC level; real multi-tenant deployment stays enterprise-reserve"
+  },
+  {
+   "id": "I04",
+   "queue": "I",
+   "title": "org/project/member permission matrix",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "RoleMatrixTests 6/6 + TeamBookkeepingTests 5/5"
+   ],
+   "notes": "inherited (experimental quarantine)"
+  },
+  {
+   "id": "I05",
+   "queue": "I",
+   "title": "enterprise audit, history, portability",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "AuditJournalTests 6/6 + PortabilityManifest tests"
+   ],
+   "notes": "inherited (experimental quarantine)"
+  },
+  {
+   "id": "I06",
+   "queue": "I",
+   "title": "privacy/permission/lifecycle inventory",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "TM04-I06-PRIVACY-INVENTORY.md"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "I07",
+   "queue": "I",
+   "title": "English UI strings, glossary, international units",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "ui_glossary_check.py (171 literals, zero violations) + English UI rule"
+   ],
+   "notes": "inherited; SI units already the model vocabulary"
+  },
+  {
+   "id": "I08",
+   "queue": "I",
+   "title": "accessibility, outdoor contrast, one-hand rules",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "WCAG AA 141/141 + a11y ids + I14(TM04)"
+   ],
+   "notes": "remaining: consolidated spec + outdoor/one-hand additions"
+  },
+  {
+   "id": "I09",
+   "queue": "I",
+   "title": "local deploy, backup, restore, health checks, ops diagnostics",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "backup_v2 + verify + native deploy verified; Docker BLOCKED"
+   ],
+   "notes": "remaining: health-check surface + ops diagnostics beyond gate"
+  },
+  {
+   "id": "I10",
+   "queue": "I",
+   "title": "SBOM, licenses, dependency risk, release checklist",
+   "state": "DESKTOP_VERIFIED",
+   "commit": null,
+   "tests": [
+    "TM04-SBOM.json (OSV real scan, 0 vulns) + I10 release checklist"
+   ],
+   "notes": "inherited"
+  },
+  {
+   "id": "J01",
+   "queue": "J",
+   "title": "maintain RC4 freeze + RC5 pool",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "RC4 01a70c3 ancestor-verified; RC5 definition doc"
+   ],
+   "notes": "continuous"
+  },
+  {
+   "id": "J02",
+   "queue": "J",
+   "title": "per-candidate promotion gate with real evidence",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "RC5 promotion procedure defined; gates + isolation enforce it"
+   ],
+   "notes": "continuous"
+  },
+  {
+   "id": "J03",
+   "queue": "J",
+   "title": "Mac Ready continuous updates",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "manifest pinned to freeze + one-command intake"
+   ],
+   "notes": "continuous; KEY-03 batch = C02/C03/C06/C07/C10 deliverables"
+  },
+  {
+   "id": "J04",
+   "queue": "J",
+   "title": "clean clone + real tests + contract + gates + e2e",
+   "state": "IN_PROGRESS",
+   "commit": null,
+   "tests": [
+    "all suites green at 4fbb766; J07 drill re-run pending on the TM-05 line"
+   ],
+   "notes": "runs at marathon close + at each stable batch"
+  },
+  {
+   "id": "J05",
+   "queue": "J",
+   "title": "RC5 candidate, pinned SHAs, matrix, unified report",
+   "state": "NOT_STARTED",
+   "commit": null,
+   "tests": [],
+   "notes": "marathon closeout"
+  }
+ ],
+ "initial_counts": {
+  "IN_PROGRESS": 50,
+  "BLOCKED": 1,
+  "NOT_STARTED": 14,
+  "DESKTOP_VERIFIED": 35
+ }
+}
