@@ -382,22 +382,25 @@
   {
    "id": "C07",
    "queue": "C",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "WorkCamSync/PhotoIndex.swift + PhotoCacheRuleTests.swift",
-   "commit": null,
+   "commit": "15c2b4c",
    "tests": [
-    "swift/WorkCamCore/Tests/WorkCamCoreTests/PhotoCacheRuleTests.swift"
+    "swift CacheBudgetTests 6/6 (REAL execution, 5-run stability)",
+    "swift PhotoCacheRuleTests (inherited pins, zero regression)"
    ],
-   "notes": "cache rules exist; LRU/byte-budget coverage audit pending"
+   "notes": "byte-budget matrix complete: LRU victim selection after touch, live-set bounded by construction, oversized-asset invariant, re-insert releases old bytes before adding new, invalidate/clearAll return budget; originals structurally out of scope (no-original tripwire inherited)"
   },
   {
    "id": "C08",
    "queue": "C",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "WorkCamSync/APIClient.swift + ChunkedUploadClient.swift",
-   "commit": null,
-   "tests": [],
-   "notes": "type-safe client exists; cancellation/error-model coverage audit pending"
+   "commit": "15c2b4c",
+   "tests": [
+    "swift APIClientContractTests 8/8 (REAL execution, 5 consecutive green)"
+   ],
+   "notes": "coverage audit found and fixed TWO production defects: (1) the server detail envelope was never unwrapped - every HTTP error decoded to invalid_error_envelope losing code/message/details; (2) CancellationError was swallowed into APIError.transport breaking structured-concurrency cancellation (callers retried cancelled calls as network failures); receipt semantics pinned (applied/duplicate success, rejected typed 409, duplicate-with-embedded-rejection never swallowed); cancellation test built on functional-event barriers, no wall-clock sleeps"
   },
   {
    "id": "C09",
@@ -1502,6 +1505,17 @@
     "DESKTOP_VERIFIED": 101,
     "CROSS_PLATFORM_PENDING": 1,
     "IN_PROGRESS": 17,
+    "BLOCKED": 1
+   }
+  },
+  "sprint_6": {
+   "commits": [
+    "15c2b4c"
+   ],
+   "counts": {
+    "DESKTOP_VERIFIED": 103,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 15,
     "BLOCKED": 1
    }
   }
