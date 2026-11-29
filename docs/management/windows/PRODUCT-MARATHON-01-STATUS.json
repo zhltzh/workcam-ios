@@ -1,0 +1,1227 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "PRODUCT-MARATHON-01",
+ "created_on": "2026-11-29",
+ "baseline": {
+  "head": "ec05d2f",
+  "inherited_mac_key03": "9c7cfd7 (app sources taken verbatim)",
+  "rc1_frozen": "88c7a2e",
+  "python": "2145/0",
+  "tm06": "106 DV / 43 IP / 1 NS",
+  "branch": "dev/windows-product-rc1"
+ },
+ "task_count": 150,
+ "states": [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "DESKTOP_VERIFIED",
+  "XCODE_PENDING",
+  "DEVICE_PENDING",
+  "REVIEW_REQUIRED",
+  "BLOCKED"
+ ],
+ "instruction": "Product line: Windows owns the app source; XCODE_PENDING marks what only Xcode can confirm; inherited Mac files are never overwritten (new files are the integration path); every 'integrated' claim names the calling file.",
+ "tasks": [
+  {
+   "id": "101",
+   "queue": 1,
+   "title": "audit TM-06 43 IP slices",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the named continuation slices are documented in the matrix; this pass verifies each remains accurately scoped"
+  },
+  {
+   "id": "102",
+   "queue": 1,
+   "title": "execute Windows-doable continuation slices",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "folded into the marathon's B..M work where the product needs them"
+  },
+  {
+   "id": "103",
+   "queue": 1,
+   "title": "verify RC2 100-item state",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "RC2 matrix on disk: 55 DV / 30 IP / 15 NS at close of RC2 sprints; product work consumes the remaining slices"
+  },
+  {
+   "id": "104",
+   "queue": 1,
+   "title": "verify SPRINT-03 double-key state",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "double-key fix shipped (production defect #8 fixed, attested key persisted v18, binding candidate v19, structural gate); device re-verification remains Mac's"
+  },
+  {
+   "id": "105",
+   "queue": 1,
+   "title": "check MAIN-DEVELOPMENT-01",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "HONEST FINDING: MAIN-DEVELOPMENT-01 does NOT exist in this repository (no branch, no commit, no doc - searched all refs and docs); recorded as absent, not invented"
+  },
+  {
+   "id": "106",
+   "queue": 1,
+   "title": "verify Mac handoff state",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "Mac KEY-03 @ 9c7cfd7, no unpushed commits, no uncommitted changes; all committed app sources inherited verbatim into the product branch"
+  },
+  {
+   "id": "107",
+   "queue": 1,
+   "title": "unique capability registry + inheritance",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "CAPABILITY-REGISTRY.json exists (37 capabilities); this pass adds the product-integration column"
+  },
+  {
+   "id": "108",
+   "queue": 1,
+   "title": "product-integration audit of techlab modules",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "THE core finding: WorkCamCore (8 targets, 288 tests) is NOT referenced by the Xcode project at all - zero imports, zero pbxproj package refs; the audit names what integration actually requires"
+  },
+  {
+   "id": "109",
+   "queue": 1,
+   "title": "three-tier feature list",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "first-release / later / experimental-candidate classification from the task sheets' scope decisions"
+  },
+  {
+   "id": "110",
+   "queue": 1,
+   "title": "unified product matrix + Mac minimal acceptance list",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "this matrix + WORKCAM-MAC-MINIMAL-ACCEPTANCE.md at close"
+  },
+  {
+   "id": "201",
+   "queue": 2,
+   "title": "audit iOS app architecture",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "inherited app: WorkCamApp -> ContentView with inline views; Core/{Camera,Security,Storage,Sync,TechLab}; single-target, hand-written minimal pbxproj; audit delivered in A08 record"
+  },
+  {
+   "id": "202",
+   "queue": 2,
+   "title": "App launch + DI",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "AppAssembly (ServiceRegistry-based) as NEW Windows-owned product source"
+  },
+  {
+   "id": "203",
+   "queue": 2,
+   "title": "unified AppState",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "AppState + ObservableObject stores as NEW sources consuming WorkCamCore models"
+  },
+  {
+   "id": "204",
+   "queue": 2,
+   "title": "navigation + routing",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "AppRouter enum + typed destinations"
+  },
+  {
+   "id": "205",
+   "queue": 2,
+   "title": "WorkCamCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "pbxproj local-package wiring (XCLocalSwiftPackageReference) + real imports in new sources - XCODE_PENDING for the actual Xcode resolution"
+  },
+  {
+   "id": "206",
+   "queue": 2,
+   "title": "EvidenceCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "207",
+   "queue": 2,
+   "title": "TimeLocationCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "208",
+   "queue": 2,
+   "title": "StorageCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "209",
+   "queue": 2,
+   "title": "SyncCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "210",
+   "queue": 2,
+   "title": "MeasurementCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "211",
+   "queue": 2,
+   "title": "ImageCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "212",
+   "queue": 2,
+   "title": "ReportCore integration",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "adoption sources written against the cores; each integration names the calling file"
+  },
+  {
+   "id": "213",
+   "queue": 2,
+   "title": "unified business repository",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "Repository protocols from C03 wired through DI into the stores"
+  },
+  {
+   "id": "214",
+   "queue": 2,
+   "title": "FeatureFlag isolation (stable vs experimental)",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "FeatureFlags source; experimental capabilities compile-linked but default OFF"
+  },
+  {
+   "id": "215",
+   "queue": 2,
+   "title": "full iOS source candidate + component call graph",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "at close: every component -> calling file map"
+  },
+  {
+   "id": "301",
+   "queue": 3,
+   "title": "professional camera product development (15) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "302",
+   "queue": 3,
+   "title": "professional camera product development (15) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "303",
+   "queue": 3,
+   "title": "professional camera product development (15) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "304",
+   "queue": 3,
+   "title": "professional camera product development (15) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "305",
+   "queue": 3,
+   "title": "professional camera product development (15) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "306",
+   "queue": 3,
+   "title": "professional camera product development (15) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "307",
+   "queue": 3,
+   "title": "professional camera product development (15) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "308",
+   "queue": 3,
+   "title": "professional camera product development (15) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "309",
+   "queue": 3,
+   "title": "professional camera product development (15) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "310",
+   "queue": 3,
+   "title": "professional camera product development (15) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "311",
+   "queue": 3,
+   "title": "professional camera product development (15) item 11",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "312",
+   "queue": 3,
+   "title": "professional camera product development (15) item 12",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "313",
+   "queue": 3,
+   "title": "professional camera product development (15) item 13",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "314",
+   "queue": 3,
+   "title": "professional camera product development (15) item 14",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "315",
+   "queue": 3,
+   "title": "professional camera product development (15) item 15",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "401",
+   "queue": 4,
+   "title": "projects & photos management (15) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "402",
+   "queue": 4,
+   "title": "projects & photos management (15) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "403",
+   "queue": 4,
+   "title": "projects & photos management (15) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "404",
+   "queue": 4,
+   "title": "projects & photos management (15) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "405",
+   "queue": 4,
+   "title": "projects & photos management (15) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "406",
+   "queue": 4,
+   "title": "projects & photos management (15) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "407",
+   "queue": 4,
+   "title": "projects & photos management (15) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "408",
+   "queue": 4,
+   "title": "projects & photos management (15) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "409",
+   "queue": 4,
+   "title": "projects & photos management (15) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "410",
+   "queue": 4,
+   "title": "projects & photos management (15) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "411",
+   "queue": 4,
+   "title": "projects & photos management (15) item 11",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "412",
+   "queue": 4,
+   "title": "projects & photos management (15) item 12",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "413",
+   "queue": 4,
+   "title": "projects & photos management (15) item 13",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "414",
+   "queue": 4,
+   "title": "projects & photos management (15) item 14",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "415",
+   "queue": 4,
+   "title": "projects & photos management (15) item 15",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "501",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "502",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "503",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "504",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "505",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "506",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "507",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "508",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "509",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "510",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "511",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 11",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "512",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 12",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "513",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 13",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "514",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 14",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "515",
+   "queue": 5,
+   "title": "trusted evidence & security in the app (15) item 15",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "601",
+   "queue": 6,
+   "title": "measurement system product (15) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "602",
+   "queue": 6,
+   "title": "measurement system product (15) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "603",
+   "queue": 6,
+   "title": "measurement system product (15) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "604",
+   "queue": 6,
+   "title": "measurement system product (15) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "605",
+   "queue": 6,
+   "title": "measurement system product (15) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "606",
+   "queue": 6,
+   "title": "measurement system product (15) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "607",
+   "queue": 6,
+   "title": "measurement system product (15) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "608",
+   "queue": 6,
+   "title": "measurement system product (15) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "609",
+   "queue": 6,
+   "title": "measurement system product (15) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "610",
+   "queue": 6,
+   "title": "measurement system product (15) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "611",
+   "queue": 6,
+   "title": "measurement system product (15) item 11",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "612",
+   "queue": 6,
+   "title": "measurement system product (15) item 12",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "613",
+   "queue": 6,
+   "title": "measurement system product (15) item 13",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "614",
+   "queue": 6,
+   "title": "measurement system product (15) item 14",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "615",
+   "queue": 6,
+   "title": "measurement system product (15) item 15",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "701",
+   "queue": 7,
+   "title": "smart images in the app (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "702",
+   "queue": 7,
+   "title": "smart images in the app (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "703",
+   "queue": 7,
+   "title": "smart images in the app (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "704",
+   "queue": 7,
+   "title": "smart images in the app (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "705",
+   "queue": 7,
+   "title": "smart images in the app (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "706",
+   "queue": 7,
+   "title": "smart images in the app (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "707",
+   "queue": 7,
+   "title": "smart images in the app (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "708",
+   "queue": 7,
+   "title": "smart images in the app (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "709",
+   "queue": 7,
+   "title": "smart images in the app (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "710",
+   "queue": 7,
+   "title": "smart images in the app (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "801",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "802",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "803",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "804",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "805",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "806",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "807",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "808",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "809",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "810",
+   "queue": 8,
+   "title": "inspections & remediation (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "901",
+   "queue": 9,
+   "title": "reports & delivery (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "902",
+   "queue": 9,
+   "title": "reports & delivery (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "903",
+   "queue": 9,
+   "title": "reports & delivery (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "904",
+   "queue": 9,
+   "title": "reports & delivery (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "905",
+   "queue": 9,
+   "title": "reports & delivery (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "906",
+   "queue": 9,
+   "title": "reports & delivery (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "907",
+   "queue": 9,
+   "title": "reports & delivery (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "908",
+   "queue": 9,
+   "title": "reports & delivery (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "909",
+   "queue": 9,
+   "title": "reports & delivery (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "910",
+   "queue": 9,
+   "title": "reports & delivery (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1001",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1002",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1003",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1004",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1005",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1006",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1007",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1008",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1009",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1010",
+   "queue": 10,
+   "title": "offline sync & data management (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1101",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1102",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1103",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1104",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1105",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1106",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1107",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1108",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1109",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1110",
+   "queue": 11,
+   "title": "UI & interaction polish (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1201",
+   "queue": 12,
+   "title": "commercialization candidates (5) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1202",
+   "queue": 12,
+   "title": "commercialization candidates (5) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1203",
+   "queue": 12,
+   "title": "commercialization candidates (5) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1204",
+   "queue": 12,
+   "title": "commercialization candidates (5) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1205",
+   "queue": 12,
+   "title": "commercialization candidates (5) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1301",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 1",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1302",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 2",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1303",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 3",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1304",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 4",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1305",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 5",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1306",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 6",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1307",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 7",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1308",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 8",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1309",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 9",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  },
+  {
+   "id": "1310",
+   "queue": 13,
+   "title": "automation tests & Mac delivery (10) item 10",
+   "state": "NOT_STARTED",
+   "tests": [],
+   "notes": "queued per the task sheet; batched by phase"
+  }
+ ]
+}
