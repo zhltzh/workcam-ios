@@ -27,6 +27,14 @@ AAAAPROD010000000000009 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000000A
 AAAAPROD01000000000000B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000000C; };
 AAAAPROD01000000000000D = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000000E; };
 AAAAPROD01000000000000F = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000010; };
+AAAAPROD010000000000011 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000012; };
+AAAAPROD010000000000013 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000014; };
+AAAAPROD010000000000015 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000016; };
+AAAAPROD010000000000017 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000018; };
+AAAAPROD010000000000019 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001A; };
+AAAAPROD01000000000001B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001C; };
+AAAAPROD01000000000001D = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001E; };
+AAAAPROD01000000000001F = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000020; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +62,16 @@ AAAAPROD01000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000000C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/CameraSessionController.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000000E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/ProfessionalCameraView.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Projects/ProjectsListView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Security/PhotoSigningKeyManager.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/CaptureSavePipeline.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Security/AppAttestClient.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000018 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Verification/TrustStatusView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000001A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Projects/ProjectDetailView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000001C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/CaptureDestinationSheet.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000001E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Inspections/DefectCreateView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000020 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Measurement/MeasurementView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/ReportHomeView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,7 +95,16 @@ AAAAPROD010000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				000000000000000000000066 /* Features/Camera/CameraView.swift */,
 				AAAAPROD01000000000000C /* Features/Camera/CameraSessionController.swift */,
 				AAAAPROD01000000000000E /* Features/Camera/ProfessionalCameraView.swift */,
+				AAAAPROD01000000000001C /* Features/Camera/CaptureDestinationSheet.swift */,
 				AAAAPROD010000000000010 /* Features/Projects/ProjectsListView.swift */,
+				AAAAPROD01000000000001A /* Features/Projects/ProjectDetailView.swift */,
+				AAAAPROD01000000000001E /* Features/Inspections/DefectCreateView.swift */,
+				AAAAPROD010000000000020 /* Features/Measurement/MeasurementView.swift */,
+				AAAAPROD010000000000022 /* Features/Reports/ReportHomeView.swift */,
+				AAAAPROD010000000000012 /* Core/Security/PhotoSigningKeyManager.swift */,
+				AAAAPROD010000000000014 /* Core/Storage/CaptureSavePipeline.swift */,
+				AAAAPROD010000000000016 /* Core/Security/AppAttestClient.swift */,
+				AAAAPROD010000000000018 /* Features/Verification/TrustStatusView.swift */,
 				000000000000000000000003 /* App */,
 				000000000000000000000016 /* Configurations */,
 				000000000000000000000004 /* Products */,
@@ -215,6 +242,15 @@ AAAAPROD010000000000010 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD01000000000000B /* CameraSessionController.swift in Sources */,
 				AAAAPROD01000000000000D /* ProfessionalCameraView.swift in Sources */,
 				AAAAPROD01000000000000F /* ProjectsListView.swift in Sources */,
+				AAAAPROD010000000000011 /* PhotoSigningKeyManager.swift in Sources */,
+				AAAAPROD010000000000013 /* CaptureSavePipeline.swift in Sources */,
+				AAAAPROD010000000000015 /* AppAttestClient.swift in Sources */,
+				AAAAPROD010000000000017 /* TrustStatusView.swift in Sources */,
+				AAAAPROD010000000000019 /* ProjectDetailView.swift in Sources */,
+				AAAAPROD01000000000001B /* CaptureDestinationSheet.swift in Sources */,
+				AAAAPROD01000000000001D /* DefectCreateView.swift in Sources */,
+				AAAAPROD01000000000001F /* MeasurementView.swift in Sources */,
+				AAAAPROD010000000000021 /* ReportHomeView.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,

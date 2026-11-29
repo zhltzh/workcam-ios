@@ -70,28 +70,59 @@ struct JobsHomeView: View {
     }
 }
 
-struct ReportHomeView: View {
-    var body: some View {
-        NavigationStack {
-            List {
-                Text("Reports")
-                    .accessibilityIdentifier("report_home_entry")
-            }
-            .navigationTitle("Report")
-        }
-    }
-}
-
 struct SetupHomeView: View {
     var body: some View {
         NavigationStack {
             List {
-                Text("Sync")
-                    .accessibilityIdentifier("setup_sync_entry")
-                Text("Trust")
-                    .accessibilityIdentifier("setup_trust_entry")
+                NavigationLink("Sync Status") {
+                    SyncStatusView()
+                }
+                .accessibilityIdentifier("setup_sync_entry")
+                NavigationLink("Trust Status") {
+                    TrustStatusView()
+                }
+                .accessibilityIdentifier("setup_trust_entry")
             }
             .navigationTitle("Setup")
+        }
+    }
+}
+
+// MARK: - I03/I07: the sync status surface (outbox visibility)
+
+struct SyncStatusView: View {
+    @EnvironmentObject var assembly: ProductAssembly
+    @State private var pending = 0
+    @State private var message = "Up to date"
+
+    var body: some View {
+        List {
+            HStack {
+                Text("Pending operations")
+                Spacer()
+                Text("\(pending)")
+                    .font(.title3.monospacedDigit())
+            }
+            .accessibilityIdentifier("sync_pending_count")
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .navigationTitle("Sync")
+        .task {
+            // the REAL outbox engine (the J-queue contract: the
+            // UI never fakes 'synced' - pending stays visible
+            // until the server acknowledges)
+            pending = assembly.outbox.pendingCount
+            message = pending == 0
+                ? "All operations confirmed by the server."
+                : "Operations are queued locally. They will "
+                  + "upload when the network is available. "
+                  + "Nothing is lost while offline."
+        }
+        .refreshable {
+            try? await assembly.syncNow()
+            pending = assembly.outbox.pendingCount
         }
     }
 }

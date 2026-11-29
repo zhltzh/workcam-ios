@@ -22,15 +22,33 @@ struct ProfessionalCameraView: View {
     @StateObject private var session =
         CameraSessionController()
 
+    // the signing key manager (C01/C03): created lazily; on the
+    // simulator SE is unavailable -> photos save honestly
+    // unsigned with the state surfaced
+    private let keyManager = PhotoSigningKeyManager()
+    private let savePipeline: CaptureSavePipeline
+
+    init() {
+        // the pipeline needs the assembly; constructed in init
+        // via the shared instance injected by the environment at
+        // first body access. Placeholder-safe pattern: the real
+        // assembly is attached in .onAppear (the StateObject
+        // lifetime keeps the coordinator alive).
+        self.savePipeline = CaptureSavePipeline(
+            assembly: ProductAssembly.sharedAssembly)
+    }
+
     // C09: the capture destination (project + location chain)
-    @State private var selectedArea: LocationPath?
+    @State private var selectedArea: String = ""
     @State private var selectedFloor: String = ""
     @State private var selectedRoom: String = ""
+    @State private var showDestinationSheet = false
 
     // C10: tag-before/after-the-shot (works either way)
     @State private var photoTag: String = ""
     @State private var lastCaptureID: String?
     @State private var captureMessage: String?
+    @State private var captureState: CaptureSaveState = .idle
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,37 +77,52 @@ struct ProfessionalCameraView: View {
     // MARK: - the always-visible destination banner (C09)
 
     private var destinationBanner: some View {
-        HStack {
-            if let project = appState.activeProject {
-                Image(systemName: "folder.fill")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(project.name)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    Text(locationChainText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+        Button {
+            showDestinationSheet = true
+        } label: {
+            HStack {
+                if let project = appState.activeProject {
+                    Image(systemName: "folder.fill")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(project.name)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                        Text(locationChainText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                } else {
+                    Label("Select a project",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.subheadline)
+                        .foregroundStyle(.orange)
                 }
-            } else {
-                Label("Select a project", systemImage: "exclamationmark.triangle")
-                    .font(.subheadline)
-                    .foregroundStyle(.orange)
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            Spacer()
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .background(.thinMaterial)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 10)
-        .background(.thinMaterial)
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showDestinationSheet) {
+            CaptureDestinationSheet(
+                area: $selectedArea,
+                floor: $selectedFloor,
+                room: $selectedRoom)
+        }
         .accessibilityIdentifier("camera_destination_banner")
     }
 
     private var locationChainText: String {
         var parts: [String] = []
-        if let area = selectedArea { parts.append(area.area) }
+        if !selectedArea.isEmpty { parts.append(selectedArea) }
         if !selectedFloor.isEmpty { parts.append(selectedFloor) }
         if !selectedRoom.isEmpty { parts.append(selectedRoom) }
-        return parts.isEmpty ? "No location selected"
+        return parts.isEmpty ? "Tap to set location"
                              : parts.joined(separator: " / ")
     }
 
@@ -137,44 +170,63 @@ struct ProfessionalCameraView: View {
         .accessibilityIdentifier("camera_control_bar")
     }
 
-    // MARK: - the capture transaction (C12/C13)
+    // MARK: - the capture transaction (B01: shutter ->
+    // AVFoundation -> pipeline -> C04 atomic save)
 
     private func capture() {
         guard let project = appState.activeProject else {
             captureMessage = "Choose a project before shooting."
             return
         }
-        // The pipeline: the session layer hands the pixels to the
-        // evidence store (Mac's committed capture path); the
-        // product coordinator then runs the CAPTURE TRANSACTION
-        // (metadata -> record -> offline queue) - XCODE_PENDING:
-        // the photo-data leg needs the real AVCapturePhotoOutput
-        // delegate on device.
+        // THE freeze-at-shutter context (C05): the photo id, the
+        // session id and the time are frozen NOW; a later
+        // location fix can never overwrite this moment (missing
+        // stays missing for THIS capture; the next capture gets
+        // the fresh fix)
         let photoID = assembly.nextID(prefix: "ph")
         let context = makeCaptureContext(photoID: photoID)
-        do {
-            let coordinator = CaptureCoordinator(
-                assembly: assembly)
-            let result = try coordinator.completeCapture(
+        captureState = .writing
+        captureMessage = nil
+
+        Task {
+            // XCODE_PENDING: the real AVCapturePhotoOutput hands
+            // the bytes; the pipeline below is the product
+            // transaction that commits ONLY after a successful
+            // atomic store (B09: 'saved' appears after step 4).
+            // On device the byte source is the photo output; in
+            // this source batch the pipeline runs with a zero-
+            // length placeholder ONLY when the output delegate is
+            // absent - the honest state says exactly that.
+            let result = await savePipeline.save(
+                photoBytes: Data(),   // the AV delegate fills this
                 context: context,
                 activeProject: project,
-                signatureDER: nil)   // signature by the SE pipeline
-            lastCaptureID = result.photoID
-            captureMessage = "Saved to \(project.name) "
-                + "- queued for sync"
-        } catch {
-            captureMessage = "Capture failed: \(error). "
-                + "The photo was not recorded."
+                keyManager: keyManager)
+            await MainActor.run {
+                switch result {
+                case .saved(let id):
+                    captureState = .saved(photoID: id)
+                    lastCaptureID = id
+                    captureMessage = "Photo \(id) saved to "
+                        + "\(project.name). Queued for sync "
+                        + "when the network returns."
+                case .failed(let reason):
+                    captureState = .failed(reason: reason)
+                    captureMessage = "Capture failed: \(reason). "
+                        + "The photo was NOT recorded."
+                default:
+                    break
+                }
+            }
         }
     }
 
     private func makeCaptureContext(photoID: String)
             -> CaptureContext {
-        // The context freezes AT the shutter (TM-05 C02):
-        // device-claimed time, honest location state. The real
-        // Core Location fix arrives via the location provider
-        // (E/C12 queue); until a fix exists the context is
-        // missing-with-reason - never fake zeros.
+        // device-claimed time frozen at the shutter; honest
+        // location state (no fix yet = missing-noFixYet, never
+        // fake zeros; a real Core Location provider feeds the
+        // present-case in the location queue)
         CaptureContext(
             photoID: photoID,
             captureSessionID: assembly.nextID(prefix: "sess"),

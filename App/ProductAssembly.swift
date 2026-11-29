@@ -70,6 +70,12 @@ final class ProductAssembly: ObservableObject {
         self.transport = transport
     }
 
+    /// The process-wide assembly used by views that construct
+    /// their own pipeline instances (the camera builds its save
+    /// pipeline in init). One instance: the DI graph is a
+    /// singleton by design (single-user local-first app).
+    static let sharedAssembly = ProductAssembly()
+
     /// A drain pass for the outbox. Safe to call on foreground;
     /// a no-op when no transport is installed.
     func syncNow() async throws {

@@ -111,6 +111,14 @@ public final class OutboxEngine: @unchecked Sendable {
     /// @testable to assert state transitions (TM-04 fix: the suite
     /// was authored against this access level but never compiled).
     let store: OutboxStore
+
+    /// Product-facing pending count: operations not yet
+    /// acknowledged by the server. The sync-status UI shows this
+    /// number; it never fakes 'synced' while work is queued.
+    public var pendingCount: Int {
+        store.loadAll().filter { $0.state != .acknowledged }
+            .count
+    }
     private let backoff: ExponentialBackoff
     private let clock: BackoffClock
 
