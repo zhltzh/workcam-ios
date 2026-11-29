@@ -25,14 +25,16 @@ struct ProjectsListView: View {
                 emptyState
             } else {
                 ForEach(filtered) { project in
-                    Button {
-                        appState.select(project)
+                    NavigationLink {
+                        // D10: project -> photos -> shoot
+                        // (the full navigation loop)
+                        ProjectDetailView(project: project)
                     } label: {
                         ProjectRow(project: project,
-                                  isActive: appState
-                                      .activeProject?
-                                      .projectID
-                                      == project.projectID)
+                                   isActive: appState
+                                       .activeProject?
+                                       .projectID
+                                       == project.projectID)
                     }
                     .accessibilityIdentifier(
                         "projects_row_\(project.projectID)")

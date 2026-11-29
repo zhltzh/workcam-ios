@@ -1,0 +1,1106 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "PRODUCT-OVERNIGHT-01",
+ "created_on": "2026-11-29",
+ "baseline": {
+  "head_at_start": "8a26ea0",
+  "product_branch": "dev/windows-product-rc1",
+  "inherited_mac_key03": "9c7cfd7 (app sources verbatim)",
+  "rc1_frozen": "88c7a2e",
+  "workcamcore": "288/0 (re-verified this batch)"
+ },
+ "task_count": 120,
+ "states": [
+  "SOURCE_IMPLEMENTED",
+  "IN_PROGRESS",
+  "XCODE_PENDING",
+  "DEVICE_PENDING",
+  "BLOCKED"
+ ],
+ "instruction": "SOURCE_IMPLEMENTED = product source written + mounted; XCODE_PENDING/DEVICE_PENDING = the honest compile/device legs (Mac's ~10%). No 'integrated' claim without the call-site table.",
+ "tasks": [
+  {
+   "id": "103",
+   "queue": 1,
+   "title": "DI + lifecycle complete",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ProductAssembly: ServiceRegistry + repos + outbox + clocks/UUIDs + sharedAssembly + connectNetwork"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "104",
+   "queue": 1,
+   "title": "AppShell launched from the REAL entry",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "WorkCamApp @main: product mode boots AppShell; .prototype = Mac's ContentView verbatim (A06 fallback)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "105",
+   "queue": 1,
+   "title": "AppState persistence/restore",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "in-memory (memory repos); the SQLite swap is the Mac integration step"
+  },
+  {
+   "id": "109",
+   "queue": 1,
+   "title": "component call-site matrix",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "delivered in the report table"
+  },
+  {
+   "id": "110",
+   "queue": 1,
+   "title": "three-tier feature list",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "first-release / candidates (FeatureFlags OFF) / not-linked (enterprise)"
+  },
+  {
+   "id": "101",
+   "queue": 1,
+   "title": "audit targets/sources/package deps",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "2 targets + minimal pbxproj; 6 WorkCamCore products + local package"
+  },
+  {
+   "id": "102",
+   "queue": 1,
+   "title": "verify the 6 dependency call paths",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "Models+Sync+Geometry called; Time/Location/Evidence call sites queued"
+  },
+  {
+   "id": "106",
+   "queue": 1,
+   "title": "old/new app migration path",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "bootMode enum: .prototype boots KEY-03 verbatim"
+  },
+  {
+   "id": "107",
+   "queue": 1,
+   "title": "Repository vs existing data compat",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the records ARE the WorkCamCore models - no parallel model"
+  },
+  {
+   "id": "108",
+   "queue": 1,
+   "title": "component init failure + offline degradation",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "SE unavailable = honest state; network absent = queue, capture never blocks"
+  },
+  {
+   "id": "201",
+   "queue": 2,
+   "title": "shutter->AVFoundation->pipeline chain",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "capture(): frozen context -> CaptureSavePipeline -> atomic store -> record+outbox; the photo-byte leg is DEVICE_PENDING (honest)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "202",
+   "queue": 2,
+   "title": "session start/stop/background/resume",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "configure/teardown + interruption resume + runtime-error restart (named paths)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "203",
+   "queue": 2,
+   "title": "lens/zoom/capability",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "wide/dual-wide + clamped zoom; hardwareUnavailable surfaced"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "204",
+   "queue": 2,
+   "title": "focus/metering/feedback",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "point-of-interest + auto modes; failures named"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "205",
+   "queue": 2,
+   "title": "flash/grid/level guides",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "queued (next camera batch)"
+  },
+  {
+   "id": "206",
+   "queue": 2,
+   "title": "orientation/EXIF/preview coords",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "EXIF suite + CameraIntrinsics + the E02 model exist; the overlay call site is queued"
+  },
+  {
+   "id": "207",
+   "queue": 2,
+   "title": "continuous capture + dedup",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "duplicate-ID refusal + digest idempotency; burst UI queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "208",
+   "queue": 2,
+   "title": "project/area/floor/tag selection",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "CaptureDestinationSheet (LocationPath rules) + the tappable banner"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "209",
+   "queue": 2,
+   "title": "success/failure/storage/permission states",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "saved=after commit; failure says NOT recorded; denial says enable-in-Settings"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "210",
+   "queue": 2,
+   "title": "camera automated tests + device script",
+   "state": "XCODE_PENDING",
+   "tests": [
+    "WorkCamProductFlowsUITests (4 flows) + intake STEP 7"
+   ],
+   "notes": "XCUITest runs in Xcode"
+  },
+  {
+   "id": "301",
+   "queue": 3,
+   "title": "Secure Enclave client source",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "PhotoSigningKeyManager: SE P256 + x963 + sign(); simulator honest"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "302",
+   "queue": 3,
+   "title": "Keychain storage + lifecycle",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "WhenUnlockedThisDeviceOnly; restore re-derives the public key"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "303",
+   "queue": 3,
+   "title": "photo SHA-256 + evidence signing",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "AtomicFile.sha256Hex (FIPS-pinned) + sign() for V1.1"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "304",
+   "queue": 3,
+   "title": "Coordinator atomic save+sign+link",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "digest->temp->rename->record+outbox; saved only after commit"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "305",
+   "queue": 3,
+   "title": "CaptureContext time/location/missing",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "frozen at shutter; missing-noFixYet; simulated/external in the vocabulary"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "306",
+   "queue": 3,
+   "title": "DCAppAttestService client source",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "generate/attest/assert + THE nonce formula + full signed form only"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "307",
+   "queue": 3,
+   "title": "RC2 double-key + assertion state",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "server complete (B10 + v19); client DEVICE_PENDING; S01.09 gate server-enforced"
+  },
+  {
+   "id": "308",
+   "queue": 3,
+   "title": "key<->attest binding candidate",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "server candidate exists (v19); client stays behind FeatureFlags (OFF)"
+  },
+  {
+   "id": "309",
+   "queue": 3,
+   "title": "TrustStatusView (honest display)",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the AttestationDisplay vocabulary rendered - the seven-claim separation"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "310",
+   "queue": 3,
+   "title": "evidence export/verify/tamper source",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "backend suites exist; the app export surface rides the prototype; unified path queued"
+  },
+  {
+   "id": "401",
+   "queue": 4,
+   "title": "ProjectsListView",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "searchable list + active badge + empty state"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "402",
+   "queue": 4,
+   "title": "ProjectCreateView",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "3 fields; errors alert honestly"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "403",
+   "queue": 4,
+   "title": "project detail + grid",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ProjectDetailView: grid + Shoot-here; stats row queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "404",
+   "queue": 4,
+   "title": "area/floor/room management",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "CaptureDestinationSheet (the LocationPath rules)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "405",
+   "queue": 4,
+   "title": "archive + search",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "search live; archive stub marked for the SQLite store"
+  },
+  {
+   "id": "406",
+   "queue": 4,
+   "title": "photo grid",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "LazyVGrid + digest thumbs + selection mode"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "407",
+   "queue": 4,
+   "title": "photo detail/original view",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "grid reads the digest store; the detail sheet queued"
+  },
+  {
+   "id": "408",
+   "queue": 4,
+   "title": "time/area/tag/device filters",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "filter chips queued"
+  },
+  {
+   "id": "409",
+   "queue": 4,
+   "title": "batch select/classify/name/report pick",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "selection exists; the batch sheet queued"
+  },
+  {
+   "id": "410",
+   "queue": 4,
+   "title": "project->shoot->photos navigation loop",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "List->Detail->Shoot-here->Shoot (the XCUITest pins the loop)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "501",
+   "queue": 5,
+   "title": "annotation editor SwiftUI",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the 9-kind model exists (288-suite); the canvas is the next UI batch"
+  },
+  {
+   "id": "502",
+   "queue": 5,
+   "title": "arrow/rect/circle/line/text tools",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "model exists; palette queued"
+  },
+  {
+   "id": "503",
+   "queue": 5,
+   "title": "coord transform/zoom/drag",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "uprightPixel + the E02 model exist; the canvas mapping queued"
+  },
+  {
+   "id": "504",
+   "queue": 5,
+   "title": "undo/redo/save",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "TM-03 undo semantics exist; the editor stack queued"
+  },
+  {
+   "id": "505",
+   "queue": 5,
+   "title": "original vs derivative separation",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "originals never touched (the privacy suite proves it)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "506",
+   "queue": 5,
+   "title": "defect creation UI",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "DefectCreateView -> offline-first issue_create via the REAL outbox"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "507",
+   "queue": 5,
+   "title": "severity/owner/deadline",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "4-level severity + assignee + due-date toggle"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "508",
+   "queue": 5,
+   "title": "B/P/A linkage UI",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "role model + CAS server-side (B08); the app picker queued"
+  },
+  {
+   "id": "509",
+   "queue": 5,
+   "title": "compare view + transitions",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "AlignmentSession exists (9/9); wiring queued"
+  },
+  {
+   "id": "510",
+   "queue": 5,
+   "title": "annotation/remediation/report tests",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "creation is XCUITested; the rest execute when the editor lands"
+  },
+  {
+   "id": "601",
+   "queue": 6,
+   "title": "measurement home",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "MeasurementView: 4-mode bar + readout + honest calibration row"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "602",
+   "queue": 6,
+   "title": "ARKit session source",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "ARViewContainer host; world-tracking is DEVICE_PENDING"
+  },
+  {
+   "id": "603",
+   "queue": 6,
+   "title": "raycast measuring",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "point injection accepts tap coordinates; the math is the real engine"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "604",
+   "queue": 6,
+   "title": "scene depth capture",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the TechLab + CSV tooling exist; the app surface DEVICE_PENDING"
+  },
+  {
+   "id": "605",
+   "queue": 6,
+   "title": "smoothed scene depth",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "same (the calibration schema covers all 3 modes)"
+  },
+  {
+   "id": "606",
+   "queue": 6,
+   "title": "point selection/coord/visual",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "addPoint + the real geometry calls"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "607",
+   "queue": 6,
+   "title": "distance/height/angle/area UI",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "4 modes shipped; height/slope rows queued (the math exists)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "608",
+   "queue": 6,
+   "title": "MeasurementCore real calls",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "fitPlaneLeastSquares/polygonArea3D/distance3D/polylineLength/angleBetweenVectors"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "609",
+   "queue": 6,
+   "title": "flatness/volume candidates OFF",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "FeatureFlags.advancedMeasurement=false; the engines exist (10/10 + volume suite)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "610",
+   "queue": 6,
+   "title": "LiDAR CSV + tools",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the calibration engine (15/15) + template + import; device data = Mac"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "701",
+   "queue": 7,
+   "title": "ImageCore call sites",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "components exist (14-record); app call sites are the G-queue work"
+  },
+  {
+   "id": "702",
+   "queue": 7,
+   "title": "quality detection UI",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "advisories exist (15 tests); the capture-time banner queued"
+  },
+  {
+   "id": "703",
+   "queue": 7,
+   "title": "blur/exposure notices",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "same"
+  },
+  {
+   "id": "704",
+   "queue": 7,
+   "title": "near-duplicate retrieval",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the engine exists; the review list queued"
+  },
+  {
+   "id": "705",
+   "queue": 7,
+   "title": "Vision OCR source",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "OCRReference + samples exist; the Vision adapter is DEVICE-side"
+  },
+  {
+   "id": "706",
+   "queue": 7,
+   "title": "nameplate extraction",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the closed taxonomy + samples"
+  },
+  {
+   "id": "707",
+   "queue": 7,
+   "title": "OCR confirm UI",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the machine is the 288-suite contract; the screen is flag-gated (OFF, DEVICE_PENDING)"
+  },
+  {
+   "id": "708",
+   "queue": 7,
+   "title": "confirmed-text index + search",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "PhotoTextIndex exists (16/16); the screen queued behind the OCR flag"
+  },
+  {
+   "id": "709",
+   "queue": 7,
+   "title": "registration + manual correction",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "AlignmentSession (9/9); autoRegistration=false"
+  },
+  {
+   "id": "710",
+   "queue": 7,
+   "title": "redaction + eval tools",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "privacy suite + the eval set + failure library exist"
+  },
+  {
+   "id": "801",
+   "queue": 8,
+   "title": "report home + type selection",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "6 backend types + A4/Letter + the honest disabled state"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "802",
+   "queue": 8,
+   "title": "content selection",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the picker sheet queued (repository-driven)"
+  },
+  {
+   "id": "803",
+   "queue": 8,
+   "title": "six report engines wired",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the request vocabulary matches the 12-sample-proven engine; generation queued online + offline renderer next batch"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "804",
+   "queue": 8,
+   "title": "A4/Letter",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the page-size picker (a4/letter)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "805",
+   "queue": 8,
+   "title": "title/TOC/numbering/branding",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "backend engine handles (D06/D08); the config UI queued"
+  },
+  {
+   "id": "806",
+   "queue": 8,
+   "title": "PDFKit preview",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "PDFPreviewView + ShareLink"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "807",
+   "queue": 8,
+   "title": "measurement + trust report rows",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the server contract exists; config UI queued"
+  },
+  {
+   "id": "808",
+   "queue": 8,
+   "title": "ZIP + ZIP64 export",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the backend engine (streaming 8 + evpack 11) is the path; app sheet queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "809",
+   "queue": 8,
+   "title": "share/progress/error states",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ShareLink; failures alert honestly; progress UI queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "810",
+   "queue": 8,
+   "title": "real PDF/ZIP + verification",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "12 real PDFs + digests exist; the offline renderer is queued"
+  },
+  {
+   "id": "901",
+   "queue": 9,
+   "title": "atomic transactions",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the C04 pipeline pattern (the AtomicFile suite proves it)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "902",
+   "queue": 9,
+   "title": "app-restart restore",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "outbox + memory repos; the SQLite swap is the Mac step"
+  },
+  {
+   "id": "903",
+   "queue": 9,
+   "title": "OutboxEngine real integration",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "assembly owns the engine; SyncStatusView shows pendingCount; syncNow drains"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "904",
+   "queue": 9,
+   "title": "backlog/dependencies/isolation",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the scheduler + dependency edges + isolation are the 288-suite components; the app drives enqueue"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "905",
+   "queue": 9,
+   "title": "upload resume",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "ChunkedUploadClient exists; the URLSession wiring is I08"
+  },
+  {
+   "id": "906",
+   "queue": 9,
+   "title": "paged downlink + cursor",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "CursorStateStore exists; the downlink queues with the SQLite store"
+  },
+  {
+   "id": "907",
+   "queue": 9,
+   "title": "conflict UI + logic",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the four decisions + FieldDiff + receipts are package components; the conflict sheet queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "908",
+   "queue": 9,
+   "title": "background URLSession",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the transport seam exists (connectNetwork); wiring queued"
+  },
+  {
+   "id": "909",
+   "queue": 9,
+   "title": "DB migration/cache/budget",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the backend engine (v1..v19) exists; the app store is the swap step"
+  },
+  {
+   "id": "910",
+   "queue": 9,
+   "title": "HTTP/weak-network/kill tests",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "TM91/TM32/TM45 + B13 + F04/F05 re-run in every full pytest"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1001",
+   "queue": 10,
+   "title": "Field Pro tokens usage",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "DesignTokens exist (canImport-gated); the app uses semantic colors now; token adoption is the visual pass"
+  },
+  {
+   "id": "1002",
+   "queue": 10,
+   "title": "Shoot/Jobs/Report/Setup tabs",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "AppShell with a11y-tagged entries"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1003",
+   "queue": 10,
+   "title": "camera field layout",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "banner + big shutter + quick tag"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1004",
+   "queue": 10,
+   "title": "projects/photos hierarchy",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "list->detail->grid + selection"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1005",
+   "queue": 10,
+   "title": "measurement feedback",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "mode bar + monospaced readout + honest calibration row"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1006",
+   "queue": 10,
+   "title": "remediation/compare visuals",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "queued with the E queue"
+  },
+  {
+   "id": "1007",
+   "queue": 10,
+   "title": "report preview interaction",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "pickers + preview + share + disabled honesty"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1008",
+   "queue": 10,
+   "title": "loading/empty/error/permission states",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "empty states + honest alerts + denial copy ship; skeletons queued"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1009",
+   "queue": 10,
+   "title": "English/dark/dynamic/a11y",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "English-only (glossary-gated); semantic colors; a11y ids everywhere"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1010",
+   "queue": 10,
+   "title": "previews + screenshot acceptance",
+   "state": "XCODE_PENDING",
+   "tests": [
+    "a11y ids ship; Previews/screenshots execute in Xcode"
+   ],
+   "notes": "the visual list is in the morning doc"
+  },
+  {
+   "id": "1101",
+   "queue": 11,
+   "title": "Python full regression",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "2145/0 at baseline; re-run at close"
+  },
+  {
+   "id": "1102",
+   "queue": 11,
+   "title": "Swift package regression",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "288/0 re-verified this batch (pendingCount added)"
+  },
+  {
+   "id": "1103",
+   "queue": 11,
+   "title": "real HTTP e2e",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "standing suites re-run in the full pytest"
+  },
+  {
+   "id": "1104",
+   "queue": 11,
+   "title": "cross-language signature evidence",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "vectors + both arms re-run in the suite"
+  },
+  {
+   "id": "1105",
+   "queue": 11,
+   "title": "DB migration + fault recovery",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "v1..v19 + fault suites re-run in the full pytest"
+  },
+  {
+   "id": "1106",
+   "queue": 11,
+   "title": "camera/project XCUITest",
+   "state": "XCODE_PENDING",
+   "tests": [
+    "testCreateProjectAndShootFlow"
+   ],
+   "notes": "Xcode STEP 7"
+  },
+  {
+   "id": "1107",
+   "queue": 11,
+   "title": "photos/trust/report XCUITest",
+   "state": "XCODE_PENDING",
+   "tests": [
+    "testTrustAndSetupNavigation + testReportTabRejectsGenerationWithoutProject"
+   ],
+   "notes": "Xcode"
+  },
+  {
+   "id": "1108",
+   "queue": 11,
+   "title": "offline/conflict/permission tests",
+   "state": "XCODE_PENDING",
+   "tests": [
+    "testCaptureWithoutProjectShowsHonestMessage + SyncStatus assertions"
+   ],
+   "notes": "Xcode"
+  },
+  {
+   "id": "1109",
+   "queue": 11,
+   "title": "concurrency/thread audit",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "MainActor + session-queue + StateObject lifetimes explicit; the formal audit lands with the compile evidence"
+  },
+  {
+   "id": "1110",
+   "queue": 11,
+   "title": "defect ledger",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "no new defects this batch; 8 historical each with regressions"
+  },
+  {
+   "id": "1201",
+   "queue": 12,
+   "title": "source delivery manifest",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "this matrix + the call-site table"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1202",
+   "queue": 12,
+   "title": "Xcode static structure check",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "pbxproj: every file mounted; package ref + 6 deps; audited"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1203",
+   "queue": 12,
+   "title": "one-command intake",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "mac-product-intake.sh (7 steps, preconditions)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1204",
+   "queue": 12,
+   "title": "Debug/Release build script",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "intake STEPs 3+4 (unsigned; signing is Mac's call)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1205",
+   "queue": 12,
+   "title": "XCUITest run script",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "intake STEP 7 (WorkCam-Workflow scheme)"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1206",
+   "queue": 12,
+   "title": "device install + diagnostics",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "the morning list carries device steps; install scripts Mac-owned (no auto-uninstall)"
+  },
+  {
+   "id": "1207",
+   "queue": 12,
+   "title": "compile-error feedback tools",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "intake tail lines; the xcresult tool queued (L07)"
+  },
+  {
+   "id": "1208",
+   "queue": 12,
+   "title": "privacy/permission/store materials",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "INFOPLIST strings exist (inherited); the App Store materials queued (L08)"
+  },
+  {
+   "id": "1209",
+   "queue": 12,
+   "title": "first-release list + Alpha blockers",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the blockers + scope are in the morning acceptance doc"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "1210",
+   "queue": 12,
+   "title": "freeze the overnight candidate",
+   "state": "IN_PROGRESS",
+   "tests": [],
+   "notes": "this line is the candidate; the freeze declaration lands at close"
+  }
+ ]
+}
