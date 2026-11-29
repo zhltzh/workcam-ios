@@ -122,6 +122,24 @@ public enum JSONValue: Codable, Sendable, Equatable {
         if case .string(let s) = self { return s }
         return nil
     }
+
+    /// Convenience accessor for the array case (nil otherwise).
+    public var arrayValue: [JSONValue]? {
+        if case .array(let a) = self { return a }
+        return nil
+    }
+
+    /// Convenience accessor for the number case (nil otherwise).
+    public var doubleValue: Double? {
+        if case .number(let n) = self { return n }
+        return nil
+    }
+
+    /// Object-member lookup (nil for any non-object / missing
+    /// key - dynamic JSON semantics).
+    public subscript(key: String) -> JSONValue? {
+        objectValue?[key]
+    }
 }
 
 /// Canonical payload builder - the byte contract (TM01/TM02):

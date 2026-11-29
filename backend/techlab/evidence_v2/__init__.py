@@ -18,6 +18,11 @@ from .gateway import (
     verify_candidate_v2,
     verify_stable,
 )
+from .signing import (
+    CandidateSigningError,
+    sign_v2,
+    verify_v2,
+)
 
 __all__ = [
     "DOMAIN_SEPARATOR_V2",
@@ -34,4 +39,7 @@ __all__ = [
     "sniff_version",
     "verify_candidate_v2",
     "verify_stable",
+    "CandidateSigningError",
+    "sign_v2",
+    "verify_v2",
 ]
