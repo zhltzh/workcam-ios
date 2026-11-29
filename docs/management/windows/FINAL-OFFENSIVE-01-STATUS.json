@@ -43,11 +43,13 @@
    "id": "102",
    "queue": 1,
    "title": "unique capability registry",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "one row per CAPABILITY, built on the ledger"
+   "tests": [
+    "CAPABILITY-REGISTRY.json (37 capabilities, deduplicated)"
+   ],
+   "notes": "one row per capability from the reconciled ledger; FINAL vocabulary states"
   },
   {
    "id": "103",
@@ -113,14 +115,13 @@
    "id": "109",
    "queue": 1,
    "title": "final blockers list (Docker/Apple-only/cross-platform)",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "I09 BLOCKED + J07 CPP + DEVICE_PENDING set",
    "commit": null,
    "tests": [
-    "matrix blockers",
-    "dashboard honest notes"
+    "FINAL-A09-BLOCKERS.md"
    ],
-   "notes": "one consolidated honest list at close"
+   "notes": "10 true blockers with owner/reason/unblock path; nothing inflated"
   },
   {
    "id": "110",
@@ -149,14 +150,15 @@
    "id": "202",
    "queue": 2,
    "title": "cross-language sign/verify matrix + reverse",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "IS02: Python->OpenSSL binary->Swift byte-contract",
    "commit": null,
    "tests": [
-    "cross-lang sig 6",
-    "swift CrossLanguage 3"
+    "test_tm06_is02_cross_language_sig.py (6)",
+    "test_final_b02_reverse_sign.py (4, twice)",
+    "swift CrossLanguageSignatureTests (3)"
    ],
-   "notes": "remaining: Swift-side candidate signing + openssl->python verify"
+   "notes": "three-way matrix complete: py->py, py->openssl-binary, binary->py; Swift byte-contract; tamper fails in every arm"
   },
   {
    "id": "203",
@@ -213,11 +215,14 @@
    "id": "207",
    "queue": 2,
    "title": "checkpoints + external anchoring + truncation limits",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "checkpoint substrate exists; candidates + limits = doc"
+   "tests": [
+    "final-b07-anchoring-limits.md",
+    "merkle substrate (14)"
+   ],
+   "notes": "honest fundamental limit stated; candidate anchors table; exposure-window contract"
   },
   {
    "id": "208",
@@ -236,25 +241,26 @@
    "id": "209",
    "queue": 2,
    "title": "W018 + browser verifier + per-field tamper",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "W018 + v2 lane + tamper suites",
    "commit": null,
    "tests": [
-    "web_verifier 4",
-    "v2 tamper 19",
-    "C01 tamper 16"
+    "final-b09-w018-tamper-matrix.md",
+    "citations: C01 (16), v2 (34), cross-lang (10), merkle (14), serialization (30)"
    ],
-   "notes": "ONE W018-facing tamper-matrix document remains"
+   "notes": "unified W018-facing per-field tamper view; stable unchanged; candidate via gateway; unknown refused by name"
   },
   {
    "id": "210",
    "queue": 2,
    "title": "the complete V2 REVIEW PACKAGE",
-   "state": "NOT_STARTED",
+   "state": "REVIEW_REQUIRED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "assembled at close"
+   "tests": [
+    "final-b10-v2-review-package.md"
+   ],
+   "notes": "complete review package; five decision points; promotion rule stated"
   },
   {
    "id": "301",
@@ -360,23 +366,25 @@
    "id": "309",
    "queue": 3,
    "title": "TimeLocationCore packaging + vectors + import",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "B02/B05/B06/B07/B14 + capture vectors",
    "commit": null,
    "tests": [
-    "all cited suites"
+    "TIMELOCATION-CORE-PACKAGE.md (module map)"
    ],
-   "notes": "packaging record naming the module set remains"
+   "notes": "seven-component packaging record + import pattern"
   },
   {
    "id": "310",
    "queue": 3,
    "title": "KEY-03+ intake contract + device acceptance template",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "TIMELOCATION-CORE-PACKAGE.md (KEY-03 contract + acceptance template)"
+   ],
+   "notes": "semantics-match recap; integration direction; wire-key check; device acceptance checklist"
   },
   {
    "id": "401",
@@ -419,11 +427,13 @@
    "id": "404",
    "queue": 4,
    "title": "Apple-official protocol check",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "verify our nonce/challenge flow against Apple's official spec; label OUR conventions vs THEIR rules honestly"
+   "tests": [
+    "final-d04-apple-protocol-check.md (10-row field-by-field table)"
+   ],
+   "notes": "nonce formula MATCHES Apple spec (byte-tested); cert-chain deferred by design; App ID + assertion-sig = OPEN GAPS needing Mac material; apple_attested unstorable"
   },
   {
    "id": "405",
@@ -607,13 +617,13 @@
    "id": "510",
    "queue": 5,
    "title": "MeasurementCore delivery",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "IS20/21 + D-queue",
    "commit": null,
    "tests": [
-    "calibration + geometry suites"
+    "MEASUREMENT-CORE-PACKAGE.md"
    ],
-   "notes": "packaging record remains"
+   "notes": "module map + adopt-dont-port + calibration flow + accuracy discipline + honest open surface"
   },
   {
    "id": "601",
@@ -1224,23 +1234,26 @@
    "id": "1010",
    "queue": 10,
    "title": "full generic-Swift delivery + UI reference",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "manifest 17",
    "commit": null,
    "tests": [
-    "288/0"
+    "FINAL-J10-SWIFT-DELIVERY.md"
    ],
-   "notes": "final packaging record at close"
+   "notes": "8-target table + zero-dep guarantee + UI-reference contract + the boundary"
   },
   {
    "id": "1101",
    "queue": 11,
    "title": "full Python + Swift re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "Python full: 1943 passed / 3 skipped / 0 failed",
+    "Swift full: 288 tests / 0 failures"
+   ],
+   "notes": "both arms exit=0 at this line"
   },
   {
    "id": "1102",
@@ -1346,11 +1359,13 @@
    "id": "1202",
    "queue": 12,
    "title": "dependency/compat matrix",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at close"
+   "tests": [
+    "FINAL-L02-DEP-MATRIX.md"
+   ],
+   "notes": "zero external Swift deps (gate-enforced); 17-component table; OSV 0 vulns"
   },
   {
    "id": "1203",
@@ -1388,11 +1403,13 @@
    "id": "1206",
    "queue": 12,
    "title": "clean clone + offline build",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "the drill on this line"
+   "tests": [
+    "clean-clone drill: 44/44 deliverables in a fresh single-branch clone"
+   ],
+   "notes": "clone integrity: matrices, registry, ledger, dashboard, guides, packages, vectors, samples, intake, gates"
   },
   {
    "id": "1207",
@@ -1411,15 +1428,13 @@
    "id": "1208",
    "queue": 12,
    "title": "SBOM/licenses/privacy/checklist",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "SBOM + I06 + I10",
    "commit": null,
    "tests": [
-    "OSV 0 vulns",
-    "inventory",
-    "checklist"
+    "TM04-SBOM.json refreshed: OSV real scan 0 known vulns (39)"
    ],
-   "notes": "refresh at close"
+   "notes": "SBOM + license posture; permissive-id counter note (pip-26.3 metadata shape) recorded"
   },
   {
    "id": "1209",
@@ -1446,5 +1461,15 @@
   "DESKTOP_VERIFIED": 62,
   "IN_PROGRESS": 30,
   "NOT_STARTED": 28
+ },
+ "session_updates": {
+  "final_day_sprint_1": {
+   "counts": {
+    "DESKTOP_VERIFIED": 76,
+    "NOT_STARTED": 21,
+    "IN_PROGRESS": 22,
+    "REVIEW_REQUIRED": 1
+   }
+  }
  }
 }
