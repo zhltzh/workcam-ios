@@ -162,11 +162,14 @@
    "id": "A12",
    "queue": "A",
    "title": "external checkpoint candidates + local truncation limits",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "docs/tech-lab/final-b07-anchoring-limits.md",
+    "test_rc2_s02_merkle_attacks.py::TestTruncationBoundary (9/9 twice)"
+   ],
+   "notes": "external checkpoints (server receipts LIVE / TSA PoC / C2PA / LTV / merkle-root publication via ChainInspector.checkpoint) + the local truncation limit honestly stated: a prefix is internally consistent, any existing checkpoint catches it [reconciled 2026-11-29: completed in FINAL-01 B07 + RC2 S02.15, evidence now cited here]"
   },
   {
    "id": "A13",
@@ -194,11 +197,14 @@
    "id": "A15",
    "queue": "A",
    "title": "deliver protocol candidate + vectors + Swift SDK + Mac notes",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "docs/tech-lab/final-b10-v2-review-package.md",
+    "test-vectors/signature-v2 + serialization vectors + swift CrossLanguageSignatureTests 3/3"
+   ],
+   "notes": "complete V2 review package: spec + vectors (capture/serialization/signature) + Swift byte-contract + the five decision points; Mac intake via the review package itself [reconciled 2026-11-29: completed in FINAL-01 B10 + IS01/02, evidence now cited here]"
   },
   {
    "id": "B01",
@@ -228,21 +234,26 @@
    "id": "B03",
    "queue": "B",
    "title": "monotonic clock <-> system time mapping",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "test_tm06_b05_b06_clock_integrity.py (14, twice)",
+    "KEY-03 audit: ClockObservation semantics match"
+   ],
+   "notes": "monotonic<->system mapping is the clock_integrity lattice: wall measured against mono; the audit doc pins Mac sessionBoundary == the restart rule [reconciled 2026-11-29: completed in TM-06 B05/B06 + FINAL-01 C03, evidence now cited here]"
   },
   {
    "id": "B04",
    "queue": "B",
    "title": "restart invalidates old monotonic mapping",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "clock_integrity uptimeReset cases + KEY-03 sessionBoundary semantics"
+   ],
+   "notes": "restart invalidates the old monotonic mapping: sessionBoundary prohibits uptime continuity across restarts (both sides) [reconciled 2026-11-29: completed in TM-06 B05/B06 + Mac KEY-03, evidence now cited here]"
   },
   {
    "id": "B05",
@@ -284,11 +295,13 @@
    "id": "B08",
    "queue": "B",
    "title": "long-offline time trust states",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "techlab/time_interval/interval.py (16 tests) - offline_interval: unverified-infinite without anchor, anchored+drift with elapsed"
+   ],
+   "notes": "long-offline trust states delivered inside the interval engine: no anchor = honest unverified; anchor + justified drift bound, monotone in elapsed [reconciled 2026-11-29: completed in TM-06 B02, evidence now cited here]"
   },
   {
    "id": "B09",
@@ -364,11 +377,13 @@
    "id": "B15",
    "queue": "B",
    "title": "TimeLocationCore package + vectors + device-data import tool",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "docs/management/windows/TIMELOCATION-CORE-PACKAGE.md (7-component module map + device acceptance template)"
+   ],
+   "notes": "TimeLocationCore packaging record delivered with the KEY-03 intake contract [reconciled 2026-11-29: completed in FINAL-01 C09/C10, evidence now cited here]"
   },
   {
    "id": "C01",
@@ -482,11 +497,14 @@
    "id": "C10",
    "queue": "C",
    "title": "trust roots + configuration + rotation strategy",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "TrustConfig (root IS CONFIGURATION) + WORKCAM_ATTEST_ROOT_PEM env/file mechanism + lifecycle validity checks",
+    "test_attest_verification.py chain cases + test_rc2_b10 (trust-root precondition before single-use state)"
+   ],
+   "notes": "trust root configured never hardcoded; rotation strategy = the W009 key lifecycle; production installs the real Apple root [reconciled 2026-11-29: completed in RC2 B01/B02/B10, evidence now cited here]"
   },
   {
    "id": "C11",
@@ -506,11 +524,14 @@
    "id": "C12",
    "queue": "C",
    "title": "SE signing key <-> App Attest identity binding candidate",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "techlab/key_binding/binding.py + v19 mvp_key_binding_candidates",
+    "test_rc2_s01_binding_candidate.py (10, twice)"
+   ],
+   "notes": "binding candidate protocol: domain separation, replay defense, terminal revocation; three independent chains; claim boundaries in the result itself [reconciled 2026-11-29: completed in RC2 SPRINT-03 S01.06, evidence now cited here]"
   },
   {
    "id": "C13",
@@ -528,21 +549,30 @@
    "id": "C14",
    "queue": "C",
    "title": "independent test matrix: identity/signature/integrity/server",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "identity: device_identity suites",
+    "signature: sig suites + cross-language",
+    "integrity: midflight + fsck",
+    "server: attest_verification 33 + HTTP 15+11+74 total"
+   ],
+   "notes": "the independent test matrix exists as the standing suites across the four claims; the honest separation is enforced by the seven-claim display model [reconciled 2026-11-29: completed in TM-05/06/RC2 attest + evidence suites, evidence now cited here]"
   },
   {
    "id": "C15",
    "queue": "C",
    "title": "Mac App Attest integration kit + contract + vectors + triage tools",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "tm06-is10-attest-cookbook.md (fault dictionary + curl triage)",
+    "final-d04-apple-protocol-check.md",
+    "AttestationDisplayTests (7)"
+   ],
+   "notes": "Mac integration kit: endpoints + the one formula + named-refusal table + Apple-official check + honest display model [reconciled 2026-11-29: completed in TM-05 C07/C11/C13 + FINAL-01 D04 + IS10, evidence now cited here]"
   },
   {
    "id": "D01",
@@ -710,11 +740,14 @@
    "id": "D15",
    "queue": "D",
    "title": "MeasurementCore SDK + CSV tools + device-data import",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "docs/management/windows/MEASUREMENT-CORE-PACKAGE.md",
+    "test_tm06_is18_21_calibration.py (15, twice)"
+   ],
+   "notes": "MeasurementCore packaging + calibration CSV + template + auto report; adopt-dont-port rule; accuracy discipline [reconciled 2026-11-29: completed in FINAL-01 E10 + IS18-21, evidence now cited here]"
   },
   {
    "id": "E01",
@@ -2235,6 +2268,14 @@
     "IN_PROGRESS": 12,
     "DESKTOP_VERIFIED": 16,
     "NOT_STARTED": 2
+   }
+  },
+  "reconciliation_2026_11_29": {
+   "note": "TM-06 backlog reconciliation: 11 NOT_STARTED items completed in later sprints (FINAL-01/RC2/S03) now cited in place; remaining 13 stay honestly open",
+   "counts_150": {
+    "DESKTOP_VERIFIED": 94,
+    "NOT_STARTED": 13,
+    "IN_PROGRESS": 43
    }
   }
  },
