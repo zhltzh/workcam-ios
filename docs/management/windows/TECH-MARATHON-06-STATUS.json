@@ -177,11 +177,13 @@
    "id": "A13",
    "queue": "A",
    "title": "cross-device/project wrong-association detection",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "1c04049",
+   "tests": [
+    "test_tm06_a13_associations.py (10, run twice)"
+   ],
+   "notes": "cross-device/project wrong-association detection: project mismatch, signature-vs-capture device mismatch (copy-paste attack), malformed/double-claimed attestation keys (impersonation), duplicate photo ids; dangling refs stay F04's"
   },
   {
    "id": "A14",
@@ -691,11 +693,13 @@
    "id": "D10",
    "queue": "D",
    "title": "wall/floor flatness experiment",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "1c04049",
+   "tests": [
+    "test_tm06_d10_flatness.py (10, run twice)"
+   ],
+   "notes": "flatness experiment: least-squares plane (centroid+eigh; the hand-written Cardano roots had precision bugs the exact pins caught - replaced), degeneracy guard, peak-to-valley/rms/small-sample honesty; real invariants pinned (antisymmetric residuals, plane-projection share); no tolerance API (product decision)"
   },
   {
    "id": "D11",
@@ -880,21 +884,26 @@
    "id": "E11",
    "queue": "E",
    "title": "photo text index + offline search",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "1c04049",
+   "tests": [
+    "test_tm06_e11_text_index.py (16, run twice)"
+   ],
+   "notes": "photo-text index with the B08 gate STRUCTURAL (the type is the gate: ConfirmedTextEntry has no state/confidence field); exact/prefix/field search over the OCR-contract normalization key; ingest/refused audit pair"
   },
   {
    "id": "E12",
    "queue": "E",
    "title": "scene classification research candidate",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "HEAD",
+   "tests": [
+    "test_tm06_e12_scene_classification.py (13, run twice)",
+    "docs/tech-lab/tm06-e12-scene-classification-research.md"
+   ],
+   "notes": "candidate RESEARCH delivered: license evaluation rejected third-party taggers/big models/cloud; the ADOPTED prototype is explainable heuristics (edge/warm/entropy), advisory top-2 only, tunable thresholds, zero accuracy claims; isolated techlab candidate"
   },
   {
    "id": "E13",
@@ -912,21 +921,27 @@
    "id": "E14",
    "queue": "E",
    "title": "license-clean eval set + failure library",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "HEAD",
+   "tests": [
+    "test_tm06_e14_eval_set.py (7, run twice)",
+    "techlab/image_eval/eval_set.py"
+   ],
+   "notes": "license-clean eval set: 100% generated-in-process (zero third-party content, zero license encumbrance - the task sheet's requirement solved by synthesizing everything), byte-deterministic, digest-verified, with a 4-case FAILURE LIBRARY documenting each algorithm's known limits honestly"
   },
   {
    "id": "E15",
    "queue": "E",
    "title": "ImageCore + OCR interface + registration + eval report",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "HEAD",
+   "tests": [
+    "docs/management/windows/IMAGECORE-PACKAGE.md (14-component module map)",
+    "the cited suites: exif 56 / thumb-coords 16 / annotations 17 / quality 15 / registration 19 / CompareLogic 9 / OCR 9+11 / text-index 16 / scene 13 / redaction 9 / eval-set 7"
+   ],
+   "notes": "the ImageCore delivery record: 14 components with every test citation, the recognition boundary (OCR/accuracy = device side), the advisory discipline (every smart output is a candidate - none auto-deletes/labels/declares), and the candidate boundaries (registration + scene classification stay experimental pending the E14-set real-photo review)"
   },
   {
    "id": "F01",
@@ -2286,9 +2301,9 @@
   "reconciliation_2026_11_29": {
    "note": "TM-06 backlog reconciliation: 11 NOT_STARTED items completed in later sprints (FINAL-01/RC2/S03) now cited in place; remaining 13 stay honestly open",
    "counts_150": {
-    "DESKTOP_VERIFIED": 100,
-    "NOT_STARTED": 7,
-    "IN_PROGRESS": 43
+    "DESKTOP_VERIFIED": 106,
+    "IN_PROGRESS": 43,
+    "NOT_STARTED": 1
    }
   }
  },
