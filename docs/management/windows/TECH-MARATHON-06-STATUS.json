@@ -345,11 +345,14 @@
    "id": "B12",
    "queue": "B",
    "title": "simulated location + external accessory source marking",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "fe9d164",
+   "tests": [
+    "test_tm06_b12_simulated_sources.py (6, run twice)",
+    "capture/v2 regression 47/47; swift capture 13/13"
+   ],
+   "notes": "simulated + external_accessory in the CLOSED vocabulary both sides; the honest label is CRYPTOGRAPHIC (signed in the payload, tamper breaks the signature); invented sources named refusals; the first run CAUGHT the context-side gap (vocabulary defined but never checked)"
   },
   {
    "id": "B13",
@@ -580,11 +583,13 @@
    "id": "D01",
    "queue": "D",
    "title": "unified coordinate systems/units/matrices",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "fe9d164",
+   "tests": [
+    "test_tm06_d01_frames.py (19, run twice)"
+   ],
+   "notes": "right-handed ARKit-convention frames; rotations + quaternion matrix; named Frames with transform_between; unit contract (convert + label, never unitless) over m/cm/mm/ft/in"
   },
   {
    "id": "D02",
@@ -2281,8 +2286,8 @@
   "reconciliation_2026_11_29": {
    "note": "TM-06 backlog reconciliation: 11 NOT_STARTED items completed in later sprints (FINAL-01/RC2/S03) now cited in place; remaining 13 stay honestly open",
    "counts_150": {
-    "DESKTOP_VERIFIED": 98,
-    "NOT_STARTED": 9,
+    "DESKTOP_VERIFIED": 100,
+    "NOT_STARTED": 7,
     "IN_PROGRESS": 43
    }
   }
