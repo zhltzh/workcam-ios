@@ -1,0 +1,28 @@
+{
+  "$schema": "workcam-defect-report/1.0",
+  "_instructions": "Mac files ONE JSON per defect against the WINDOWS-FINAL-RC1 baseline. Every field is mandatory; 'expected' vs 'actual' must be verifiable from the repro alone. Windows fixes on dev/windows-final-rc1-patches ONLY - the frozen tag is never rewritten - and returns: patch SHA, regression test file, and the re-run command.",
+  "defect_id": "M-FI01-###",
+  "filed_on": "YYYY-MM-DD",
+  "filed_by": "mac-session",
+  "baseline": {
+    "tag": "WINDOWS-FINAL-RC1",
+    "commit": "88c7a2e",
+    "mac_branch": "codex/workcam-mac-key-03",
+    "mac_head": "<Mac HEAD when the defect appeared>"
+  },
+  "component": "<manifest component id (01-17) or 'backend' | 'swift-package' | 'protocol' | 'other'>",
+  "severity": "blocker-alpha | major | minor",
+  "summary": "<one sentence>",
+  "minimal_reproduction": {
+    "steps": ["<exact commands/operations, no narration>"],
+    "input": "<the exact input: payload / file / vector>",
+    "expected": "<what the documented contract says should happen - cite the file>",
+    "actual": "<what actually happened>",
+    "error_log": "<the verbatim error/output - no truncation of the relevant part>"
+  },
+  "environment": {
+    "macos": "<version>",
+    "xcode": "<version>",
+    "device": "<model + iOS, or 'simulator'>"
+  }
+}

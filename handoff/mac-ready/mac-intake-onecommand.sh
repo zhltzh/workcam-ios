@@ -1,9 +1,9 @@
 #!/bin/bash
-# TM-04 A07: Mac ONE-COMMAND intake + test runner.
+# Mac ONE-COMMAND intake + test runner (WINDOWS-FINAL-RC1 support line).
 # Run from anywhere inside the repo: bash handoff/mac-ready/mac-intake-onecommand.sh
 #
 # What it does (in dependency order, all pinned, no personal dirs):
-#   1. backend bootstrap   (venv + pinned requirements.txt + DB v1..v14)
+#   1. backend bootstrap   (venv + pinned requirements.txt + DB v1..v16)
 #   2. full backend tests   (pytest -q, the same suite the Windows
 #                            gate runs; numbers must match the report)
 #   3. Swift package tests  (swift test --package-path swift/WorkCamCore;

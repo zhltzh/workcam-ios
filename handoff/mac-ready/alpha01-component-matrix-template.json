@@ -1,0 +1,18 @@
+{
+  "$schema": "workcam-alpha-component-matrix/1.0",
+  "_instructions": "Mac owns this file during ALPHA-01. ONE row per manifest component, filled as integration ACTUALLY happens - never from intention. 'linked' means the product target really links it; 'called_by_product' means real product code paths invoke it; 'business_test' cites the exact test/e2e that passed. Apple-pending lists what still needs device work. Copy this template to WORKCAM-ALPHA-01-STATUS.json and fill it.",
+  "baseline": { "tag": "WINDOWS-FINAL-RC1", "commit": "88c7a2e" },
+  "components": [
+    {
+      "id": "03-workcamcore",
+      "source_sha": "88c7a2e",
+      "compiled": null,
+      "linked": null,
+      "called_by_product": null,
+      "business_test": null,
+      "apple_pending": ["Xcode Debug+Release build", "real-device swift test"],
+      "notes": ""
+    }
+  ],
+  "_fill_rule": "true | false | 'partial (<what>)' - never silently upgraded later"
+}
