@@ -1781,6 +1781,378 @@
     "historical fresh-clone proof"
    ],
    "notes": "re-run against TM-06 line at close"
+  },
+  {
+   "id": "IS01",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "v2 candidate remaining protocol implementation",
+   "state": "IN_PROGRESS",
+   "inherits": "A02/A03 (dc15d9a)",
+   "commit": null,
+   "tests": [
+    "test_tm06_evidence_v2_candidate.py (34)"
+   ],
+   "notes": "canonical form + validation + tamper proofs delivered; remaining: the SIGNING/VERIFY wrapper (real key over the canonical bytes)"
+  },
+  {
+   "id": "IS02",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "Python/Swift/OpenSSL real cross-language sign+verify",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "the flagship deliverable: sign in one language, verify in all three, over the v2 canonical bytes"
+  },
+  {
+   "id": "IS03",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "per-field tamper expansion (location/time/device/photo/relations)",
+   "state": "IN_PROGRESS",
+   "inherits": "v2 suite covers every FIELD_ORDER_V2 entry",
+   "commit": null,
+   "tests": [
+    "v2 tamper cases (19 fields)"
+   ],
+   "notes": "expand to relation fields (project/issue bindings) once the sign wrapper exists"
+  },
+  {
+   "id": "IS04",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "v1.1 + v2 dual-version verification + historical compat",
+   "state": "IN_PROGRESS",
+   "inherits": "A06/A07 gateway (f5cfe2f)",
+   "commit": null,
+   "tests": [
+    "test_tm06_a06_a07_gateway.py (10)"
+   ],
+   "notes": "routing + export delivered; remaining: the dual-verify e2e over REAL signatures"
+  },
+  {
+   "id": "IS05",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "W018 verifier integration (new+old protocols)",
+   "state": "IN_PROGRESS",
+   "inherits": "W018 (TM-03 D09) + A14",
+   "commit": null,
+   "tests": [
+    "web_verifier.py (4)"
+   ],
+   "notes": "verifier exists for v1.x; v2 lane routes through the gateway"
+  },
+  {
+   "id": "IS06",
+   "queue": "IS",
+   "group": "V2-signature",
+   "title": "Mac review package: Swift pkg + spec + vectors",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "assembled at sprint close: spec doc + vectors + the Swift signing surface"
+  },
+  {
+   "id": "IS07",
+   "queue": "IS",
+   "group": "Apple-attest",
+   "title": "App Attest real server verification prep",
+   "state": "IN_PROGRESS",
+   "inherits": "C11 (2c6f45f)",
+   "commit": null,
+   "tests": [
+    "test_app_attest_http.py (11)"
+   ],
+   "notes": "endpoints live; remaining: the client-integration contract packaging"
+  },
+  {
+   "id": "IS08",
+   "queue": "IS",
+   "group": "Apple-attest",
+   "title": "cert chain / nonce / App ID / env / assertion checks",
+   "state": "IN_PROGRESS",
+   "inherits": "C11 checks_passed + TM-05 contract",
+   "commit": null,
+   "tests": [
+    "nonce_recompute/key_id/environment steps tested over HTTP"
+   ],
+   "notes": "cert-chain runs with the Apple-root holder (deferred by design, documented); Windows implements every server-checkable step"
+  },
+  {
+   "id": "IS09",
+   "queue": "IS",
+   "group": "Apple-attest",
+   "title": "SE-key <-> App Attest binding candidate",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "candidate protocol: bind the enrolled P256 key id to the attested key id (the C11 key_id check is the seam)"
+  },
+  {
+   "id": "IS10",
+   "queue": "IS",
+   "group": "Apple-attest",
+   "title": "real iOS client integration interface + triage tools",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "the endpoints ARE the interface; remaining: the triage doc + curl cookbook for Mac"
+  },
+  {
+   "id": "IS11",
+   "queue": "IS",
+   "group": "Apple-attest",
+   "title": "device lifecycle matrix: register/attest/offline/restart/revoke/history",
+   "state": "IN_PROGRESS",
+   "inherits": "C01-C03 slices + W009 suites",
+   "commit": null,
+   "tests": [
+    "device_identity suites in full pytest + attest HTTP suite"
+   ],
+   "notes": "remaining: the consolidated matrix run documenting each state's honest vocabulary"
+  },
+  {
+   "id": "IS12",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "audit KEY-03 vs Windows components interface gaps",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "reads the Mac branch + our manifest; produces the gap list"
+  },
+  {
+   "id": "IS13",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "CaptureContext/TimeLocation/Evidence core adapters",
+   "state": "IN_PROGRESS",
+   "inherits": "C02/C03/C13 + B02/B05/B06/B07/B14",
+   "commit": null,
+   "tests": [
+    "CaptureContextTests + vector tests + TimezoneIsolation + interval/clock/jump suites"
+   ],
+   "notes": "components exist; remaining: the adapter record + wiring notes per component"
+  },
+  {
+   "id": "IS14",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "SyncCore/StorageCore/MeasurementCore adapters",
+   "state": "IN_PROGRESS",
+   "inherits": "B-queue + F-queue components",
+   "commit": null,
+   "tests": [
+    "Outbox/SyncBookkeeping/Repository/AtomicFile/Scheduler suites"
+   ],
+   "notes": "components exist; adapter record + wiring notes remain"
+  },
+  {
+   "id": "IS15",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "ReportCore/ImageCore/W018 adapters",
+   "state": "IN_PROGRESS",
+   "inherits": "H-queue inherited + E-queue",
+   "commit": null,
+   "tests": [
+    "report/evpack/streaming/OCR/registration suites"
+   ],
+   "notes": "same: adapter record + wiring notes"
+  },
+  {
+   "id": "IS16",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "pinned-SHA one-command Mac intake + build test",
+   "state": "IN_PROGRESS",
+   "inherits": "mac-intake-onecommand.sh (TM-04 A07)",
+   "commit": null,
+   "tests": [
+    "4-step runner delivered"
+   ],
+   "notes": "re-pin to the sprint SHA; add the SwiftPM build step"
+  },
+  {
+   "id": "IS17",
+   "queue": "IS",
+   "group": "Mac-integration",
+   "title": "Mac Integration Dashboard (version/deps/interface/status/blockers)",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "machine-readable dashboard generated from the matrix + manifest"
+  },
+  {
+   "id": "IS18",
+   "queue": "IS",
+   "group": "LiDAR-calibration",
+   "title": "Raycast/SceneDepth/Smoothed per-mode statistics",
+   "state": "IN_PROGRESS",
+   "inherits": "E15 per-mode profiles (TM-06 D14)",
+   "commit": null,
+   "tests": [
+    "test_tm_geometry_core.py repeatability/uncalibrated"
+   ],
+   "notes": "profiles exist; the statistics engine consolidation remains"
+  },
+  {
+   "id": "IS19",
+   "queue": "IS",
+   "group": "LiDAR-calibration",
+   "title": "bias/repeatability/outlier/RMSE/uncertainty analysis",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "builds on 18; pure math on imported data"
+  },
+  {
+   "id": "IS20",
+   "queue": "IS",
+   "group": "LiDAR-calibration",
+   "title": "calibration CSV import (distance/material/lighting)",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "the D15 Mac CSV tool's import half - schema + validation"
+  },
+  {
+   "id": "IS21",
+   "queue": "IS",
+   "group": "LiDAR-calibration",
+   "title": "experiment record template + auto analysis report",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "template consumed by Mac device sessions; report generated from imported data; no fabricated accuracy"
+  },
+  {
+   "id": "IS22",
+   "queue": "IS",
+   "group": "business-acceptance",
+   "title": "site inspection full e2e",
+   "state": "IN_PROGRESS",
+   "inherits": "m3_a07 e2e + B13 + G10 dataset",
+   "commit": null,
+   "tests": [
+    "test_m03_a07_e2e_expanded.py + business suites"
+   ],
+   "notes": "remaining: the named scenario assembly (template->checklist->issues->photos->report)"
+  },
+  {
+   "id": "IS23",
+   "queue": "IS",
+   "group": "business-acceptance",
+   "title": "defect + B/P/A photos full e2e",
+   "state": "IN_PROGRESS",
+   "inherits": "B08 role matrix + lifecycle suites",
+   "commit": null,
+   "tests": [
+    "test_tm04_b08_role_matrix.py + b04_b06 suites"
+   ],
+   "notes": "remaining: the end-to-end assembly over the REAL backend"
+  },
+  {
+   "id": "IS24",
+   "queue": "IS",
+   "group": "business-acceptance",
+   "title": "equipment installation acceptance full e2e",
+   "state": "IN_PROGRESS",
+   "inherits": "G03 template + checklist engine",
+   "commit": null,
+   "tests": [
+    "b01_b03 suites"
+   ],
+   "notes": "remaining: scenario assembly"
+  },
+  {
+   "id": "IS25",
+   "queue": "IS",
+   "group": "business-acceptance",
+   "title": "offline capture -> reconnect -> conflict -> export e2e",
+   "state": "IN_PROGRESS",
+   "inherits": "F04/F05/F06/F07 + B13",
+   "commit": null,
+   "tests": [
+    "tm05_f0*_ suites + FlappingConvergence"
+   ],
+   "notes": "remaining: the single continuous scenario wiring all steps"
+  },
+  {
+   "id": "IS26",
+   "queue": "IS",
+   "group": "business-acceptance",
+   "title": "real PDFs + Evidence ZIP + independent verification + samples",
+   "state": "IN_PROGRESS",
+   "inherits": "H-queue 12 samples + evpack + W018",
+   "commit": null,
+   "tests": [
+    "d06 twelve-sample suite + evpack_v2 + web_verifier"
+   ],
+   "notes": "artifacts exist; remaining: the sprint-close regeneration + verification pass"
+  },
+  {
+   "id": "IS27",
+   "queue": "IS",
+   "group": "RC6-closeout",
+   "title": "TM-04/05/06 auto-reconciliation, no duplicate counting",
+   "state": "IN_PROGRESS",
+   "inherits": "three matrices on disk",
+   "commit": null,
+   "tests": [
+    "TECH-MARATHON-04/05/06-STATUS.json"
+   ],
+   "notes": "remaining: the reconciliation tool emitting the dedup ledger"
+  },
+  {
+   "id": "IS28",
+   "queue": "IS",
+   "group": "RC6-closeout",
+   "title": "Python/Swift/HTTP/migration/security/perf gates",
+   "state": "IN_PROGRESS",
+   "inherits": "gate 12/12 @1898 + upgrade matrix v1..v16",
+   "commit": null,
+   "tests": [
+    "quality_gate.py + full pytest"
+   ],
+   "notes": "re-run all at sprint close against the final SHA"
+  },
+  {
+   "id": "IS29",
+   "queue": "IS",
+   "group": "RC6-closeout",
+   "title": "RC6 promotion review per component (RC4/RC5 frozen)",
+   "state": "IN_PROGRESS",
+   "inherits": "RC6-EXPERIMENTAL.md discipline",
+   "commit": null,
+   "tests": [
+    "promotion procedure defined"
+   ],
+   "notes": "the review itself needs Mac + lead - Windows ships the evidence packages"
+  },
+  {
+   "id": "IS30",
+   "queue": "IS",
+   "group": "RC6-closeout",
+   "title": "Mac Ready + pinned SHA + full results + unified report",
+   "state": "IN_PROGRESS",
+   "inherits": "manifest + interim report",
+   "commit": null,
+   "tests": [
+    "integration-manifest.json pinned to RC4"
+   ],
+   "notes": "final refresh at sprint close"
   }
  ],
  "initial_counts": {
@@ -1830,5 +2202,11 @@
     "IN_PROGRESS": 43
    }
   }
+ },
+ "integration_sprint": {
+  "added_on": "2026-11-29",
+  "baseline": "10093f5",
+  "items": 30,
+  "note": "IS items reconcile against existing evidence; no re-coding. The 150-item counts unchanged - IS is tracked separately."
  }
 }
