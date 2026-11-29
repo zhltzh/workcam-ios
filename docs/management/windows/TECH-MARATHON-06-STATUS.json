@@ -957,11 +957,13 @@
    "id": "F04",
    "queue": "F",
    "title": "orphan record identification + safe recovery",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "71af19d",
+   "tests": [
+    "backend/tests/test_techlab/test_tm06_f04_orphans.py (11, run twice)"
+   ],
+   "notes": "four named orphan classes over the REAL store+DB; read-only scan proven; unregistered bytes propose REGISTER never delete; corrupt originals flagged data-loss; FK schema discovery (dangling refs are post-corruption only - tests prove the FK refuses normal writes + simulate corruption honestly) [reconciled 2026-11-29]"
   },
   {
    "id": "F05",
@@ -2273,8 +2275,8 @@
   "reconciliation_2026_11_29": {
    "note": "TM-06 backlog reconciliation: 11 NOT_STARTED items completed in later sprints (FINAL-01/RC2/S03) now cited in place; remaining 13 stay honestly open",
    "counts_150": {
-    "DESKTOP_VERIFIED": 94,
-    "NOT_STARTED": 13,
+    "DESKTOP_VERIFIED": 95,
+    "NOT_STARTED": 12,
     "IN_PROGRESS": 43
    }
   }
