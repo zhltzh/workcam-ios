@@ -10,25 +10,25 @@
  "results": [
   {
    "files": 1000,
-   "metadata_pass_seconds": 0.147,
-   "full_hash_pass_seconds": 0.368,
-   "incremental_after_edits_seconds": 0.16,
+   "metadata_pass_seconds": 0.232,
+   "full_hash_pass_seconds": 0.678,
+   "incremental_after_edits_seconds": 0.315,
    "files_rehashed_incrementally": 2,
    "bytes_hashed_full": 1932817
   },
   {
    "files": 5000,
-   "metadata_pass_seconds": 0.51,
-   "full_hash_pass_seconds": 1.95,
-   "incremental_after_edits_seconds": 0.871,
+   "metadata_pass_seconds": 0.569,
+   "full_hash_pass_seconds": 2.259,
+   "incremental_after_edits_seconds": 0.846,
    "files_rehashed_incrementally": 10,
    "bytes_hashed_full": 9418257
   },
   {
    "files": 10000,
-   "metadata_pass_seconds": 1.254,
-   "full_hash_pass_seconds": 3.346,
-   "incremental_after_edits_seconds": 1.114,
+   "metadata_pass_seconds": 1.787,
+   "full_hash_pass_seconds": 5.134,
+   "incremental_after_edits_seconds": 2.364,
    "files_rehashed_incrementally": 20,
    "bytes_hashed_full": 18545682
   }
