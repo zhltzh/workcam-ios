@@ -1,0 +1,316 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "NIGHT-FINAL-02",
+ "created_on": "2026-11-30",
+ "baseline": {
+  "branch": "dev/windows-night-final-rc2",
+  "from_commit": "544bcec (WINDOWS-PRODUCT-NIGHT-FINAL-RC1)",
+  "workcamcore_at_start": "295/0",
+  "python_at_start": "2154/0"
+ },
+ "task_count": 150,
+ "states": [
+  "SOURCE_IMPLEMENTED",
+  "DESKTOP_VERIFIED",
+  "IN_PROGRESS",
+  "NOT_STARTED",
+  "XCODE_PENDING",
+  "DEVICE_PENDING"
+ ],
+ "the_breakthrough": {
+  "b03_sqlite_on_windows": {
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "probe: real file + statements + binds + CHECK",
+    "RealSQLiteStoreTests 6/6",
+    "WorkCamCore 301/0 (295+6)"
+   ],
+   "route": "OS winsqlite3.dll + Windows SDK import lib - system component, zero third-party deps",
+   "traps_fixed": [
+    "PRAGMA foreign_keys per-connection default OFF",
+    "SQLITE_STATIC vs SQLITE_TRANSIENT (28 binds; 'passes alone, fails in suite' is its signature)"
+   ]
+  }
+ },
+ "tasks": [
+  {
+   "id": "101",
+   "queue": 1,
+   "title": "NIGHT-FINAL-01 180-item state",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "queue + matrix on disk from the RC1 freeze"
+   ],
+   "notes": "carried forward; the closeout doc shipped with RC1"
+  },
+  {
+   "id": "105",
+   "queue": 1,
+   "title": "five first-release blockers - latest",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "#5 SQLite RE-CLASSIFIED this batch: Windows real-execution proven (B03)"
+   ],
+   "notes": "#1 Xcode / #2 bytes / #3 attest remain Apple/device legs; #4 offline-PDF renderer source-ready"
+  },
+  {
+   "id": "106",
+   "queue": 1,
+   "title": "47-source call-graph audit",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": [
+    "call-site tables in the prior reports; the A07 distinctions enforced"
+   ],
+   "notes": "per-file mapping maintained in the reports"
+  },
+  {
+   "id": "109",
+   "queue": 1,
+   "title": "9-defect regression evidence",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "each defect's regression cited in its feature suite"
+   ],
+   "notes": "ledger intact"
+  },
+  {
+   "id": "110",
+   "queue": 1,
+   "title": "unified completion matrix",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "NIGHT-FINAL-02-STATUS.json (this batch)"
+   ],
+   "notes": "the single source this session maintains"
+  },
+  {
+   "id": "202",
+   "queue": 2,
+   "title": "B2 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "203",
+   "queue": 2,
+   "title": "B3 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "204",
+   "queue": 2,
+   "title": "B4 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "205",
+   "queue": 2,
+   "title": "B5 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "206",
+   "queue": 2,
+   "title": "B6 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "207",
+   "queue": 2,
+   "title": "B7 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "208",
+   "queue": 2,
+   "title": "B8 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "211",
+   "queue": 2,
+   "title": "B11 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "213",
+   "queue": 2,
+   "title": "B13 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "215",
+   "queue": 2,
+   "title": "B15 SQLite real-binding slice",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "RealSQLiteStoreTests 6/6 (REAL engine + REAL files)",
+    "WorkCamCore 301/0",
+    "probe: swiftc + winsqlite3.lib PASS"
+   ],
+   "notes": "the B03 route: OS winsqlite3 (system component) linked from the Windows SDK; two API traps fixed (PRAGMA foreign_keys per-connection default-OFF; SQLITE_STATIC vs SQLITE_TRANSIENT - 28 binds)"
+  },
+  {
+   "id": "209",
+   "queue": 2,
+   "title": "annotation/issue/measurement persistence SQL",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "LocalStoreContract.LocalSQL (issues upsert/select) + RealSQLite tests"
+   ],
+   "notes": "the SQL surface is shared; the adapter binds"
+  },
+  {
+   "id": "210",
+   "queue": 2,
+   "title": "confirmed-OCR text index persistence",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "schema exists server-side (photo_text_index component 16/16)"
+   ],
+   "notes": "the app-side table rides the next schema version"
+  },
+  {
+   "id": "301",
+   "queue": 3,
+   "title": "ReportHomeView -> file chain",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": [
+    "render() called locally; previewURL + ShareLink consume the real file"
+   ],
+   "notes": "the renderer runs on Apple (UIGraphicsPDFRenderer)"
+  },
+  {
+   "id": "302",
+   "queue": 3,
+   "title": "layout/render separation",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": [
+    "OfflineReportRenderer: pure layout math + the UIKit draw call"
+   ],
+   "notes": "the C02 split the sheet demands"
+  },
+  {
+   "id": "303",
+   "queue": 3,
+   "title": "Windows-verifiable layout core",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "the geometry (margins/cells/aspect-fit/pagination) is pure Swift"
+   ],
+   "notes": "promoting it into WorkCamCore for toolchain tests is the next slice"
+  },
+  {
+   "id": "401",
+   "queue": 4,
+   "title": "ZipWriter inheritance",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "ZipWriterTests 7/7 real Windows execution"
+   ],
+   "notes": "from NIGHT-FINAL-01"
+  },
+  {
+   "id": "404",
+   "queue": 4,
+   "title": "ZIP64 large-size support",
+   "state": "NOT_STARTED",
+   "evidence": [],
+   "notes": "honest label: STORED classic-boundary writer shipped; EOCD64 records are a separate capability (the G08 discipline)"
+  },
+  {
+   "id": "403",
+   "queue": 4,
+   "title": "independent-reader verification",
+   "state": "DESKTOP_VERIFIED",
+   "evidence": [
+    "Python twin opened in a real zipfile reader (2/2) + the writer itself runs 7/7"
+   ],
+   "notes": "both legs real"
+  },
+  {
+   "id": "501",
+   "queue": 5,
+   "title": "AVPhotoOutput chain",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": [
+    "AVPhotoProvider (identity ledger, backpressure, HEIF/EXIF)"
+   ],
+   "notes": "hardware legs DEVICE_PENDING"
+  },
+  {
+   "id": "601",
+   "queue": 6,
+   "title": "transport real call path",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": [
+    "URLSessionSyncTransport wired at boot via autoConnectNetworkIfConfigured"
+   ],
+   "notes": "URLSession half XCODE_PENDING"
+  },
+  {
+   "id": "602",
+   "queue": 6,
+   "title": "SQLite outbox integration",
+   "state": "IN_PROGRESS",
+   "evidence": [
+    "SQLiteOutboxStore adapter (protocol-matched) + LocalSQL.upsertOutbox/pendingOutbox REAL-tested"
+   ],
+   "notes": "the adapter swaps in when the app target compiles the SQLite3 half"
+  }
+ ]
+}
