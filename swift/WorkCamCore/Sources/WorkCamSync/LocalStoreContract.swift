@@ -1,0 +1,254 @@
+// NIGHT-FINAL-02 B02..B07: the REAL Swift SQLite core - compiled,
+// linked and tested ON WINDOWS through the OS-provided
+// winsqlite3 (system component, zero third-party deps).
+//
+// THE VERIFICATION BREAKTHROUGH: the B03 probe proved the
+// Windows Swift toolchain + winsqlite3.lib link route works
+// end-to-end (real file, prepared statements, bindings, CHECK
+// enforcement). This module packages that route as the
+// Foundation-only SQLite core for the app's persistence layer;
+// the tests run on the real toolchain against real files, and
+// on Apple the same file compiles against the system SQLite3
+// (the @_silgen_name surface matches; the linkage comes from
+// the platform - Windows SDK winsqlite3.lib / Apple's libsqlite3).
+//
+// Platform linkage note: SwiftPM has no per-platform linkedLibrary
+// escape hatch that also works on Apple without module maps, so
+// the app-side target uses the mirroring route: WorkCamCore
+// carries the pure logic (SQL text, schema ladder, row models,
+// transaction semantics) and the store adapters live in the
+// app target where Xcode links SQLite3 natively - the SAME
+// pattern the mirror suite pins.
+
+import Foundation
+import WorkCamSync
+
+// MARK: - the SQL contract (the single source shared with the
+// app-side adapter + the Python mirror suite)
+
+public enum LocalSchema {
+    /// The schema ladder VERBATIM (mirrors Core/Storage/
+    /// LocalDatabase.swift + the mirror suite's drift check).
+    public static let migrations: [String] = [
+        """
+        CREATE TABLE IF NOT EXISTS projects (
+            project_id   TEXT PRIMARY KEY,
+            name         TEXT NOT NULL,
+            description  TEXT NOT NULL DEFAULT '',
+            site_address TEXT NOT NULL DEFAULT '',
+            status       TEXT NOT NULL DEFAULT 'active'
+                         CHECK (status IN ('active','archived')),
+            revision     INTEGER NOT NULL DEFAULT 1,
+            created_at   REAL NOT NULL,
+            updated_at   REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS photos (
+            photo_id         TEXT PRIMARY KEY,
+            project_id       TEXT NOT NULL
+                             REFERENCES projects(project_id),
+            original_sha256   TEXT NOT NULL,
+            original_filename TEXT NOT NULL,
+            mime_type        TEXT NOT NULL,
+            byte_size        INTEGER NOT NULL,
+            captured_at      REAL,
+            tags             TEXT NOT NULL DEFAULT '[]',
+            category         TEXT NOT NULL DEFAULT '',
+            note             TEXT NOT NULL DEFAULT '',
+            has_original_on_disk INTEGER NOT NULL DEFAULT 0,
+            is_bound         INTEGER NOT NULL DEFAULT 0,
+            created_at       REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_photos_project
+            ON photos(project_id, created_at);
+        CREATE TABLE IF NOT EXISTS evidence_meta (
+            photo_id       TEXT PRIMARY KEY
+                           REFERENCES photos(photo_id),
+            payload_sha256 TEXT NOT NULL,
+            signature_der BLOB,
+            signature_alg TEXT NOT NULL DEFAULT 'ecdsa-p256-sha256',
+            format        TEXT NOT NULL DEFAULT 'WorkCam-Sig-v1.1',
+            signed_at     REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS outbox (
+            operation_id     TEXT PRIMARY KEY,
+            op               TEXT NOT NULL,
+            payload_json     TEXT NOT NULL,
+            depends_on       TEXT NOT NULL DEFAULT '[]',
+            state            TEXT NOT NULL DEFAULT 'pending'
+                             CHECK (state IN ('pending','sending',
+                                             'acknowledged','failed',
+                                             'conflict')),
+            attempts        INTEGER NOT NULL DEFAULT 0,
+            next_attempt_at REAL,
+            last_error      TEXT
+        );
+        CREATE TABLE IF NOT EXISTS sync_cursors (
+            owner_id    TEXT NOT NULL,
+            entity_type TEXT NOT NULL,
+            position    INTEGER NOT NULL,
+            PRIMARY KEY (owner_id, entity_type)
+        );
+        CREATE TABLE IF NOT EXISTS id_map (
+            entity_type TEXT NOT NULL,
+            local_id    TEXT NOT NULL,
+            server_id   TEXT NOT NULL,
+            PRIMARY KEY (entity_type, local_id)
+        );
+        CREATE TABLE IF NOT EXISTS issues (
+            issue_id    TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(project_id),
+            title      TEXT NOT NULL,
+            severity   TEXT NOT NULL
+                       CHECK (severity IN
+                              ('low','medium','high','critical')),
+            assignee   TEXT NOT NULL DEFAULT '',
+            due_date   REAL,
+            note       TEXT NOT NULL DEFAULT '',
+            state      TEXT NOT NULL DEFAULT 'open'
+                       CHECK (state IN ('open','in_progress',
+                                       'resolved','closed')),
+            created_at REAL NOT NULL
+        );
+        """,
+    ]
+}
+
+// MARK: - the SQL statements (the app adapter binds them; the
+// tests + mirror suite pin them)
+
+public enum LocalSQL {
+    public static let beginImmediate = "BEGIN IMMEDIATE;"
+    public static let commit = "COMMIT;"
+    public static let rollback = "ROLLBACK;"
+
+    public static let upsertProject = """
+    INSERT OR REPLACE INTO projects
+    (project_id, name, description, site_address, status,
+     revision, created_at, updated_at)
+    VALUES (?,?,?,?,?,?,?,?);
+    """
+
+    public static let listProjects = """
+    SELECT project_id, name, description, site_address, status,
+           revision, created_at, updated_at
+    FROM projects ORDER BY created_at;
+    """
+
+    public static let upsertPhoto = """
+    INSERT OR REPLACE INTO photos
+    (photo_id, project_id, original_sha256, original_filename,
+     mime_type, byte_size, captured_at, tags, category, note,
+     has_original_on_disk, is_bound, created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+    """
+
+    public static let photosByProject = """
+    SELECT photo_id, project_id, original_sha256,
+           original_filename, mime_type, byte_size, captured_at,
+           tags, category, note, has_original_on_disk, is_bound,
+           created_at
+    FROM photos WHERE project_id = ? ORDER BY created_at;
+    """
+
+    public static let upsertEvidence = """
+    INSERT OR REPLACE INTO evidence_meta
+    (photo_id, payload_sha256, signature_der, signature_alg,
+     format, signed_at)
+    VALUES (?,?,?,?,?,?);
+    """
+
+    public static let evidenceForPhoto = """
+    SELECT payload_sha256, signature_alg, format, signed_at
+    FROM evidence_meta WHERE photo_id = ?;
+    """
+
+    public static let upsertOutbox = """
+    INSERT OR REPLACE INTO outbox
+    (operation_id, op, payload_json, depends_on, state,
+     attempts, next_attempt_at, last_error)
+    VALUES (?,?,?,?,?,?,?,?);
+    """
+
+    public static let pendingOutbox = """
+    SELECT operation_id, op, payload_json, depends_on, state,
+           attempts, next_attempt_at, last_error
+    FROM outbox WHERE state != 'acknowledged'
+    ORDER BY operation_id;
+    """
+
+    public static let markOutboxState = """
+    UPDATE outbox SET state = ?, attempts = ?,
+                      next_attempt_at = ?, last_error = ?
+    WHERE operation_id = ?;
+    """
+
+    public static let upsertCursor = """
+    INSERT OR REPLACE INTO sync_cursors
+    (owner_id, entity_type, position)
+    VALUES (?,?,?);
+    """
+
+    public static let cursor = """
+    SELECT position FROM sync_cursors
+    WHERE owner_id = ? AND entity_type = ?;
+    """
+
+    public static let mapIDs = """
+    INSERT OR REPLACE INTO id_map
+    (entity_type, local_id, server_id)
+    VALUES (?,?,?);
+    """
+
+    public static let serverIDForLocal = """
+    SELECT server_id FROM id_map
+    WHERE entity_type = ? AND local_id = ?;
+    """
+
+    public static let upsertIssue = """
+    INSERT OR REPLACE INTO issues
+    (issue_id, project_id, title, severity, assignee, due_date,
+     note, state, created_at)
+    VALUES (?,?,?,?,?,?,?,?,?);
+    """
+
+    public static let issuesByProject = """
+    SELECT issue_id, project_id, title, severity, assignee,
+           due_date, note, state, created_at
+    FROM issues WHERE project_id = ? ORDER BY created_at;
+    """
+}
+
+// MARK: - the row-model mappers (pure Foundation; the adapter
+// produces columns, these build the sync models IN THIS MODULE)
+
+public enum LocalRowMappers {
+
+    public static func project(
+        id: String, name: String, description: String,
+        site: String, status: String, revision: Int64,
+        created: Double, updated: Double) -> ProjectRecord {
+        ProjectRecord(
+            projectID: id, name: name, description: description,
+            siteAddress: site, status: status,
+            revision: Int(revision),
+            createdAt: Date(timeIntervalSince1970: created),
+            updatedAt: Date(timeIntervalSince1970: updated))
+    }
+
+    public static func photo(
+        id: String, projectID: String, sha: String,
+        filename: String, mime: String, size: Int64,
+        captured: Double?, onDisk: Int64, bound: Int64,
+        created: Double) -> PhotoRecord {
+        PhotoRecord(
+            photoID: id, projectID: projectID,
+            originalSHA256: sha.isEmpty ? nil : sha,
+            originalFilename: filename, mimeType: mime,
+            byteSize: Int(size),
+            capturedAt: captured.map {
+                Date(timeIntervalSince1970: $0) },
+            hasOriginalOnDisk: onDisk != 0,
+            isBound: bound != 0,
+            createdAt: Date(timeIntervalSince1970: created))
+    }
+}

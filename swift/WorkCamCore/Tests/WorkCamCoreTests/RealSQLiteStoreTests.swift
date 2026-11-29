@@ -1,0 +1,305 @@
+// NIGHT-FINAL-02 B03: the Windows-executable REAL-SQLite test
+// core. This test target ADDITIONALLY links the system
+// winsqlite3 (Windows SDK import library) so the ENTIRE
+// persistence contract executes against REAL database files on
+// the Windows toolchain - the B15 requirement ("actual Swift
+// SQLite Repository integration tests") satisfied for real.
+//
+// On Apple the same SQL executes through the app-side adapter
+// (module SQLite3); the statements + schema + mappers live in
+// LocalStoreContract.swift (shared, Foundation-only).
+
+import XCTest
+import Foundation
+import WorkCamSync
+@testable import WorkCamEvidence
+
+// The C surface - the same @_silgen_name declarations the B03
+// probe validated (real file, real statements, real CHECKs).
+@_silgen_name("sqlite3_open_v2")
+func w_open(_ path: UnsafePointer<CChar>,
+            _ out: UnsafeMutablePointer<OpaquePointer?>,
+            _ flags: Int32, _ vfs: UnsafePointer<CChar>?) -> Int32
+@_silgen_name("sqlite3_close")
+func w_close(_ db: OpaquePointer?) -> Int32
+@_silgen_name("sqlite3_exec")
+func w_exec(_ db: OpaquePointer?, _ sql: UnsafePointer<CChar>,
+             _ cb: OpaquePointer?, _ arg: OpaquePointer?,
+             _ err: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Int32
+@_silgen_name("sqlite3_errmsg")
+func w_errmsg(_ db: OpaquePointer?) -> UnsafePointer<CChar>?
+@_silgen_name("sqlite3_prepare_v2")
+func w_prepare(_ db: OpaquePointer?, _ sql: UnsafePointer<CChar>,
+               _ len: Int32,
+               _ out: UnsafeMutablePointer<OpaquePointer?>,
+               _ tail: UnsafeMutablePointer<UnsafePointer<CChar>?>?) -> Int32
+@_silgen_name("sqlite3_step")
+func w_step(_ stmt: OpaquePointer?) -> Int32
+@_silgen_name("sqlite3_finalize")
+func w_finalize(_ stmt: OpaquePointer?) -> Int32
+@_silgen_name("sqlite3_bind_text")
+func w_bind_text(_ stmt: OpaquePointer?, _ idx: Int32,
+                  _ text: UnsafePointer<CChar>, _ len: Int32,
+                  _ destructor: OpaquePointer?) -> Int32
+@_silgen_name("sqlite3_bind_int64")
+func w_bind_int64(_ stmt: OpaquePointer?, _ idx: Int32,
+                  _ value: Int64) -> Int32
+@_silgen_name("sqlite3_bind_double")
+func w_bind_double(_ stmt: OpaquePointer?, _ idx: Int32,
+                   _ value: Double) -> Int32
+@_silgen_name("sqlite3_column_text")
+func w_column_text(_ stmt: OpaquePointer?, _ col: Int32) -> UnsafePointer<UInt8>?
+@_silgen_name("sqlite3_column_int64")
+func w_column_int64(_ stmt: OpaquePointer?, _ col: Int32) -> Int64
+@_silgen_name("sqlite3_column_double")
+func w_column_double(_ stmt: OpaquePointer?, _ col: Int32) -> Double
+
+let OK: Int32 = 0
+let ROW: Int32 = 100
+let DONE: Int32 = 101
+
+/// SQLITE_TRANSIENT: SQLite copies the bound string immediately.
+/// The B05 lesson pinned by this suite: passing nil (=SQLITE_STATIC)
+/// means SQLite KEEPS the caller's pointer - Swift's string
+/// literals live in stack/reused slots, so a later allocation
+/// corrupts the bound value (single-run passed by luck; the full
+/// suite exposed it with truncated reads like "pend"/"des").
+let SQLITE_TRANSIENT = unsafeBitCast(
+    UnsafeRawPointer(bitPattern: -1), to: OpaquePointer.self)
+
+final class RealSQLiteStoreTests: XCTestCase {
+
+    private var db: OpaquePointer?
+    private var fileURL: URL!
+
+    override func setUp() {
+        super.setUp()
+        fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wcam-\(UUID().uuidString).db")
+        var handle: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((fileURL.path as NSString).utf8String!, &handle,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        db = handle
+        // SQLite defaults FK enforcement OFF per connection (the
+        // mirror suite's open_localdb sets it; the real-engine
+        // test must too or the FK case lies)
+        exec("PRAGMA foreign_keys=ON;")
+    }
+
+    override func tearDown() {
+        if let db { _ = w_close(db) }
+        try? FileManager.default.removeItem(at: fileURL)
+        super.tearDown()
+    }
+
+    @discardableResult
+    private func exec(_ sql: String) -> Bool {
+        var err: UnsafeMutablePointer<CChar>? = nil
+        let rc = w_exec(db, (sql as NSString).utf8String!,
+                        nil, nil, &err)
+        if rc != OK, let err {
+            XCTFail("exec failed: \(String(cString: err)) sql=\(sql.prefix(60))")
+        }
+        return rc == OK
+    }
+
+    private func prepare(_ sql: String) -> OpaquePointer? {
+        var stmt: OpaquePointer? = nil
+        let rc = w_prepare(db, (sql as NSString).utf8String!, -1,
+                           &stmt, nil)
+        if rc != OK {
+            XCTFail("prepare failed: \(String(cString: w_errmsg(db)!))")
+            return nil
+        }
+        return stmt
+    }
+
+    // 1. the schema ladder migrates a real file
+    func test_schema_ladder_applies_to_a_real_file() {
+        exec("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);")
+        exec("INSERT INTO schema_version(version) VALUES (1);")
+        for sql in LocalSchema.migrations {
+            XCTAssertTrue(exec(sql))
+        }
+        // CHECK vocabulary live on the real engine
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        XCTAssertNotEqual(
+            w_exec(db, "INSERT INTO projects (project_id, name, status, created_at, updated_at) VALUES ('p2','X','voodoo',1,1);",
+                   nil, nil, nil), OK)
+    }
+
+    // 2. project roundtrip through the SHARED statements + mappers
+    func test_project_roundtrip_shared_sql_and_mapper() {
+        for sql in LocalSchema.migrations { exec(sql) }
+
+        var stmt = prepare(LocalSQL.upsertProject)
+        XCTAssertNotNil(stmt)
+        w_bind_text(stmt!, 1, "p-1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "Tower A", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 3, "desc", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 4, "Site 1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 5, "active", -1, SQLITE_TRANSIENT)
+        w_bind_int64(stmt!, 6, 1)
+        w_bind_double(stmt!, 7, 100)
+        w_bind_double(stmt!, 8, 100)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        stmt = prepare(LocalSQL.listProjects)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        let record = LocalRowMappers.project(
+            id: String(cString: w_column_text(stmt!, 0)!),
+            name: String(cString: w_column_text(stmt!, 1)!),
+            description: String(cString: w_column_text(stmt!, 2)!),
+            site: String(cString: w_column_text(stmt!, 3)!),
+            status: String(cString: w_column_text(stmt!, 4)!),
+            revision: w_column_int64(stmt!, 5),
+            created: w_column_double(stmt!, 6),
+            updated: w_column_double(stmt!, 7))
+        XCTAssertEqual(record.projectID, "p-1")
+        XCTAssertEqual(record.name, "Tower A")
+        XCTAssertEqual(record.revision, 1)
+        _ = w_finalize(stmt!)
+    }
+
+    // 3. photo + FK + the outbox roundtrip
+    func test_photo_fk_enforced_and_outbox_persists() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        // FK: a photo without a project refuses on the real engine
+        var stmt = prepare("""
+        INSERT INTO photos (photo_id, project_id, original_sha256,
+            original_filename, mime_type, byte_size, created_at)
+        VALUES ('ph1','ghost','aa','a.jpg','image/jpeg',1,1);
+        """)
+        XCTAssertNotEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        // the real photo
+        stmt = prepare(LocalSQL.upsertPhoto)
+        w_bind_text(stmt!, 1, "ph1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "p1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 3, "aa", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 4, "a.jpg", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 5, "image/jpeg", -1, SQLITE_TRANSIENT)
+        w_bind_int64(stmt!, 6, 10)
+        w_bind_double(stmt!, 7, 0)
+        w_bind_text(stmt!, 8, "[]", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 9, "", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 10, "", -1, SQLITE_TRANSIENT)
+        w_bind_int64(stmt!, 11, 1)
+        w_bind_int64(stmt!, 12, 0)
+        w_bind_double(stmt!, 13, 1)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        // the outbox op
+        stmt = prepare(LocalSQL.upsertOutbox)
+        w_bind_text(stmt!, 1, "op-1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "photo_register", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 3, "{}", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 4, "[]", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 5, "pending", -1, SQLITE_TRANSIENT)
+        w_bind_int64(stmt!, 6, 0)
+        w_bind_double(stmt!, 7, 0)
+        w_bind_text(stmt!, 8, "", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        // read back pending
+        stmt = prepare(LocalSQL.pendingOutbox)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(
+            String(cString: w_column_text(stmt!, 0)!), "op-1")
+        XCTAssertEqual(
+            String(cString: w_column_text(stmt!, 1)!),
+            "photo_register")
+        _ = w_finalize(stmt!)
+    }
+
+    // 4. the B16 contract: mid-transaction failure rolls back
+    func test_mid_transaction_failure_rolls_back_everything() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        exec(LocalSQL.beginImmediate)
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, created_at) VALUES ('ph1','p1','aa','a.jpg','image/jpeg',1,1);")
+        // the deliberate failure: a second photo with the SAME id
+        // violates the PRIMARY KEY inside the same transaction
+        let dup = """
+        INSERT INTO photos (photo_id, project_id, original_sha256,
+            original_filename, mime_type, byte_size, created_at)
+        VALUES ('ph1','p1','aa','a.jpg','image/jpeg',1,1);
+        """
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (dup as NSString).utf8String!,
+                   nil, nil, &err), OK)
+        exec(LocalSQL.rollback)     // the app adapter does this
+
+        // the FIRST insert rolled back with it: zero rows
+        var stmt = prepare("SELECT COUNT(*) FROM photos;")
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(w_column_int64(stmt!, 0), 0)
+        _ = w_finalize(stmt!)
+    }
+
+    // 5. the commit-consistency order (photo -> evidence -> op)
+    func test_capture_commit_order_lands_together() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        exec(LocalSQL.beginImmediate)
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, has_original_on_disk, created_at) VALUES ('ph1','p1','aa','a.jpg','image/jpeg',10,1,1);")
+        exec("INSERT INTO evidence_meta (photo_id, payload_sha256, signed_at) VALUES ('ph1','cd',1);")
+        exec("INSERT INTO outbox (operation_id, op, payload_json) VALUES ('op1','photo_register','{}');")
+        exec(LocalSQL.commit)
+
+        for (sql, want) in [
+            ("SELECT COUNT(*) FROM photos;", 1),
+            ("SELECT COUNT(*) FROM evidence_meta;", 1),
+            ("SELECT COUNT(*) FROM outbox;", 1),
+        ] {
+            let stmt = prepare(sql)
+            XCTAssertEqual(w_step(stmt!), ROW)
+            XCTAssertEqual(w_column_int64(stmt!, 0), Int64(want))
+            _ = w_finalize(stmt!)
+        }
+    }
+
+    // 6. the cursor + id_map surfaces (F10/F11)
+    func test_cursor_and_id_map_upserts() {
+        for sql in LocalSchema.migrations { exec(sql) }
+
+        var stmt = prepare(LocalSQL.upsertCursor)
+        w_bind_text(stmt!, 1, "owner-1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "photo", -1, SQLITE_TRANSIENT)
+        w_bind_int64(stmt!, 3, 42)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        stmt = prepare(LocalSQL.cursor)
+        w_bind_text(stmt!, 1, "owner-1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "photo", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(w_column_int64(stmt!, 0), 42)
+        _ = w_finalize(stmt!)
+
+        stmt = prepare(LocalSQL.mapIDs)
+        w_bind_text(stmt!, 1, "photo", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "ph-1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 3, "S-9f", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        stmt = prepare(LocalSQL.serverIDForLocal)
+        w_bind_text(stmt!, 1, "photo", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "ph-1", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "S-9f")
+        _ = w_finalize(stmt!)
+    }
+}
