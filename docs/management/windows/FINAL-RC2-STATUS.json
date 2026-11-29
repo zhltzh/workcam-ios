@@ -135,61 +135,73 @@
    "id": "201",
    "queue": 2,
    "title": "Apple-official cert-chain verification module",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "test_attest_verification.py chain cases (synthetic root)"
+   ],
+   "notes": "trust root IS CONFIGURATION (TrustConfig); signature+name walk via verify_directly_issued_by; production installs the real Apple root; logic proven with synthetic chains"
   },
   {
    "id": "202",
    "queue": 2,
    "title": "trust-root config + certificate lifecycle checks",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "validity-window cases with injected clock"
+   ],
+   "notes": "not_valid_before/after checked per cert against the injected now"
   },
   {
    "id": "203",
    "queue": 2,
    "title": "attestation-object parsing + strict field validation",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "CBOR profile + parse_attestation cases"
+   ],
+   "notes": "restricted CBOR decoder (trailing/truncated/dup-key/non-text-key named refusals); strict field validation"
   },
   {
    "id": "204",
    "queue": 2,
    "title": "App ID / Team ID / Bundle ID binding validation",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "app_id binding cases"
+   ],
+   "notes": "team.bundle form + expected-not-configured + missing-extension refusals; OID 1.2.840.113635.100.8.3"
   },
   {
    "id": "205",
    "queue": 2,
    "title": "Apple nonce + client-data-hash verification",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "nonce cases (both carriers) + assertion message rule"
+   ],
+   "notes": "SHA-256(challenge||key_hash) on BOTH attStmt.nonce and the leaf extension; assertion = authData || SHA256(clientData)"
   },
   {
    "id": "206",
    "queue": 2,
    "title": "assertion signature verification",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "assertion signature cases"
+   ],
+   "notes": "ECDSA-SHA256 under the attested key; tampered/wrong-key/modified-client-data refused"
   },
   {
    "id": "207",
@@ -217,11 +229,13 @@
    "id": "209",
    "queue": 2,
    "title": "hostile-input regression matrix",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "bad chains / wrong identities / tampered signatures / concurrency"
+   "tests": [
+    "hostile matrix: wrong root/forged issuer/expired/downgrade/concurrent counter"
+   ],
+   "notes": "counter concurrent hammer: one ok per value, never an invented counter"
   },
   {
    "id": "210",
@@ -276,21 +290,25 @@
    "id": "304",
    "queue": 3,
    "title": "mixed-protocol evidence packages (v1.1 + v2)",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "test_rc2_c04_c05_c10_mixed_rotation.py::TestC04MixedProtocolPackage"
+   ],
+   "notes": "v1.1 + v2 coexist in one package; per-protocol tamper refused by its own protocol"
   },
   {
    "id": "305",
    "queue": 3,
    "title": "post-rotation historical signature verification",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "TestC05PostRotationHistory"
+   ],
+   "notes": "historical manifests verify against the rotated_out public key; new under key2; key_retired rollback guard re-proven"
   },
   {
    "id": "306",
@@ -347,11 +365,13 @@
    "id": "310",
    "queue": 3,
    "title": "hostile evidence-package / tamper / downgrade tests",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "TestC10ProtocolDowngrade"
+   ],
+   "notes": "domain-line swaps break the signature (domain inside signed bytes); lying labels never steer routing"
   },
   {
    "id": "401",
@@ -1192,5 +1212,20 @@
   "IN_PROGRESS": 31,
   "NOT_STARTED": 29,
   "DESKTOP_VERIFIED": 40
+ },
+ "session_updates": {
+  "rc2_sprint_1": {
+   "commits": [
+    "96cc4b5",
+    "e955713",
+    "6d13e93"
+   ],
+   "counts": {
+    "IN_PROGRESS": 31,
+    "NOT_STARTED": 19,
+    "DESKTOP_VERIFIED": 50
+   },
+   "python_full": "1976 passed / 3 skipped / 0 failed"
+  }
  }
 }
