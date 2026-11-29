@@ -61,6 +61,13 @@ def is_signable_schema(context: dict) -> bool:
 
 # ------------------------------------------------------ signing gate
 
+VALID_SOURCES = {
+    "core_location_gnss", "core_location_wifi", "manual",
+    # TM-06 B12: simulated/external sources are honest labels -
+    # they must never be presented as real fixes.
+    "simulated", "external_accessory",
+}
+
 VALID_MISSING_REASONS = {
     "permission_denied", "services_off", "no_fix_yet",
     "user_declined_for_privacy",
@@ -110,6 +117,15 @@ def validate_for_signing(context: dict) -> None:
                 or acc == float("inf") or acc < 0:
             raise CaptureContextError("negative_accuracy",
                                       str(acc))
+    # TM-06 B12 (the gap the first test run caught): the source
+    # vocabulary was DEFINED here but never CHECKED on this side -
+    # only v2 enforced it. A present location must carry a source
+    # from the CLOSED vocabulary (simulated/external are honest
+    # members; invented strings are refused by name).
+    source = loc.get("source")
+    if source not in VALID_SOURCES:
+        raise CaptureContextError(
+            "unknown_location_source", str(source))
 
 
 # ------------------------------------------------- freshness (C03)

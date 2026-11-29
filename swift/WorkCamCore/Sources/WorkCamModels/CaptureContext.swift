@@ -52,6 +52,14 @@ public enum CaptureLocationSource: String, Codable, Sendable,
     case coreLocationGNSS = "core_location_gnss"
     case coreLocationWifi = "core_location_wifi"
     case manual
+    /// TM-06 B12: simulated locations (simulators, GPX replay,
+    /// mock providers) are NEVER presented as real fixes - the
+    /// source label is the honest boundary.
+    case simulated
+    /// TM-06 B12: external accessory (NMEA-over-Bluetooth GNSS
+    /// dongles etc.) - labeled distinctly so quality review can
+    /// treat it with its own policy.
+    case externalAccessory = "external_accessory"
 }
 
 public enum LocationMissingReason: String, Codable, Sendable,

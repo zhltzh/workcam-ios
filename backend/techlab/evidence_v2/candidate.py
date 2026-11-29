@@ -32,6 +32,15 @@ from dataclasses import dataclass
 
 DOMAIN_SEPARATOR_V2 = "WorkCam-Sig-v2-CANDIDATE"
 
+# TM-06 B12: the closed location-source vocabulary (mirrors the
+# Swift CaptureLocationSource enum; simulated/external are HONEST
+# labels - present in the signed payload, never presented as real
+# fixes).
+VALID_SOURCES = {
+    "core_location_gnss", "core_location_wifi", "manual",
+    "simulated", "external_accessory",
+}
+
 FIELD_ORDER_V2: list[str] = [
     "protocol",
     "record_id",
@@ -145,6 +154,12 @@ class CandidateV2Context:
             if not self.location_source:
                 raise CandidateV2Error(
                     "present_location_requires_source")   # gap 1
+            # TM-06 B12: the source vocabulary is CLOSED and
+            # carries the honest simulated/external labels - a v2
+            # payload can never sign an invented source string.
+            if self.location_source not in VALID_SOURCES:
+                raise CandidateV2Error(
+                    "unknown_location_source", self.location_source)
             if self.fix_time is None:
                 raise CandidateV2Error(
                     "present_location_requires_fix_time")  # gap 1
