@@ -50,3 +50,6 @@ swift/.build/
 swift/WorkCamCore/.build/
 swift/WorkCamCore/Info.plist
 swift/WorkCamCore/geometry-golden-vectors.json
+
+# signing.py path-bug residue dir (canonical: test-vectors/signature-v2/)
+backend/test-vectors/
