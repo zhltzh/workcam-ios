@@ -1,0 +1,1196 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "WINDOWS-FINAL-RC2",
+ "created_on": "2026-11-29",
+ "baseline": {
+  "tag": "WINDOWS-FINAL-RC1",
+  "commit": "88c7a2e",
+  "branch": "dev/windows-final-rc2",
+  "python": "1943/0",
+  "swift": "288/0",
+  "gate": "14/14",
+  "final01_counts": "85 DV / 22 IP / 12 NS / 1 RR"
+ },
+ "task_count": 100,
+ "states": [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "DESKTOP_VERIFIED",
+  "DEVICE_PENDING",
+  "REVIEW_REQUIRED",
+  "BLOCKED"
+ ],
+ "instruction": "States reconciled against the RC1 freeze evidence. Inherited items cite evidence; B-queue implementations prove LOGIC with synthetic material and stay honest (DEVICE_PENDING until real Apple material closes the loop). Mac-reported defects outrank all non-core work.",
+ "tasks": [
+  {
+   "id": "101",
+   "queue": 1,
+   "title": "verify the 22 continuation slices vs code/tests",
+   "state": "IN_PROGRESS",
+   "inherits": "FINAL-01 IP set",
+   "commit": null,
+   "tests": [],
+   "notes": "ledger + matrices are the map; cite per-slice evidence"
+  },
+  {
+   "id": "102",
+   "queue": 1,
+   "title": "execute the Windows-doable share of the 22",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "record-entry closures + real work where executable"
+  },
+  {
+   "id": "103",
+   "queue": 1,
+   "title": "audit the 12 NOT_STARTED items",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "104",
+   "queue": 1,
+   "title": "implement the Apple-independent share of the 12",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "105",
+   "queue": 1,
+   "title": "V2 pre-review technical analysis",
+   "state": "IN_PROGRESS",
+   "inherits": "B10 review package (88c7a2e)",
+   "commit": null,
+   "tests": [
+    "final-b10-v2-review-package.md"
+   ],
+   "notes": "five-decision comparison/risk table; review itself is Mac+lead"
+  },
+  {
+   "id": "106",
+   "queue": 1,
+   "title": "ledger-vs-registry reconciliation",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-RECONCILED-LEDGER + CAPABILITY-REGISTRY",
+   "commit": null,
+   "tests": [
+    "400 rows/0 dupes",
+    "37 capabilities"
+   ],
+   "notes": "both from the same evidence; the cross-check record remains"
+  },
+  {
+   "id": "107",
+   "queue": 1,
+   "title": "generic-component interface gap pass",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "108",
+   "queue": 1,
+   "title": "placeholder/temp-logic audit",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "109",
+   "queue": 1,
+   "title": "Docker + cross-platform blocker work",
+   "state": "IN_PROGRESS",
+   "inherits": "I09 BLOCKED + J07 CPP",
+   "commit": null,
+   "tests": [
+    "W027 authored",
+    "native deploy verified"
+   ],
+   "notes": "script-level deploy test executable now; runtime absent"
+  },
+  {
+   "id": "110",
+   "queue": 1,
+   "title": "final legacy list with real dependencies",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "201",
+   "queue": 2,
+   "title": "Apple-official cert-chain verification module",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "202",
+   "queue": 2,
+   "title": "trust-root config + certificate lifecycle checks",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "203",
+   "queue": 2,
+   "title": "attestation-object parsing + strict field validation",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "204",
+   "queue": 2,
+   "title": "App ID / Team ID / Bundle ID binding validation",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "205",
+   "queue": 2,
+   "title": "Apple nonce + client-data-hash verification",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "206",
+   "queue": 2,
+   "title": "assertion signature verification",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "207",
+   "queue": 2,
+   "title": "counter atomicity + replay defense",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "C07 counters + C11 HTTP lane",
+   "commit": null,
+   "tests": [
+    "attest suites (15) + HTTP (11)"
+   ],
+   "notes": "refusals proven; the concurrency-race extension lands under B09"
+  },
+  {
+   "id": "208",
+   "queue": 2,
+   "title": "SE-key <-> App Attest binding candidate",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "the key-id binding seam is live (C11); the protocol doc + test remain"
+  },
+  {
+   "id": "209",
+   "queue": 2,
+   "title": "hostile-input regression matrix",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "bad chains / wrong identities / tampered signatures / concurrency"
+  },
+  {
+   "id": "210",
+   "queue": 2,
+   "title": "complete server + HTTP + Swift-client contract + Mac tooling",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "301",
+   "queue": 3,
+   "title": "V2 five-decision comparison + risk analysis",
+   "state": "IN_PROGRESS",
+   "inherits": "B10 package",
+   "commit": null,
+   "tests": [
+    "final-b10-v2-review-package.md"
+   ],
+   "notes": "deepens A05 with per-decision risk tables; candidate stays"
+  },
+  {
+   "id": "302",
+   "queue": 3,
+   "title": "bidirectional cross-language sign/verify",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "IS02 + FINAL B02 both arms",
+   "commit": null,
+   "tests": [
+    "forward 6 + reverse 4 (twice)",
+    "swift byte-contract 3"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "303",
+   "queue": 3,
+   "title": "field coverage + canonical serialization",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "C01 audit + A04/A05 + v2 suites",
+   "commit": null,
+   "tests": [
+    "sig_coverage 16",
+    "serialization 30",
+    "v2 34"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "304",
+   "queue": 3,
+   "title": "mixed-protocol evidence packages (v1.1 + v2)",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "305",
+   "queue": 3,
+   "title": "post-rotation historical signature verification",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "306",
+   "queue": 3,
+   "title": "Merkle batch proofs + missing-record detection",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "A10/A11",
+   "commit": null,
+   "tests": [
+    "merkle 14"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "307",
+   "queue": 3,
+   "title": "external signing checkpoint candidates",
+   "state": "IN_PROGRESS",
+   "inherits": "B07 limits doc + anchor service",
+   "commit": null,
+   "tests": [
+    "final-b07-anchoring-limits.md"
+   ],
+   "notes": "candidates named; the concrete anchor-consumer contract remains"
+  },
+  {
+   "id": "308",
+   "queue": 3,
+   "title": "C2PA + RFC3161 experiments",
+   "state": "IN_PROGRESS",
+   "inherits": "D01/D02/D03 suites",
+   "commit": null,
+   "tests": [
+    "tsa 7",
+    "long_term 14",
+    "c2pa-poc"
+   ],
+   "notes": "verified in isolation; combined applicability draft remains"
+  },
+  {
+   "id": "309",
+   "queue": 3,
+   "title": "browser verifier + readable report",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "W018 + IS26",
+   "commit": null,
+   "tests": [
+    "web_verifier 4",
+    "IS26 zip tamper"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "310",
+   "queue": 3,
+   "title": "hostile evidence-package / tamper / downgrade tests",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "401",
+   "queue": 4,
+   "title": "multi-device same-project editing convergence",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B13 multiclient + B08 role matrix",
+   "commit": null,
+   "tests": [
+    "multiclient 7 (twice)",
+    "role matrix 5"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "402",
+   "queue": 4,
+   "title": "field conflicts + manual merge",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B02/B03",
+   "commit": null,
+   "tests": [
+    "FieldDiff 8",
+    "ConflictResolution 7"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "403",
+   "queue": 4,
+   "title": "take-server / keep-local semantics",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "ConflictResolution decisions",
+   "commit": null,
+   "tests": [
+    "ConflictResolution 7"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "404",
+   "queue": 4,
+   "title": "op dependencies + failure isolation",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "C09 scheduler + F06 flap",
+   "commit": null,
+   "tests": [
+    "Scheduler 6",
+    "Flapping 3 (3 runs)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "405",
+   "queue": 4,
+   "title": "long-offline batch sync",
+   "state": "IN_PROGRESS",
+   "inherits": "F07 offline replays + outbox queue",
+   "commit": null,
+   "tests": [
+    "F04/F05/F07 suites"
+   ],
+   "notes": "replay convergence proven; the batch-size/backoff drill remains"
+  },
+  {
+   "id": "406",
+   "queue": 4,
+   "title": "upload interruption/expiry/restart recovery",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM91 + TM35 + F02/F03",
+   "commit": null,
+   "tests": [
+    "weak-network 7",
+    "midflight 4"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "407",
+   "queue": 4,
+   "title": "atomic original<->record association",
+   "state": "IN_PROGRESS",
+   "inherits": "W008 ledger + register/idempotency",
+   "commit": null,
+   "tests": [
+    "ledger suites",
+    "UNIQUE replay fix (#7)"
+   ],
+   "notes": "per-op atomicity + #7 fix; multi-entity tx record remains"
+  },
+  {
+   "id": "408",
+   "queue": 4,
+   "title": "DB corruption/backup/restore",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM45 + upgrade matrix + backup suites",
+   "commit": null,
+   "tests": [
+    "fault-injection",
+    "upgrade 20/20"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "409",
+   "queue": 4,
+   "title": "cross-version client/server compatibility",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "410",
+   "queue": 4,
+   "title": "multi-client real-HTTP stress + faults",
+   "state": "IN_PROGRESS",
+   "inherits": "B13 + races + F-queue suites",
+   "commit": null,
+   "tests": [
+    "multiclient 7",
+    "races (observation-protocol fix)"
+   ],
+   "notes": "the extended stress drill (higher counts + fault mixes) remains"
+  },
+  {
+   "id": "501",
+   "queue": 5,
+   "title": "multi-segment + complex coordinates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "geometry suite",
+   "commit": null,
+   "tests": [
+    "polyline + distance cases"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "502",
+   "queue": 5,
+   "title": "height/plumb/slope",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "geometry suite",
+   "commit": null,
+   "tests": [
+    "plumb + slope"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "503",
+   "queue": 5,
+   "title": "complex polygon area",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "geometry suite",
+   "commit": null,
+   "tests": [
+    "shoelace/concave/3d"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "504",
+   "queue": 5,
+   "title": "wall/floor plane fitting",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 RANSAC substrate",
+   "commit": null,
+   "tests": [
+    "plane fitting cases"
+   ],
+   "notes": "fitting exists; the wall/floor oriented extension remains"
+  },
+  {
+   "id": "505",
+   "queue": 5,
+   "title": "flatness experiment",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "honestly never started; candidate under E10 default-off"
+  },
+  {
+   "id": "506",
+   "queue": 5,
+   "title": "volume experiments",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 volumes (EXPERIMENTAL labels)",
+   "commit": null,
+   "tests": [
+    "volume cases"
+   ],
+   "notes": "deepening = applicable-geometry conditions doc"
+  },
+  {
+   "id": "507",
+   "queue": 5,
+   "title": "cloud downsampling + spatial index",
+   "state": "IN_PROGRESS",
+   "inherits": "TM21 pointcloud",
+   "commit": null,
+   "tests": [
+    "pointcloud suite"
+   ],
+   "notes": "voxel/index candidates remain"
+  },
+  {
+   "id": "508",
+   "queue": 5,
+   "title": "error propagation + uncertainty",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "E15 per-mode profiles",
+   "commit": null,
+   "tests": [
+    "error propagation x4"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "509",
+   "queue": 5,
+   "title": "three-mode calibration analysis tools",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "IS18-21",
+   "commit": null,
+   "tests": [
+    "calibration 15 (twice)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "510",
+   "queue": 5,
+   "title": "advanced MeasurementCore candidate",
+   "state": "IN_PROGRESS",
+   "inherits": "geometry + calibration suites",
+   "commit": null,
+   "tests": [
+    "cited suites"
+   ],
+   "notes": "default-off pending product review"
+  },
+  {
+   "id": "601",
+   "queue": 6,
+   "title": "blur/exposure/quality detection",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "commit": null,
+   "tests": [
+    "photo_quality 15 subset"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "602",
+   "queue": 6,
+   "title": "duplicate/near-duplicate retrieval",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C05",
+   "commit": null,
+   "tests": [
+    "hash cases"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "603",
+   "queue": 6,
+   "title": "registration deepening",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 E07 PoC",
+   "commit": null,
+   "tests": [
+    "registration 19"
+   ],
+   "notes": "real-photo validation is Mac; Windows deepens synthetic rigor"
+  },
+  {
+   "id": "604",
+   "queue": 6,
+   "title": "registration failure + manual correction",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "E07 refusals + E08 session",
+   "commit": null,
+   "tests": [
+    "registration refusals",
+    "CompareLogic 9"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "605",
+   "queue": 6,
+   "title": "OCR eval on the 108-sample set",
+   "state": "IN_PROGRESS",
+   "inherits": "E09 contract + samples",
+   "commit": null,
+   "tests": [
+    "OCR contract 9",
+    "parity 11",
+    "108 samples"
+   ],
+   "notes": "recognition runs on-device; the eval harness + criteria are the Windows share"
+  },
+  {
+   "id": "606",
+   "queue": 6,
+   "title": "nameplate field extraction",
+   "state": "IN_PROGRESS",
+   "inherits": "OCR taxonomy",
+   "commit": null,
+   "tests": [
+    "sample manifest taxonomy"
+   ],
+   "notes": "field-level extraction rules over the taxonomy remain"
+  },
+  {
+   "id": "607",
+   "queue": 6,
+   "title": "photo text index + offline search",
+   "state": "IN_PROGRESS",
+   "inherits": "B08 search gate + OCR confirm machine",
+   "commit": null,
+   "tests": [
+    "confirmed-only gate tests"
+   ],
+   "notes": "the OCR-text index integration record remains"
+  },
+  {
+   "id": "608",
+   "queue": 6,
+   "title": "scene classification candidate",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "license + value review first (standing rule)"
+  },
+  {
+   "id": "609",
+   "queue": 6,
+   "title": "redaction + derivative protection",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C09",
+   "commit": null,
+   "tests": [
+    "privacy 9"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "610",
+   "queue": 6,
+   "title": "image-algorithm eval report + Swift interface",
+   "state": "IN_PROGRESS",
+   "inherits": "cited suites",
+   "commit": null,
+   "tests": [],
+   "notes": "the consolidated eval framework remains"
+  },
+  {
+   "id": "701",
+   "queue": 7,
+   "title": "six report templates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "commit": null,
+   "tests": [
+    "report family + IS26 12 PDFs"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "702",
+   "queue": 7,
+   "title": "report TOC + page numbers",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "703",
+   "queue": 7,
+   "title": "project/area/floor/device grouping",
+   "state": "IN_PROGRESS",
+   "inherits": "D07 location model + report assembly",
+   "commit": null,
+   "tests": [
+    "LocationModel 11 + parity 12"
+   ],
+   "notes": "hierarchy exists; report-level grouping assembly remains"
+  },
+  {
+   "id": "704",
+   "queue": 7,
+   "title": "B/P/A auto-layout in reports",
+   "state": "IN_PROGRESS",
+   "inherits": "role matrix + report engines",
+   "commit": null,
+   "tests": [
+    "role matrix 5",
+    "report suites"
+   ],
+   "notes": "roles verified; report auto-layout remains"
+  },
+  {
+   "id": "705",
+   "queue": 7,
+   "title": "measurement/error/calibration display",
+   "state": "IN_PROGRESS",
+   "inherits": "D13 measurement records + E15",
+   "commit": null,
+   "tests": [
+    "measurement suites"
+   ],
+   "notes": "records exist; display rules + calibration provenance remain"
+  },
+  {
+   "id": "706",
+   "queue": 7,
+   "title": "branding/numbering/config",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D08",
+   "commit": null,
+   "tests": [
+    "branding suite"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "707",
+   "queue": 7,
+   "title": "long notes/tables/cross-page",
+   "state": "IN_PROGRESS",
+   "inherits": "D07 pagination suite",
+   "commit": null,
+   "tests": [
+    "pagination cases"
+   ],
+   "notes": "deepening = the extended long-content matrix"
+  },
+  {
+   "id": "708",
+   "queue": 7,
+   "title": "100/500/1000-photo stress",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F05",
+   "commit": null,
+   "tests": [
+    "report stress suite"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "709",
+   "queue": 7,
+   "title": "ZIP64 streaming + independent verification",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D05/D09 + IS26",
+   "commit": null,
+   "tests": [
+    "streaming 8",
+    "verifier 4",
+    "IS26 zip"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "710",
+   "queue": 7,
+   "title": "real PDF samples + engine + Mac component",
+   "state": "IN_PROGRESS",
+   "inherits": "IS26 artifacts",
+   "commit": null,
+   "tests": [
+    "12 PDFs + digest sidecars"
+   ],
+   "notes": "artifacts exist; the Mac-facing engine packaging record remains"
+  },
+  {
+   "id": "801",
+   "queue": 8,
+   "title": "8 template families",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "commit": null,
+   "tests": [
+    "b01_b03 suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "802",
+   "queue": 8,
+   "title": "dynamic checklists + conditional fields",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B02/B03 + D04",
+   "commit": null,
+   "tests": [
+    "suites + D04 matrix"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "803",
+   "queue": 8,
+   "title": "deadlines/owners/severity",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B04 + D14",
+   "commit": null,
+   "tests": [
+    "lifecycle suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "804",
+   "queue": 8,
+   "title": "construction logs + activity timeline",
+   "state": "IN_PROGRESS",
+   "inherits": "B11 digest + event log",
+   "commit": null,
+   "tests": [
+    "digest suite"
+   ],
+   "notes": "digest proven; timeline aggregation candidate remains"
+  },
+  {
+   "id": "805",
+   "queue": 8,
+   "title": "assets + maintenance candidates",
+   "state": "IN_PROGRESS",
+   "inherits": "B09 assets",
+   "commit": null,
+   "tests": [
+    "b09_b11 suites"
+   ],
+   "notes": "maintenance-history extension remains"
+  },
+  {
+   "id": "806",
+   "queue": 8,
+   "title": "batch classify/name/tag",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B07/B08/B09",
+   "commit": null,
+   "tests": [
+    "batch suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "807",
+   "queue": 8,
+   "title": "entitlement management candidates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "I01/I02/I03",
+   "commit": null,
+   "tests": [
+    "Entitlements 11",
+    "StoreAdapter 9"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "808",
+   "queue": 8,
+   "title": "team/role candidates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "EnterpriseReserve",
+   "commit": null,
+   "tests": [
+    "RoleMatrix 6",
+    "TeamBookkeeping 5",
+    "Invitations 7"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "809",
+   "queue": 8,
+   "title": "tenant isolation + audit candidates",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "EnterpriseReserve + W028 PoC",
+   "commit": null,
+   "tests": [
+    "Audit 6",
+    "tenant gate",
+    "isolation 404/rejected"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "810",
+   "queue": 8,
+   "title": "enterprise export/backup/portability",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "I05 + H09/H10 reserve",
+   "commit": null,
+   "tests": [
+    "DataPortability 11",
+    "backup tests"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "901",
+   "queue": 9,
+   "title": "100k-record performance",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F01",
+   "commit": null,
+   "tests": [
+    "perf suites + baseline"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "902",
+   "queue": 9,
+   "title": "10k-photo index/search",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F02 + scan-cost",
+   "commit": null,
+   "tests": [
+    "perf + scan profiles"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "903",
+   "queue": 9,
+   "title": "memory budgets",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "ZIP64 2.4MB peak + budgets",
+   "commit": null,
+   "tests": [
+    "streaming + budget suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "904",
+   "queue": 9,
+   "title": "lock contention + concurrency",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "F08 races + TM45",
+   "commit": null,
+   "tests": [
+    "races + fault suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "905",
+   "queue": 9,
+   "title": "30min+ soak",
+   "state": "IN_PROGRESS",
+   "inherits": "G07 ladder (30s/5min/30min zero-error)",
+   "commit": null,
+   "tests": [
+    "soak artifacts"
+   ],
+   "notes": "longer tiers when machine load allows"
+  },
+  {
+   "id": "906",
+   "queue": 9,
+   "title": "API security/auth/isolation",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "sensitive scan + red-team + isolation gates",
+   "commit": null,
+   "tests": [
+    "gate PASS"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "907",
+   "queue": 9,
+   "title": "dependency vulns/licenses/SBOM",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM04-SBOM + OSV real scan",
+   "commit": null,
+   "tests": [
+    "OSV 0 known vulns (39)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "908",
+   "queue": 9,
+   "title": "local deploy/Docker/env checks",
+   "state": "IN_PROGRESS",
+   "inherits": "W027 + native deploy + backup_v2",
+   "commit": null,
+   "tests": [
+    "backup suites"
+   ],
+   "notes": "Docker runtime absent (BLOCKED); env-check script executable now"
+  },
+  {
+   "id": "909",
+   "queue": 9,
+   "title": "health checks/logging/monitoring/diagnostics",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "910",
+   "queue": 9,
+   "title": "backup/restore/upgrade/rollback",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "upgrade matrix + backup suites",
+   "commit": null,
+   "tests": [
+    "upgrade 20/20"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "1001",
+   "queue": 10,
+   "title": "track the Mac line",
+   "state": "IN_PROGRESS",
+   "inherits": "KEY-03 @9c7cfd7 at kickoff",
+   "commit": null,
+   "tests": [
+    "git ls-remote verified"
+   ],
+   "notes": "re-check each stable batch"
+  },
+  {
+   "id": "1002",
+   "queue": 10,
+   "title": "interface diff analysis (repeatable tool)",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "1003",
+   "queue": 10,
+   "title": "Swift package compatibility",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "288/0 + zero-dep gate",
+   "commit": null,
+   "tests": [
+    "j02_version_lock",
+    "xcode_pending_checks"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "1004",
+   "queue": 10,
+   "title": "intake script maintenance",
+   "state": "IN_PROGRESS",
+   "inherits": "v16 comment fix @280c18a",
+   "commit": null,
+   "tests": [
+    "4-step runner"
+   ],
+   "notes": "verified against the live script interface this kickoff"
+  },
+  {
+   "id": "1005",
+   "queue": 10,
+   "title": "dependency/compat matrix refresh",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "1006",
+   "queue": 10,
+   "title": "minimal repro tests for Mac issues",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "template delivered @280c18a"
+  },
+  {
+   "id": "1007",
+   "queue": 10,
+   "title": "Mac-reported defects first",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": "none filed at kickoff"
+  },
+  {
+   "id": "1008",
+   "queue": 10,
+   "title": "per-component patch SHAs",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "1009",
+   "queue": 10,
+   "title": "full gate runs per stable batch",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "1010",
+   "queue": 10,
+   "title": "RC2 candidate + report",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "commit": null,
+   "tests": [],
+   "notes": ""
+  }
+ ],
+ "initial_counts": {
+  "IN_PROGRESS": 31,
+  "NOT_STARTED": 29,
+  "DESKTOP_VERIFIED": 40
+ }
+}
