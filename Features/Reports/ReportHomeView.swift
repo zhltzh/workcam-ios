@@ -23,6 +23,7 @@ struct ReportHomeView: View {
     @State private var pageSize = "A4"
     @State private var generating = false
     @State private var previewData: Data?
+    @State private var previewURL: URL?
     @State private var errorText: String?
 
     // the backend's REAL report vocabulary (the six-type engine,
@@ -74,17 +75,17 @@ struct ReportHomeView: View {
                 }
             }
             Section("Preview") {
-                if let data = previewData {
-                    PDFPreviewView(data: data)
+                if let url = previewURL {
+                    PDFPreviewView(data: (try? Data(contentsOf: url))
+                            ?? Data())
                         .frame(height: 420)
                         .clipShape(RoundedRectangle(
                             cornerRadius: 12))
                         .accessibilityIdentifier(
                             "report_pdf_preview")
                     ShareLink(
-                        item: pdfFileURL(data),
-                        preview: SharePreview(
-                            reportTitle))
+                        item: url,
+                        preview: SharePreview(reportTitle))
                 } else {
                     Text("The generated PDF preview appears "
                          + "here.")
@@ -113,42 +114,36 @@ struct ReportHomeView: View {
             return
         }
         generating = true
-        // The REAL generation path: the backend engine generates
-        // the PDF (reportlab, the 12-sample-proven pipeline);
-        // the app sends the request and displays actual bytes.
-        // Offline: report generation is a LOCAL capability (the
-        // J-queue contract: reports work offline) - the full
-        // offline renderer is queued behind the local report
-        // engine port; until then the UI states it honestly.
-        let opID = assembly.nextID(prefix: "op")
-        let payload = #"""
-        {"op":"report_generate","operation_id":"\#(opID)",
-         "server_project_id":"\#(project.projectID)",
-         "report_type":"\#(reportType)",
-         "page_size":"\#(pageSize.lowercased())"}
-        """#
+        // D02: FULLY OFFLINE generation - the local renderer
+        // composes the PDF from the on-device photo store; zero
+        // network. XCODE_PENDING: UIGraphicsPDFRenderer runs on
+        // Apple platforms.
+        let photos = assembly.photos.list(
+            projectID: project.projectID,
+            includeDeleted: false)
+        guard !photos.isEmpty else {
+            generating = false
+            errorText = "No photos in this project yet. "
+                + "Capture photos first - an empty report is "
+                + "not generated (no empty exports)."
+            return
+        }
+        let reportNumber = assembly.nextID(prefix: "rpt")
         do {
-            try assembly.outbox.enqueue(
-                OutboxOperation(operationID: opID,
-                                op: "report_generate",
-                                payloadJSON: String(payload),
-                                dependsOn: []))
-            errorText = "Report generation is queued for "
-                + "the connected engine. The offline "
-                + "renderer ships with the next batch "
-                + "(stated honestly - no placeholder PDFs)."
+            let renderer = OfflineReportRenderer(
+                pageKind: pageSize)
+            let url = try renderer.render(
+                project: project,
+                photos: photos,
+                reportType: reportType,
+                reportNumber: reportNumber)
+            previewURL = url
+            previewData = try? Data(contentsOf: url)
         } catch {
-            errorText = String(describing: error)
+            errorText = "Report generation failed: \(error). "
+                + "Nothing was exported."
         }
         generating = false
-    }
-
-    private func pdfFileURL(_ data: Data) -> URL {
-        let name = "WorkCam-\(reportType).pdf"
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(name)
-        try? data.write(to: url)
-        return url
     }
 }
 

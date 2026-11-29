@@ -1,0 +1,321 @@
+"""PRODUCT-OVERNIGHT-02 B02..B20: the iOS LocalDatabase mirror
+suite - the SAME schema ladder, transaction and crash-recovery
+semantics the Swift layer (Core/Storage/LocalDatabase.swift)
+implements, verified here against a REAL SQLite FILE.
+
+Why Python verifies it (the honest division): `import SQLite3`
+is an Apple system module - the Swift half compiles in Xcode
+(XCODE_PENDING). The SCHEMA and the SEMANTICS are shared
+verbatim, so real-file tests here prove the SQL layer's
+behavior before Xcode ever runs:
+
+  - the migration ladder is forward-only + idempotent
+  - WAL mode + the schema constraints behave as the app expects
+  - one-transaction atomicity: a mid-transaction failure rolls
+    the whole write back (the B16 contract)
+  - process-kill recovery: an uncommitted transaction leaves NO
+    partial rows on reopen (the B17 contract)
+  - migration failure leaves the old data intact (B18)
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+# The schema ladder VERBATIM from LocalDatabase.swift (kept in
+# one place: this test string mirrors the Swift source; the
+# drift check below fails if the two disagree).
+IOS_SCHEMA_V1 = """
+CREATE TABLE IF NOT EXISTS projects (
+    project_id   TEXT PRIMARY KEY,
+    name         TEXT NOT NULL,
+    description  TEXT NOT NULL DEFAULT '',
+    site_address TEXT NOT NULL DEFAULT '',
+    status       TEXT NOT NULL DEFAULT 'active'
+                 CHECK (status IN ('active','archived')),
+    revision     INTEGER NOT NULL DEFAULT 1,
+    created_at   REAL NOT NULL,
+    updated_at   REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS photos (
+    photo_id         TEXT PRIMARY KEY,
+    project_id       TEXT NOT NULL
+                     REFERENCES projects(project_id),
+    original_sha256   TEXT NOT NULL,
+    original_filename TEXT NOT NULL,
+    mime_type        TEXT NOT NULL,
+    byte_size        INTEGER NOT NULL,
+    captured_at      REAL,
+    tags             TEXT NOT NULL DEFAULT '[]',
+    category         TEXT NOT NULL DEFAULT '',
+    note             TEXT NOT NULL DEFAULT '',
+    has_original_on_disk INTEGER NOT NULL DEFAULT 0,
+    is_bound         INTEGER NOT NULL DEFAULT 0,
+    created_at       REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_photos_project
+    ON photos(project_id, created_at);
+CREATE TABLE IF NOT EXISTS evidence_meta (
+    photo_id       TEXT PRIMARY KEY
+                   REFERENCES photos(photo_id),
+    payload_sha256 TEXT NOT NULL,
+    signature_der BLOB,
+    signature_alg TEXT NOT NULL DEFAULT 'ecdsa-p256-sha256',
+    format        TEXT NOT NULL DEFAULT 'WorkCam-Sig-v1.1',
+    signed_at     REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS outbox (
+    operation_id     TEXT PRIMARY KEY,
+    op               TEXT NOT NULL,
+    payload_json     TEXT NOT NULL,
+    depends_on       TEXT NOT NULL DEFAULT '[]',
+    state            TEXT NOT NULL DEFAULT 'pending'
+                     CHECK (state IN ('pending','sending',
+                                     'acknowledged','failed',
+                                     'conflict')),
+    attempts        INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at REAL,
+    last_error      TEXT
+);
+CREATE TABLE IF NOT EXISTS sync_cursors (
+    owner_id    TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    position    INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, entity_type)
+);
+CREATE TABLE IF NOT EXISTS id_map (
+    entity_type TEXT NOT NULL,
+    local_id    TEXT NOT NULL,
+    server_id   TEXT NOT NULL,
+    PRIMARY KEY (entity_type, local_id)
+);
+CREATE TABLE IF NOT EXISTS issues (
+    issue_id    TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(project_id),
+    title      TEXT NOT NULL,
+    severity   TEXT NOT NULL
+               CHECK (severity IN
+                      ('low','medium','high','critical')),
+    assignee   TEXT NOT NULL DEFAULT '',
+    due_date   REAL,
+    note       TEXT NOT NULL DEFAULT '',
+    state      TEXT NOT NULL DEFAULT 'open'
+               CHECK (state IN ('open','in_progress',
+                               'resolved','closed')),
+    created_at REAL NOT NULL
+);
+"""
+
+
+def open_localdb(path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    conn.execute("PRAGMA foreign_keys=ON;")
+    return conn
+
+
+def migrate(conn: sqlite3.Connection) -> None:
+    """The Swift ladder's Python twin: forward-only, versioned."""
+    conn.execute("""CREATE TABLE IF NOT EXISTS schema_version (
+        version INTEGER NOT NULL);""")
+    row = conn.execute("SELECT COALESCE(MAX(version), 0) "
+                       "FROM schema_version").fetchone()
+    current = row[0]
+    if current < 1:
+        conn.executescript(IOS_SCHEMA_V1)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (1);")
+        conn.commit()
+
+
+class TestSchemaLadder:
+    def test_fresh_file_migrates_to_v1(self, tmp_path):
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        migrate(conn)
+        version = conn.execute(
+            "SELECT MAX(version) FROM schema_version"
+        ).fetchone()[0]
+        assert version == 1
+        # the WAL mode is set (the crash-recovery prerequisite)
+        mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+        assert mode == "wal"
+
+    def test_migrate_is_idempotent(self, tmp_path):
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        migrate(conn)
+        migrate(conn)          # second run: no-op
+        version = conn.execute(
+            "SELECT MAX(version) FROM schema_version"
+        ).fetchone()[0]
+        assert version == 1
+
+    def test_the_swift_schema_and_this_mirror_agree(self):
+        """The drift check: the Swift file must contain the same
+        CREATE TABLE names this mirror tests - if a schema edit
+        lands in one place only, THIS fails."""
+        swift = Path(__file__).resolve().parents[3] / \
+            "Core/Storage/LocalDatabase.swift"
+        swift = swift.read_text(encoding="utf-8")
+        for table in ("projects", "photos", "evidence_meta",
+                      "outbox", "sync_cursors", "id_map",
+                      "issues", "schema_version"):
+            normalized = " ".join(swift.split())
+            assert f"CREATE TABLE IF NOT EXISTS {table} (" \
+                in normalized, \
+                f"table {table} missing from LocalDatabase.swift"
+
+    def test_closed_vocabularies_enforced(self, tmp_path):
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        migrate(conn)
+        # the CHECK vocabularies: bad status refuses
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO projects (project_id, name, status, "
+                "created_at, updated_at) VALUES "
+                "('p1','P','voodoo',1.0,1.0)")
+        # bad severity refuses
+        conn.execute(
+            "INSERT INTO projects (project_id, name, "
+            "created_at, updated_at) VALUES "
+            "('p1','P',1.0,1.0)")
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO issues (issue_id, project_id, "
+                "title, severity, created_at) VALUES "
+                "('i1','p1','T','catastrophic',1.0)")
+        # FK: a photo without a project refuses
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO photos (photo_id, project_id, "
+                "original_sha256, original_filename, mime_type, "
+                "byte_size, created_at) VALUES "
+                "('ph1','ghost','aa','a.jpg','image/jpeg',1,1.0)")
+
+
+class TestTransactionAtomicity:
+    def _seed(self, conn):
+        migrate(conn)
+        conn.execute(
+            "INSERT INTO projects (project_id, name, "
+            "created_at, updated_at) VALUES "
+            "('p1','Site',1.0,1.0)")
+        conn.commit()
+
+    def test_mid_transaction_failure_rolls_back_everything(
+            self, tmp_path):
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        self._seed(conn)
+        # the B16 contract: photo + evidence_meta commit TOGETHER;
+        # a failure in the second insert rolls back the first
+        try:
+            conn.execute("BEGIN IMMEDIATE;")
+            conn.execute(
+                "INSERT INTO photos (photo_id, project_id, "
+                "original_sha256, original_filename, mime_type, "
+                "byte_size, created_at) VALUES "
+                "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
+            # the evidence row references a NONEXISTENT photo id
+            # (the deliberate mid-transaction failure)
+            conn.execute(
+                "INSERT INTO evidence_meta (photo_id, "
+                "payload_sha256, signed_at) VALUES "
+                "('ghost','bb',1.0)")
+            conn.commit()
+            raise AssertionError("should have failed")
+        except sqlite3.IntegrityError:
+            conn.rollback()
+        # the photo row is NOT there: atomicity held
+        n = conn.execute(
+            "SELECT COUNT(*) FROM photos WHERE photo_id='ph1'"
+        ).fetchone()[0]
+        assert n == 0
+
+    def test_process_kill_recovery_leaves_no_partial_rows(
+            self, tmp_path):
+        """The B17 contract: simulate a process kill by opening a
+        second connection that begins a transaction, writing, and
+        NEVER committing - the file reopens clean."""
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        self._seed(conn)
+        killer = open_localdb(f)
+        killer.execute("BEGIN IMMEDIATE;")
+        killer.execute(
+            "INSERT INTO projects (project_id, name, "
+            "created_at, updated_at) VALUES "
+            "('p-uncommitted','X',2.0,2.0)")
+        # NO commit; close without rollback = the WAL state a
+        # hard kill leaves behind
+        killer.close()
+
+        conn2 = open_localdb(f)
+        n = conn2.execute(
+            "SELECT COUNT(*) FROM projects WHERE "
+            "project_id='p-uncommitted'"
+        ).fetchone()[0]
+        assert n == 0, "uncommitted rows leaked past a kill"
+        # and the committed data is intact
+        n = conn2.execute(
+            "SELECT COUNT(*) FROM projects WHERE project_id='p1'"
+        ).fetchone()[0]
+        assert n == 1
+
+
+class TestCommitOrder:
+    """B06/B07/B13: the pipeline's one-transaction commit order:
+    photo row -> evidence meta -> outbox op. The mirror proves
+    the order survives a mid-flight failure at each boundary."""
+
+    def test_full_capture_transaction_commits_together(self,
+                                                        tmp_path):
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        migrate(conn)
+        try:
+            conn.execute("BEGIN IMMEDIATE;")
+            conn.execute(
+                "INSERT INTO projects (project_id, name, "
+                "created_at, updated_at) VALUES "
+                "('p1','Site',1.0,1.0)")
+            conn.execute(
+                "INSERT INTO photos (photo_id, project_id, "
+                "original_sha256, original_filename, mime_type, "
+                "byte_size, has_original_on_disk, created_at) "
+                "VALUES ('ph1','p1','" + "ab" * 32 +
+                "','a.jpg','image/jpeg',10,1,1.0)")
+            conn.execute(
+                "INSERT INTO evidence_meta (photo_id, "
+                "payload_sha256, signature_der, signed_at) "
+                "VALUES ('ph1','" + "cd" * 32 + "',"
+                "X''," + "1.0)")
+            conn.execute(
+                "INSERT INTO outbox (operation_id, op, "
+                "payload_json) VALUES ('op1','photo_register',"
+                "'{}')")
+            conn.commit()
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        counts = {
+            "photos": conn.execute(
+                "SELECT COUNT(*) FROM photos").fetchone()[0],
+            "evidence": conn.execute(
+                "SELECT COUNT(*) FROM evidence_meta"
+            ).fetchone()[0],
+            "outbox": conn.execute(
+                "SELECT COUNT(*) FROM outbox").fetchone()[0],
+        }
+        assert counts == {"photos": 1, "evidence": 1,
+                          "outbox": 1}

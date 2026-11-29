@@ -28,6 +28,12 @@ struct ProfessionalCameraView: View {
     private let keyManager = PhotoSigningKeyManager()
     private let savePipeline: CaptureSavePipeline
 
+    // the REAL capture chain (C09): shutter -> AVPhotoProvider
+    // (real AVCapturePhotoOutput) -> CaptureRequestQueue (burst
+    // isolation + dedup) -> CaptureSavePipeline. XCODE_PENDING:
+    // the AVFoundation half compiles on device.
+    private var captureQueue: CaptureRequestQueue?
+
     init() {
         // the pipeline needs the assembly; constructed in init
         // via the shared instance injected by the environment at
@@ -66,6 +72,16 @@ struct ProfessionalCameraView: View {
                 .requestAccess()
             if granted {
                 session.configure()
+                // the REAL provider wires onto the configured
+                // session (XCODE_PENDING on device)
+                let provider = AVPhotoProvider(session: session)
+                captureQueue = CaptureRequestQueue(
+                    provider: provider) { photo, request in
+                        Task {
+                            await handleCapturedPhoto(photo,
+                                                      request: request)
+                        }
+                    }
             } else {
                 captureMessage = "Camera access is denied. "
                     + "Enable it in Settings to capture."
@@ -170,54 +186,64 @@ struct ProfessionalCameraView: View {
         .accessibilityIdentifier("camera_control_bar")
     }
 
-    // MARK: - the capture transaction (B01: shutter ->
-    // AVFoundation -> pipeline -> C04 atomic save)
+    // MARK: - the capture transaction (B01/C09: shutter ->
+    // AVCapturePhotoOutput -> queue -> pipeline -> atomic save)
 
     private func capture() {
         guard let project = appState.activeProject else {
             captureMessage = "Choose a project before shooting."
             return
         }
-        // THE freeze-at-shutter context (C05): the photo id, the
-        // session id and the time are frozen NOW; a later
-        // location fix can never overwrite this moment (missing
-        // stays missing for THIS capture; the next capture gets
-        // the fresh fix)
+        guard let queue = captureQueue else {
+            captureMessage = "Camera is still starting up. "
+                + "Try again in a moment."
+            return
+        }
+        // THE freeze-at-shutter context (C06/C07): the photo id,
+        // the session id and the time are frozen NOW; a later
+        // location fix can never overwrite this moment
         let photoID = assembly.nextID(prefix: "ph")
         let context = makeCaptureContext(photoID: photoID)
+        let request = CaptureRequest(
+            id: photoID, context: context, startedAt: Date())
         captureState = .writing
         captureMessage = nil
 
-        Task {
-            // XCODE_PENDING: the real AVCapturePhotoOutput hands
-            // the bytes; the pipeline below is the product
-            // transaction that commits ONLY after a successful
-            // atomic store (B09: 'saved' appears after step 4).
-            // On device the byte source is the photo output; in
-            // this source batch the pipeline runs with a zero-
-            // length placeholder ONLY when the output delegate is
-            // absent - the honest state says exactly that.
-            let result = await savePipeline.save(
-                photoBytes: Data(),   // the AV delegate fills this
-                context: context,
-                activeProject: project,
-                keyManager: keyManager)
-            await MainActor.run {
-                switch result {
-                case .saved(let id):
-                    captureState = .saved(photoID: id)
-                    lastCaptureID = id
-                    captureMessage = "Photo \(id) saved to "
-                        + "\(project.name). Queued for sync "
-                        + "when the network returns."
-                case .failed(let reason):
-                    captureState = .failed(reason: reason)
-                    captureMessage = "Capture failed: \(reason). "
-                        + "The photo was NOT recorded."
-                default:
-                    break
-                }
+        queue.enqueue(request) { [self] accepted in
+            if !accepted {
+                captureState = .failed(
+                    reason: "duplicate capture")
+                captureMessage = "That shot is already being "
+                    + "saved. Wait for the shutter to reset."
             }
+        }
+    }
+
+    /// The REAL bytes arrived (C03/C09): hand them to the atomic
+    /// pipeline; 'saved' appears ONLY after the SQLite+file
+    /// commit (C14: the commit-consistency order).
+    private func handleCapturedPhoto(_ photo: CapturedPhoto,
+                                      request: CaptureRequest)
+            async {
+        guard let project = appState.activeProject else { return }
+        let result = await savePipeline.save(
+            photoBytes: photo.data,          // THE REAL BYTES
+            context: request.context,
+            activeProject: project,
+            keyManager: keyManager)
+        switch result {
+        case .saved(let id):
+            captureState = .saved(photoID: id)
+            lastCaptureID = id
+            captureMessage = "Photo \(id) saved to "
+                + "\(project.name). Queued for sync "
+                + "when the network returns."
+        case .failed(let reason):
+            captureState = .failed(reason: reason)
+            captureMessage = "Capture failed: \(reason). "
+                + "The photo was NOT recorded."
+        default:
+            break
         }
     }
 

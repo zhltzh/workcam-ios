@@ -35,6 +35,10 @@ AAAAPROD010000000000019 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001A
 AAAAPROD01000000000001B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001C; };
 AAAAPROD01000000000001D = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000001E; };
 AAAAPROD01000000000001F = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000020; };
+AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022; };
+AAAAPROD010000000000023 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000024; };
+AAAAPROD010000000000025 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000026; };
+AAAAPROD010000000000027 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000028; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -71,7 +75,9 @@ AAAAPROD01000000000001C = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000001E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Inspections/DefectCreateView.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000020 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Measurement/MeasurementView.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/ReportHomeView.swift; sourceTree = SOURCE_ROOT; };
-AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022; };
+AAAAPROD010000000000024 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/LocalDatabase.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000026 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/AVPhotoProvider.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000028 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/OfflineReportRenderer.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,7 +109,10 @@ AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022
 				AAAAPROD010000000000022 /* Features/Reports/ReportHomeView.swift */,
 				AAAAPROD010000000000012 /* Core/Security/PhotoSigningKeyManager.swift */,
 				AAAAPROD010000000000014 /* Core/Storage/CaptureSavePipeline.swift */,
+				AAAAPROD010000000000024 /* Core/Storage/LocalDatabase.swift */,
 				AAAAPROD010000000000016 /* Core/Security/AppAttestClient.swift */,
+				AAAAPROD010000000000026 /* Features/Camera/AVPhotoProvider.swift */,
+				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD010000000000018 /* Features/Verification/TrustStatusView.swift */,
 				000000000000000000000003 /* App */,
 				000000000000000000000016 /* Configurations */,
@@ -251,6 +260,9 @@ AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022
 				AAAAPROD01000000000001D /* DefectCreateView.swift in Sources */,
 				AAAAPROD01000000000001F /* MeasurementView.swift in Sources */,
 				AAAAPROD010000000000021 /* ReportHomeView.swift in Sources */,
+				AAAAPROD010000000000023 /* LocalDatabase.swift in Sources */,
+				AAAAPROD010000000000025 /* AVPhotoProvider.swift in Sources */,
+				AAAAPROD010000000000027 /* OfflineReportRenderer.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,

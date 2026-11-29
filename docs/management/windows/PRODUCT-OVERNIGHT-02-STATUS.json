@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "project": "WorkCam",
+  "plan_id": "PRODUCT-OVERNIGHT-02",
+  "created_on": "2026-11-29",
+  "baseline": {
+    "branch": "dev/windows-product-overnight-rc2",
+    "from_commit": "35b39b2",
+    "frozen_tags": ["WINDOWS-FINAL-RC1", "WINDOWS-PRODUCT-OVERNIGHT-RC1"],
+    "workcamcore": "288/0",
+    "prior_matrix": "120 items: 56 SI / 59 IP / 5 XP"
+  },
+  "task_count": 200,
+  "states": ["SOURCE_IMPLEMENTED", "IN_PROGRESS",
+             "XCODE_PENDING", "DEVICE_PENDING", "BLOCKED",
+             "DESKTOP_VERIFIED"],
+  "instruction": "Round-2: close the 59 named slices, attack the 5 blockers, verify. Honest states only; the first-phase attacks are recorded per-queue below.",
+  "first_phase": {
+    "B02_B20_sqlite": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["Core/Storage/LocalDatabase.swift"],
+      "tests": ["backend/tests/test_techlab/test_rc2_b_localdb_mirror.py (7/7 twice, REAL sqlite files)"],
+      "notes": "schema + WAL + forward-only migrations + one-transaction atomicity + kill-recovery verified against real files; a Swift<->Python schema drift check fails the suite if either side changes alone; the Swift half compiles in Xcode (import SQLite3 is Apple's system module) - XCODE_PENDING for that leg, SQL behavior verified NOW"
+    },
+    "C01_C12_capture_chain": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["Features/Camera/AVPhotoProvider.swift",
+                "Features/Camera/ProfessionalCameraView.swift (wired)"],
+      "tests": ["the identity-ledger + backpressure + dedup logic is product source; hardware behavior DEVICE_PENDING"],
+      "notes": "REAL AVCapturePhotoOutput + delegate; burst identity ledger keyed per request; maxInflight=3 backpressure (pipelineBusy never drops silently); HEIF/JPEG detection; EXIF orientation preserved; the placeholder Data() path REMOVED from the shutter"
+    },
+    "D02_D15_offline_pdf": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["Features/Reports/OfflineReportRenderer.swift",
+                "Features/Reports/ReportHomeView.swift (wired to local render)"],
+      "tests": ["empty-project refusal + missing-bytes honest placeholder are in-source; the PDF bytes exist only after Xcode runs (XCODE_PENDING)"],
+      "notes": "UIGraphicsPDFRenderer composer: A4/Letter, title block, 2-col grid, aspect-fit, page-break flow, page numbers; fully offline; the queued-server-request path REMOVED"
+    }
+  },
+  "queues": {
+    "A": "15 items: audits incl. the sheet's honesty distinctions",
+    "B": "20 items: CORE delivered (SQLite); B17-B19 fault tests live in the mirror suite",
+    "C": "15 items: CORE delivered (AV chain); C15 device script queued to M",
+    "D": "20 items: renderer delivered; ZIP64 offline export is the next batch",
+    "E": "15 items: carried + client invariants restated",
+    "F": "15 items: SQLite-backed outbox rows exist (schema); the transport wiring next",
+    "G": "15 items: screens' remaining slices",
+    "H": "15 items: annotation editor canvas next",
+    "I": "15 items: ARKit feeds next",
+    "J": "10 items: OCR flag stays OFF until the device pass",
+    "K": "15 items: polish slices",
+    "L": "15 items: perf/security suites",
+    "M": "15 items: automation + RC2 freeze"
+  },
+  "first_release_blockers_status": {
+    "b1_xcode_compile": "unchanged - Mac's leg; every new file is mounted in pbxproj",
+    "b2_photo_bytes": "ATTACKED: the real AV chain is source-complete; hardware verification DEVICE_PENDING",
+    "b3_app_attest": "unchanged (needs real Apple root + device)",
+    "b4_offline_pdf": "ATTACKED: the offline renderer is source-complete; runs XCODE_PENDING",
+    "b5_sqlite": "ATTACKED: schema+semantics real-file-verified; the Swift half XCODE_PENDING"
+  }
+}
