@@ -1,0 +1,58 @@
+{
+ "mode": "DESKTOP_SOAK",
+ "host": "Windows dev machine (not iPhone, not SLA)",
+ "duration_s": 7.7,
+ "iterations": 40,
+ "errors": 0,
+ "ops_per_s": 5.21,
+ "iteration_latency_ms": {
+  "p50": 183.8,
+  "max": 421.6
+ },
+ "growth": {
+  "first": {
+   "iteration": 10,
+   "db_bytes": 339968,
+   "originals_bytes": 40000,
+   "photos": 10,
+   "sync_events": 12
+  },
+  "last": {
+   "iteration": 40,
+   "db_bytes": 454656,
+   "originals_bytes": 160000,
+   "photos": 40,
+   "sync_events": 48
+  }
+ },
+ "probes": [
+  {
+   "iteration": 10,
+   "db_bytes": 339968,
+   "originals_bytes": 40000,
+   "photos": 10,
+   "sync_events": 12
+  },
+  {
+   "iteration": 20,
+   "db_bytes": 385024,
+   "originals_bytes": 80000,
+   "photos": 20,
+   "sync_events": 24
+  },
+  {
+   "iteration": 30,
+   "db_bytes": 425984,
+   "originals_bytes": 120000,
+   "photos": 30,
+   "sync_events": 36
+  },
+  {
+   "iteration": 40,
+   "db_bytes": 454656,
+   "originals_bytes": 160000,
+   "photos": 40,
+   "sync_events": 48
+  }
+ ]
+}
