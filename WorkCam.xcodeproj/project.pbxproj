@@ -39,6 +39,8 @@ AAAAPROD010000000000021 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000022
 AAAAPROD010000000000023 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000024; };
 AAAAPROD010000000000025 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000026; };
 AAAAPROD010000000000027 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000028; };
+AAAAPROD010000000000029 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002A; };
+AAAAPROD01000000000002B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002C; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -78,6 +80,8 @@ AAAAPROD010000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD010000000000024 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/LocalDatabase.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000026 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/AVPhotoProvider.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000028 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/OfflineReportRenderer.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000002A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Annotations/AnnotationEditorView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000002C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/EvidenceZipExporter.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +117,8 @@ AAAAPROD010000000000028 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000016 /* Core/Security/AppAttestClient.swift */,
 				AAAAPROD010000000000026 /* Features/Camera/AVPhotoProvider.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
+				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
+				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
 				AAAAPROD010000000000018 /* Features/Verification/TrustStatusView.swift */,
 				000000000000000000000003 /* App */,
 				000000000000000000000016 /* Configurations */,
@@ -263,6 +269,8 @@ AAAAPROD010000000000028 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000023 /* LocalDatabase.swift in Sources */,
 				AAAAPROD010000000000025 /* AVPhotoProvider.swift in Sources */,
 				AAAAPROD010000000000027 /* OfflineReportRenderer.swift in Sources */,
+				AAAAPROD010000000000029 /* AnnotationEditorView.swift in Sources */,
+				AAAAPROD01000000000002B /* EvidenceZipExporter.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,

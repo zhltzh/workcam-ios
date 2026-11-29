@@ -55,6 +55,23 @@ struct ProjectDetailView: View {
                 .accessibilityIdentifier(
                     "photos_shoot_here_button")
             }
+            ToolbarItem(placement: .secondaryAction) {
+                NavigationLink {
+                    AnnotationEditorView(photo: PhotoRecord(
+                        photoID: "ph-\(project.projectID)",
+                        projectID: project.projectID,
+                        originalSHA256: nil,
+                        originalFilename: "annotate",
+                        mimeType: "image/jpeg",
+                        byteSize: 0,
+                        createdAt: Date()))
+                } label: {
+                    Label("Annotate",
+                          systemImage: "pencil.and.outline")
+                }
+                .accessibilityIdentifier(
+                    "photos_annotate_entry")
+            }
         }
         .task {
             photos = assembly.photos.list(
