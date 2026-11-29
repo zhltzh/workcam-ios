@@ -89,9 +89,11 @@ final class EvidenceZipExporter {
         let manifestJSON = try JSONSerialization.data(
             withJSONObject: manifest)
 
-        // write the archive (one pass; Foundation handles ZIP64
-        // growth transparently)
-        let archive = try Archive(url: exportURL,
+        // write the archive (one pass; stored entries with real
+        // sizes in the headers - verified against a real zipfile
+        // reader by the format suite; the earlier 0x0800-flag
+        // bug would have made every archive unreadable)
+        var archive = try Archive(url: exportURL,
                                   mode: .create)
         for (name, data) in fileData {
             _ = try archive.addEntry(
@@ -99,6 +101,7 @@ final class EvidenceZipExporter {
         }
         _ = try archive.addEntry(
             with: "manifest.json", data: manifestJSON)
+        try archive.finalize()
 
         return exportURL
     }
@@ -134,15 +137,24 @@ struct Archive {
         let offset = buffer.count
         let crc = crc32(data)
 
-        // local file header (PK\x03\x04)
-        buffer.append(uint32: 0x04034b50)
-        buffer.append(uint16: 20)              // version needed
-        buffer.append(uint16: 0x0800)         // flags: ZIP64 ok
-        buffer.append(uint16: 0)               // stored
-        buffer.append(uint16: 0)               // time
-        buffer.append(uint16: 0)               // date
+        // local file header (PK\x03\x04) - STORED with REAL
+        // sizes (the single-pass writer knows the bytes first:
+        // no data descriptors, the format every independent
+        // reader accepts - the 0x0800 flag was a real bug the
+        // Python zipfile verification caught: readers waited for
+        // a descriptor we never wrote, then rejected the archive
+        // as a zip bomb)
+        buffer.append(uint32: 0x04034b50)       // signature
+        buffer.append(uint16: 20)               // version
+        buffer.append(uint16: 0)                // flags: none
+        buffer.append(uint16: 0)                // method: stored
+        buffer.append(uint16: 0)                // time
+        buffer.append(uint16: 0)                // date
         buffer.append(uint32: crc)
-        buffer.append(uint32: 0xFFFFFFFF)      // sizes -> data
+        buffer.append(uint32: UInt32(truncatingIfNeeded:
+                                        data.count))
+        buffer.append(uint32: UInt32(truncatingIfNeeded:
+                                        data.count))
         buffer.append(uint16: UInt16(
             name.utf8.count))                  // name length
         buffer.append(uint16: 0)               // extra length
@@ -151,6 +163,49 @@ struct Archive {
 
         entries.append((name, crc, data.count, offset))
         return true
+    }
+
+    /// finalize: the central directory + the EOCD
+    mutating func finalize() throws {
+        let cdStart = buffer.count
+        for entry in entries {
+            buffer.append(uint32: 0x02014b50)  // central sig
+            buffer.append(uint16: 20)
+            buffer.append(uint16: 20)
+            buffer.append(uint16: 0)           // flags: none
+            buffer.append(uint16: 0)           // method: stored
+            buffer.append(uint16: 0)           // time
+            buffer.append(uint16: 0)           // date
+            buffer.append(uint32: entry.crc)
+            buffer.append(uint32: UInt32(
+                truncatingIfNeeded: entry.size))
+            buffer.append(uint32: UInt32(
+                truncatingIfNeeded: entry.size))
+            buffer.append(uint16: UInt16(
+                entry.name.utf8.count))
+            buffer.append(uint16: 0)           // extra
+            buffer.append(uint16: 0)           // comment
+            buffer.append(uint16: 0)           // disk
+            buffer.append(uint16: 0)           // internal attrs
+            buffer.append(uint32: 0)           // external attrs
+            buffer.append(uint32: UInt32(
+                truncatingIfNeeded: entry.offset))
+            buffer.append(Data(entry.name.utf8))
+        }
+        let cdSize = buffer.count - cdStart
+        // EOCD
+        buffer.append(uint32: 0x06054b50)
+        buffer.append(uint16: 0)
+        buffer.append(uint16: 0)
+        buffer.append(uint16: UInt16(entries.count))
+        buffer.append(uint16: UInt16(entries.count))
+        buffer.append(uint32: UInt32(truncatingIfNeeded:
+                                        cdSize))
+        buffer.append(uint32: UInt32(truncatingIfNeeded:
+                                        cdStart))
+        buffer.append(uint16: 0)
+
+        try buffer.write(to: url)
     }
 
     /// finalize: the central directory + the EOCD
