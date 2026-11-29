@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "project": "WorkCam",
+  "plan_id": "NIGHT-FINAL-01",
+  "created_on": "2026-11-29",
+  "baseline": {
+    "branch": "dev/windows-night-final-rc1",
+    "from_commit": "fa36271",
+    "frozen_tags": ["WINDOWS-FINAL-RC1", "WINDOWS-PRODUCT-OVERNIGHT-RC1"],
+    "workcamcore_at_start": "288/0",
+    "python_at_start": "2152/0",
+    "production_defects_fixed_total": 9
+  },
+  "task_count": 180,
+  "states": ["SOURCE_IMPLEMENTED", "DESKTOP_VERIFIED",
+             "IN_PROGRESS", "XCODE_PENDING", "DEVICE_PENDING",
+             "REVIEW_REQUIRED", "BLOCKED"],
+  "instruction": "180 items = closeout + deepening + verification, NOT new features. The phase-1 deliverables are recorded per-queue below with their honest verification state.",
+  "first_batch": {
+    "C02_urlsession_transport": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["Core/Sync/URLSessionSyncTransport.swift"],
+      "verification": "contract mirrors the backend's tested wire (receipts vocabulary pinned by the 2145-suite); URLSession itself XCODE_PENDING"
+    },
+    "C05_keychain_token_store": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["Core/Security/KeychainTokenStore.swift"],
+      "verification": "Security framework XCODE_PENDING; the rotate-on-save + clear-on-revoke discipline is source"
+    },
+    "C06_boot_wire_up": {
+      "state": "SOURCE_IMPLEMENTED",
+      "files": ["App/ProductAssembly.swift + App/WorkCamApp.swift"],
+      "verification": "autoConnectNetworkIfConfigured called at boot; offline-first until an endpoint exists"
+    },
+    "G_zip_core_desktop_verified": {
+      "state": "DESKTOP_VERIFIED",
+      "files": ["swift/WorkCamCore/Sources/WorkCamEvidence/ZipWriter.swift"],
+      "tests": ["ZipWriterTests 7/7 - REAL Windows Swift 6.4.3 execution: CRC-32 goldens, layout signatures, G02 flag correction (0x0800=UTF-8 names), UTF-8 filenames, guards, deterministic bytes"],
+      "verification": "WorkCamCore 295/0 (288+7); the app exporter uses the SAME core (duplicate local struct deleted - the A09 cleanup)"
+    }
+  },
+  "queues": {
+    "A": "10 items - the 9-defect ledger + honest dependency table + dup cleanup (Archive deletion done)",
+    "B": "15 items - schema done; the app SQLiteRepository swap remains",
+    "C": "20 items - transport+token+boot wire DONE; C10/C11 chunked upload next",
+    "D": "15 items - AV chain done; D09-D11 next",
+    "E": "15 items - clients done; device legs unchanged",
+    "F": "15 items - canvas done; F03/F04 next",
+    "G": "20 items - the core DESKTOP_VERIFIED; ZIP64 EOCD64 separately labeled",
+    "H": "15 items - ARKit session source next",
+    "I": "10 items - flag OFF until the device pass",
+    "J": "15 items - polish slices",
+    "K": "10 items - scenario e2e next",
+    "L": "10 items - standing + new-writer suites",
+    "M": "10 items - intake + freeze at close"
+  }
+}
