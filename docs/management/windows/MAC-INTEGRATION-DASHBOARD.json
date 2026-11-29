@@ -1,0 +1,131 @@
+{
+ "generated_on": "2026-11-29",
+ "windows_baseline": "a5472f0",
+ "windows_workcamcore_version": "0.4.0-rc4-candidate.1",
+ "mac_key03_head": "9c7cfd7",
+ "mac_branch": "codex/workcam-mac-key-03",
+ "tm06_counts": {
+  "150-item": {
+   "DESKTOP_VERIFIED": 66,
+   "IN_PROGRESS": 48,
+   "NOT_STARTED": 36
+  },
+  "is_items": 30
+ },
+ "modules": [
+  {
+   "module": "CaptureContext (capture-context/1)",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "Swift struct CaptureContext + LocationSnapshotPolicy (WorkCamModels); 16 shared vectors test-vectors/capture/",
+   "mac_side": {
+    "implemented": "Core/Storage/CaptureStore.swift in KEY-03: shutter freezes a versioned context (unsignedCaptureContext, outside the v1.1 DER payload - matches the C01 audit finding)",
+    "files": [
+     "Core/Storage/CaptureStore.swift",
+     "Core/TechLab/ClockObservation.swift"
+    ]
+   },
+   "gaps": [
+    "Mac stores the context as unsigned today - the v2 CANDIDATE signs it; adoption of the v2 payload needs the joint protocol review",
+    "wire keys: verify Mac's Codable keys equal photo_id/capture_session_id/sample_time_trust/location.kind/reason at integration time"
+   ],
+   "intake_status": "READY (Mac owns the reader; Windows vectors + validation gate apply)"
+  },
+  {
+   "module": "Clock integrity (rollback/jump/restart)",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "techlab/time_interval/clock_integrity.py (ClockTracker: MICRO_STEP/ROLLBACK/FORWARD_JUMP/DEGRADED, reanchor)",
+   "mac_side": {
+    "implemented": "Core/TechLab/ClockObservation.swift (KEY-03): diagnostic flags wallClockRollback/wallClockJump/uptimeReset/sessionBoundary/timeZoneChanged, tolerance=2",
+    "files": [
+     "Core/TechLab/ClockObservation.swift"
+    ]
+   },
+   "gaps": [
+    "tolerance 2s matches on both sides (verified); Mac is advisory-only diagnostics, Windows adds the degraded/reanchor state machine - feed Mac observations into the Windows model at integration, not the reverse",
+    "B04 restart rule: Mac sessionBoundary already prohibits uptime continuity across restarts - semantics agree"
+   ],
+   "intake_status": "ALIGNED (semantics match; the Swift ClockTracker port is the remaining seam)"
+  },
+  {
+   "module": "Timezone/DST isolation",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "WorkCamTime/TimezoneIsolation.swift",
+   "mac_side": {
+    "implemented": "timeZoneChanged flag in ClockObservation + utcOffsetSeconds captured per shutter",
+    "files": []
+   },
+   "gaps": [
+    "Mac captures offset/zone per observation; the Windows model adds elapsed-time immunity - adopt TimezoneIsolation for any UI ordering"
+   ],
+   "intake_status": "READY"
+  },
+  {
+   "module": "App Attest server endpoints",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "/api/v1/attest/{key_hash}/challenge|complete|assertion|state (real HTTP, v16 migration); vocabulary CHECK-constrained to server_checks_passed",
+   "mac_side": {
+    "implemented": "NOT_ATTESTED recorded honestly in KEY-03 report; client flow not wired (waiting for the server contract - this IS it)",
+    "files": []
+   },
+   "gaps": [
+    "Mac needs the triage cookbook (IS10): nonce = SHA-256(challenge||key_hash), single-use challenge, counter strictly monotone",
+    "cert-chain runs where the Apple root lives (Mac device pass) - the complete endpoint records which checks deferred"
+   ],
+   "intake_status": "READY (server contract live; client attestation stays DEVICE_PENDING)"
+  },
+  {
+   "module": "Evidence protocol v2 CANDIDATE",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "WorkCam-Sig-v2-CANDIDATE canonical grammar + cross-language signature vectors (Python-sign, OpenSSL-binary-verify, Swift byte-exact rebuild)",
+   "mac_side": {
+    "implemented": "Mac pinned v1.1 DER behavior (unsignedCaptureContext noted outside it) - the C01 audit gap Mac itself flagged",
+    "files": [
+     "Core/Security/Evidence.swift"
+    ]
+   },
+   "gaps": [
+    "promotion needs Mac + lead review (RC6 gate) - the vectors and coverage matrix are the review package",
+    "-0.0 grammar rule: Mac's float formatting must keep the sign (pinned by the serialization vectors)"
+   ],
+   "intake_status": "REVIEW PACKAGE READY"
+  },
+  {
+   "module": "SyncCore (outbox/conflict/recovery)",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "WorkCamSync: OutboxEngine, FieldDiff, ConflictResolution, SyncRecovery, SyncBookkeeping + the SDK doc",
+   "mac_side": {
+    "implemented": "Core/Sync/SyncOutbox.swift + WorkCamAPI.swift exist on the Mac line",
+    "files": [
+     "Core/Sync/.gitkeep",
+     "Core/Sync/ProtocolDiagnostics.swift",
+     "Core/Sync/SyncOutbox.swift",
+     "Core/Sync/WorkCamAPI.swift",
+     "Tests/Sync/main.swift"
+    ]
+   },
+   "gaps": [
+    "Mac's outbox predates the TM-04/06 engines - adopt WorkCamSync components rather than reimplementing (the task-sheet rule)",
+    "field-level diff + the four decisions are new surfaces for the Mac conflict UI"
+   ],
+   "intake_status": "READY (components tested on the real Windows toolchain)"
+  },
+  {
+   "module": "W018 standalone verifier",
+   "windows_version": "0.4.0-rc4-candidate.1",
+   "interface": "web_verifier.py (v1.x) + the v2 gateway lane (candidate labeled)",
+   "mac_side": {
+    "implemented": "KEY-03 acceptance names independent W018 as pending",
+    "files": []
+   },
+   "gaps": [
+    "v2-lane verification inside W018 rides the gateway (routing only; the candidate is clearly labeled in every output)"
+   ],
+   "intake_status": "READY"
+  }
+ ],
+ "honest_notes": [
+  "DEVICE_PENDING on the Mac side stays DEVICE_PENDING (physical installs failed: CoreDevice 12051 - recorded in their report, not ours to claim)",
+  "The candidate v2 protocol promotes only after Mac + lead review - nothing here presumes the outcome",
+  "Windows toolchain facts (ASCII scratch path, symlink, replaceItemAt stub) stay pinned in the manifest known-risks"
+ ]
+}
