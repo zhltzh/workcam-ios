@@ -128,11 +128,13 @@
    "id": "A09",
    "queue": "A",
    "title": "annotation/measurement/derivative verifiable relations",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "5345600",
+   "tests": [
+    "test_tm06_a09_relations.py (7, run twice)"
+   ],
+   "notes": "verifiable-relations WALK over the real schema: original bytes re-hashed, derivative/evidence bindings checked vs the CURRENT digest (stale = named, never repaired), annotations FK-guarded; project walk; unknown photo named refusal"
   },
   {
    "id": "A10",
@@ -718,11 +720,13 @@
    "id": "D13",
    "queue": "D",
    "title": "raw points/reference plane/algorithm version records",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "5345600",
+   "tests": [
+    "test_tm06_d13_provenance.py (14, run twice)"
+   ],
+   "notes": "measurement provenance records: raw-point set digests (order-independent), reference planes with signed distance, algorithm version, calibration honesty ENFORCED (calibrated-without-uncertainty / uncalibrated-with-uncertainty both refused), append-only supersession store + duplicate-id integrity"
   },
   {
    "id": "D14",
@@ -765,11 +769,13 @@
    "id": "E02",
    "queue": "E",
    "title": "original<->thumbnail coordinate transforms",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": ""
+   "commit": "5345600",
+   "tests": [
+    "test_tm06_e02_thumb_coords.py (16, run twice)"
+   ],
+   "notes": "original<->thumbnail coordinate model closed against REAL PIL: thumbnail_size mirrors PIL exactly (8 cases); the closing test FOUND AND FIXED a real model bug - PIL box resample preserves normalized position (u'==u), the initial grid model drifted half a thumbnail pixel (model 0.062 vs actual 0.505 on a real generated thumbnail)"
   },
   {
    "id": "E03",
@@ -2275,8 +2281,8 @@
   "reconciliation_2026_11_29": {
    "note": "TM-06 backlog reconciliation: 11 NOT_STARTED items completed in later sprints (FINAL-01/RC2/S03) now cited in place; remaining 13 stay honestly open",
    "counts_150": {
-    "DESKTOP_VERIFIED": 95,
-    "NOT_STARTED": 12,
+    "DESKTOP_VERIFIED": 98,
+    "NOT_STARTED": 9,
     "IN_PROGRESS": 43
    }
   }
