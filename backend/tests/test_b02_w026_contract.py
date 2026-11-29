@@ -129,8 +129,8 @@ def test_endpoint_inventory_counts(repo_openapi):
     # RC2 premerge integrated endpoint set + TM03 key lifecycle +
     # TM35 chunked-upload sessions (5 endpoints) +
     # TM-06 C11 attest endpoints (4 paths, RC6 candidate).
-    assert len(paths) == 79
-    assert ops == 92
+    assert len(paths) == 80
+    assert ops == 93
 
     def surface(path: str) -> str:
         if path.startswith("/api/v1/sync"):
@@ -155,8 +155,9 @@ def test_endpoint_inventory_counts(repo_openapi):
     assert counts["upload-experimental"] == [7, 7]
     assert counts["sync"] == [2, 2]
     assert counts["devices"] == [11, 11]
-    # TM-06 C11 adds 4 attest paths (4 ops) to the business surface
-    assert counts["api-v1-business"] == [49, 62]
+    # TM-06 C11 adds 4 attest paths; RC2 B10 adds the full-logic
+    # /attestation path (1 op) to the business surface
+    assert counts["api-v1-business"] == [50, 63]
 
 
 def test_openapi_enrichment_marker(repo_openapi):

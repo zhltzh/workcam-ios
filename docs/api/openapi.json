@@ -4685,6 +4685,64 @@
      }
     ]
    }
+  },
+  "/api/v1/attest/{key_hash}/attestation": {
+   "post": {
+    "tags": [
+     "attest"
+    ],
+    "summary": "Submit Full Attestation",
+    "description": "RC2 B10: FULL Apple-official attestation verification over\nthe raw CBOR object. Runs every B01-B06 step; the trust root\ncomes from configuration (never hardcoded). The recorded\nstate stays server_checks_passed - completing the LOGIC does\nnot make a device attested; that requires the REAL root plus\na REAL device pass (joint review).",
+    "operationId": "submit_full_attestation_api_v1_attest__key_hash__attestation_post",
+    "parameters": [
+     {
+      "name": "key_hash",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Key Hash"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FullAttestationRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FullAttestationResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "deviceToken": []
+     }
+    ]
+   }
   }
  },
  "components": {

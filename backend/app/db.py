@@ -591,6 +591,20 @@ CREATE TABLE IF NOT EXISTS mvp_photo_exports (
         created_at     TEXT NOT NULL
     );
     """,
+    # v17 (RC2 B10): full-logic attestation endpoint storage. The
+    # CHECK vocabulary is UNCHANGED on purpose - completing the
+    # Apple-official verification LOGIC (synthetic-proven) still
+    # records server_checks_passed; only a REAL device pass with
+    # the REAL Apple root can ever justify a stronger word, and
+    # that decision is a joint review, never this migration.
+    # attestation_object_b64: the raw CBOR bytes received (audit
+    # trail); verified_checks: the named step list that passed.
+    17: """
+    ALTER TABLE mvp_attest_state ADD COLUMN
+        attestation_object_b64 TEXT;
+    ALTER TABLE mvp_attest_state ADD COLUMN
+        verified_checks TEXT NOT NULL DEFAULT '';
+    """,
 }
 
 _write_lock = threading.Lock()
