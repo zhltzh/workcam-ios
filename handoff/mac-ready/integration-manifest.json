@@ -1,9 +1,9 @@
 {
  "manifest_version": "mac-ready/1.0",
  "candidate": {
-  "branch": "dev/windows-tm06",
-  "sha": "29fad22",
-  "status": "TM-06 INTEGRATION SPRINT state: Python 1923/0, Swift 288/0, gate 12/12, upgrade v1..v16; RC4 freeze 01a70c3 ancestor-verified untouched; RC6 pool defined (v2 protocol candidate + attest endpoints); Mac KEY-03 audit + dashboard + attest cookbook delivered"
+  "branch": "dev/windows-final-rc1",
+  "sha": "tag: WINDOWS-FINAL-RC1",
+  "status": "WINDOWS-FINAL-RC1 (frozen 2026-11-29): Python 1943/0, Swift 288/0, gate 14/14 PASSED, clean clone 44/44, OSV 0 vulns; RC4 01a70c3 ancestor; the stable delivery candidate - NOT an App Store release; experiments quarantined (v2/merkle-adoption/C2PA/TSA/enterprise) pending the named reviews"
  },
  "components": [
   {
