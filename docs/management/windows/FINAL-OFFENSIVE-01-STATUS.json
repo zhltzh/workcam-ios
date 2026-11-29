@@ -1259,91 +1259,117 @@
    "id": "1102",
    "queue": 11,
    "title": "contracts/HTTP/cross-language/version-compat",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "OpenAPI gate 92 ops + cross-language contract suites + gateway version-compat all green in the K01/K10 runs"
   },
   {
    "id": "1103",
    "queue": 11,
    "title": "all migration paths v1..v16",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "migration gate: fresh install v16 + rollback pinned (14-item matrix suite green in full run)"
   },
   {
    "id": "1104",
    "queue": 11,
    "title": "100k/10k scale re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "perf suites green in the full run (100k seed + 10k photo tier + scan-cost profile inherited artifacts)"
   },
   {
    "id": "1105",
    "queue": 11,
    "title": "report stress re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "report stress suites green in the full run + IS26 12-PDF regeneration verified"
   },
   {
    "id": "1106",
    "queue": 11,
    "title": "concurrency/locks/idempotency re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "races/multiclient/idempotency suites green in the full run"
   },
   {
    "id": "1107",
    "queue": 11,
    "title": "crash/disk/corruption re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "crash/disk/corruption suites green in the full run"
   },
   {
    "id": "1108",
    "queue": 11,
    "title": "weak network/restart/ACK re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "weak-network/ACK/restart suites green in the full run"
   },
   {
    "id": "1109",
    "queue": 11,
    "title": "tamper/ZIP/fuzz/deps/sensitive re-run",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "K01 full run: 1943 passed / 0 failed",
+    "K10 CANDIDATE GATE: PASSED (14 checks)"
+   ],
+   "notes": "tamper/ZIP-safety/fuzz/sensitive gates all PASS in the K10 run"
   },
   {
    "id": "1110",
    "queue": 11,
    "title": "soak + baselines + all gates",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "at freeze: the standing suites re-run"
+   "tests": [
+    "quality_gate.py CANDIDATE GATE: PASSED (14 PASS lines incl. 1943 tests)"
+   ],
+   "notes": "the full gate re-run on this line; no check lowered, no test deleted"
   },
   {
    "id": "1201",
@@ -1467,6 +1493,14 @@
    "counts": {
     "DESKTOP_VERIFIED": 76,
     "NOT_STARTED": 21,
+    "IN_PROGRESS": 22,
+    "REVIEW_REQUIRED": 1
+   }
+  },
+  "final_day_sprint_2": {
+   "counts": {
+    "DESKTOP_VERIFIED": 85,
+    "NOT_STARTED": 12,
     "IN_PROGRESS": 22,
     "REVIEW_REQUIRED": 1
    }
