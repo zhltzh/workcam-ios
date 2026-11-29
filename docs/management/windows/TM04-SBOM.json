@@ -2,10 +2,10 @@
  "sbom": {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:workcam-tm04-20261128073057",
+  "serialNumber": "urn:uuid:workcam-tm04-20261129102129",
   "version": 1,
   "metadata": {
-   "timestamp": "2026-11-27T23:30:57+00:00",
+   "timestamp": "2026-11-29T02:21:29+00:00",
    "component": {
     "type": "application",
     "name": "WorkCam backend",
