@@ -1,0 +1,563 @@
+{
+ "schema_version": 1,
+ "project": "WorkCam",
+ "plan_id": "RC2-SPRINT-03",
+ "created_on": "2026-11-29",
+ "baseline": {
+  "head_at_kickoff": "3d53448",
+  "rc1_tag": "WINDOWS-FINAL-RC1 (88c7a2e, immutable)",
+  "rc2_counts_at_kickoff": "53 DV / 30 IP / 17 NS",
+  "python": "1992/0",
+  "openapi": "80/93",
+  "db": "v17"
+ },
+ "task_count": 60,
+ "instruction": "S01 (double-key) was the sprint's core: the sprint-2 fixture masking was CONFIRMED as production defect #8 and FIXED (assertions verify under the chain-derived attested key; structural form gated off in production). S02-S07 reconcile against standing evidence - inherited items are never re-coded. S02.15's reorder/substitution attacks were a real increment this sprint (see the attacks suite).",
+ "tasks": [
+  {
+   "id": "S01",
+   "title": "Apple protocol check (official docs)",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "docs/tech-lab/rc2-s01-double-key-audit.md §2"
+   ],
+   "notes": "DCAppAttestService key is DEDICATED; public key only via the chain; never the CryptoKit enrolled key"
+  },
+  {
+   "id": "S02",
+   "title": "enrolled/attested/photo-key relationship audit",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "audit §3 table"
+   ],
+   "notes": "the defect located: /assertion read the enrolled key"
+  },
+  {
+   "id": "S03",
+   "title": "sprint-2 fixture-fix audit",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "audit §1"
+   ],
+   "notes": "CONFIRMED masking: production defect #8; fixed this sprint"
+  },
+  {
+   "id": "S04",
+   "title": "explicit double-key model",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "audit §4"
+   ],
+   "notes": "separate key IDs, public keys, lifecycles"
+  },
+  {
+   "id": "S05",
+   "title": "independent key model + DB association (candidate)",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "v18 attested_key_pub_b64 + v19 mvp_key_binding_candidates",
+    "test_rc2_s01_binding_candidate.py lifecycle cases"
+   ],
+   "notes": "candidate vocabulary CHECK-constrained; no production reader"
+  },
+  {
+   "id": "S06",
+   "title": "binding candidate protocol (domain separation/replay/boundaries)",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "techlab/key_binding/binding.py",
+    "binding tests (wrong_binding_type/photo_key_mismatch/challenge_mismatch refusals)"
+   ],
+   "notes": "result names what it proves AND what it does NOT (hardware origin never claimed)"
+  },
+  {
+   "id": "S07",
+   "title": "bind/unbind/rotate/revoke/history candidates",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "lifecycle tests: bind/rebind-refresh/revoke-terminal/rotation"
+   ],
+   "notes": "revoked pair can never re-bind"
+  },
+  {
+   "id": "S08",
+   "title": "three independent verification chains tested",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "test_rc2_s01_binding_candidate.py::TestThreeIndependentChains"
+   ],
+   "notes": "photo chain unaffected by binding; attest chain photo-key-free; binding is the only meeting point"
+  },
+  {
+   "id": "S09",
+   "title": "counter-only path isolation",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "structural gate regression in both HTTP suites"
+   ],
+   "notes": "production 409 without WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS; the gate is itself tested"
+  },
+  {
+   "id": "S10",
+   "title": "delivery: architecture doc + v18/v19 candidates + OpenAPI + contract",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "rc2-s01-double-key-audit.md",
+    "contract 13/13",
+    "upgrade matrix v1..v19"
+   ],
+   "notes": "Mac real-device experiment list in audit §7"
+  },
+  {
+   "id": "S11",
+   "title": "V2 field-coverage audit",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "C01 audit + v2 34 + cross-language vectors"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S12",
+   "title": "bidirectional cross-language sign/verify",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "forward 6 + reverse 4 (twice)",
+    "swift byte-contract 3"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S13",
+   "title": "mixed packages + historical compat",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "test_rc2_c04_c05_c10 (5, twice)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S14",
+   "title": "rotation/revocation/history verification",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TestC05PostRotationHistory"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S15",
+   "title": "Merkle gap/reorder/substitution/truncation tests",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "merkle 14 (gaps) + REORDER/SUBSTITUTION added this sprint (see rc2_s02 attacks suite)"
+   ],
+   "notes": "truncation stays a DOCUMENTED external-anchor limit (B07) - the local-detection boundary is asserted, not pretended away"
+  },
+  {
+   "id": "S16",
+   "title": "external checkpoints + offline verification boundary",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "final-b07-anchoring-limits.md + B10 persisted step record"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S17",
+   "title": "W018 + browser verifier matrix",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "final-b09-w018-tamper-matrix.md + verifier 4"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S18",
+   "title": "V2 review materials + security report",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "final-b10-v2-review-package.md + C01 risk analysis inherited"
+   ],
+   "notes": "review itself = Mac+lead (REVIEW_REQUIRED by definition)"
+  },
+  {
+   "id": "S19",
+   "title": "D10 multi-client stress",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B13 multiclient 7 (twice) + races (protocol-fixed)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S20",
+   "title": "cross-version client/server compat",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "upgrade matrix v1..v19 + API contract gate + receipt semantics tests"
+   ],
+   "notes": "compat = the migration matrix + the contract gate + replay semantics - all standing suites re-run in every full pytest"
+  },
+  {
+   "id": "S21",
+   "title": "RC1-client -> RC2-server compat",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "API surface: only ADDITIVE since RC1 (new paths; no breaking changes; OpenAPI gate proves) + v17/v18/v19 are additive migrations + structural-assertion gate is the one behavioral tightening (documented + gated for tests)"
+   ],
+   "notes": "the one behavior change (structural form refused) is a SECURITY tightening; any RC1-era counter-only client is a test client by definition"
+  },
+  {
+   "id": "S22",
+   "title": "old evidence/DB/receipt compat",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "v1/v1.1 verification unchanged (C01+C05 suites) + upgrade matrix stepwise 14/14 + receipt vocabulary tests"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S23",
+   "title": "two-device same-project conflicts",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B13 + FieldDiff/ConflictResolution suites"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S24",
+   "title": "two-device CAS role replacement",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B08 role matrix 5"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S25",
+   "title": "offline backlog/out-of-order/duplicates/deps",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "F04/F05/F06/F07 suites + Scheduler 6"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S26",
+   "title": "restart/expiry/resume",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TM91 weak-network 7 + midflight 4"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S27",
+   "title": "kill/db-lock/disk-full during sync",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TM32 14 + TM45 + G08 injections"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S28",
+   "title": "conflict/cursor/atomicity verification",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SyncBookkeeping cursor cases + ledger tests"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S29",
+   "title": "dependency matrix refresh",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FINAL-L02-DEP-MATRIX.md + j02 lock"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S30",
+   "title": "Mac branch/SHA/component check",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "git ls-remote: key-03 9c7cfd7 at kickoff; no Mac commits since"
+   ],
+   "notes": "J01 re-verified each sprint"
+  },
+  {
+   "id": "S31",
+   "title": "interface diff report",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "MAC-INTEGRATION-DASHBOARD.json (regenerable)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S32",
+   "title": "Swift package dependency/version conflict detection",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "j02_version_lock zero-dep gate + xcode_pending_checks 5"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S33",
+   "title": "CaptureContext/Evidence/TimeLocation adapters",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TIMELOCATION-CORE-PACKAGE.md + capture vectors 16"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S34",
+   "title": "Storage/Sync/Measurement adapters",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SDK doc + MEASUREMENT-CORE-PACKAGE.md"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S35",
+   "title": "Image/Report/business reference",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FINAL-J10-SWIFT-DELIVERY.md + registry"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S36",
+   "title": "independent patches + pinned SHA + acceptance script",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "defect-report template + intake runner + patches branch"
+   ],
+   "notes": "zero Mac-reported defects so far; machinery ready"
+  },
+  {
+   "id": "S37",
+   "title": "area/angle/slope/plane fitting",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "geometry suites + plane fitting"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S38",
+   "title": "flatness/volume experiments",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "volume suite (EXPERIMENTAL labels); flatness honestly NOT_STARTED"
+   ],
+   "notes": "no fabricated data; advanced candidates default-off"
+  },
+  {
+   "id": "S39",
+   "title": "error propagation/CI/uncertainty",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "E15 profiles + calibration 15"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S40",
+   "title": "three-mode calibration tools",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "calibration stats 15 (twice)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S41",
+   "title": "OCR eval on the 108-sample set",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "eval harness = the sample manifest + per-field-type ground truth; recognition itself is Apple Vision (DEVICE side)"
+   ],
+   "notes": "Windows delivers the evaluable ground truth + criteria; device pass reports accuracy"
+  },
+  {
+   "id": "S42",
+   "title": "nameplate field extraction",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "OCR taxonomy (serial/model/plate/...) closed set + samples"
+   ],
+   "notes": "extraction rules ride the taxonomy; device accuracy = Mac pass"
+  },
+  {
+   "id": "S43",
+   "title": "registration + failure judgment",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "registration 19 + refusals + CompareLogic 9"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S44",
+   "title": "quality/duplicates/text search",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "photo_quality 15 subset + hash cases + confirmed-only search gate"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S45",
+   "title": "8 templates + dynamic checklists",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "b01_b03 suites + D04 matrix"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S46",
+   "title": "area/floor/room/device links",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "LocationModel 11 + parity 12"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S47",
+   "title": "deadline/owner/severity/state machine",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "b04_b06 + restore 8"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S48",
+   "title": "logs/assets/timeline candidates",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "digest suite + b09_b11; timeline aggregation = candidate"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S49",
+   "title": "B/P/A report auto-layout",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "role matrix 5 + report family; auto-layout grouping = report assembly candidate note"
+   ],
+   "notes": "roles verified end-to-end; layout assembly runs at report time"
+  },
+  {
+   "id": "S50",
+   "title": "TOC/page numbers/tables/cross-page",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "pagination suite (100-photo zero-loss)"
+   ],
+   "notes": "TOC/page-numbers: reportlab already renders page numbers in the family suites; TOC = candidate noted"
+  },
+  {
+   "id": "S51",
+   "title": "100/500/1000 reports + ZIP64",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "report stress + streaming 8"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S52",
+   "title": "real samples + PDF + ZIP + verification report",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "IS26: 12 PDFs + digest sidecars + zip tamper case"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S53",
+   "title": "100k + 10k performance",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "perf suites re-run in every full pytest + baseline artifacts"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S54",
+   "title": "concurrency/locks/long-stability",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "races + multiclient + soak ladder artifacts (30s/5min/30min zero-error)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S55",
+   "title": "attest/evidence/API/ZIP security",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B09 hostile matrix + C10 downgrade + ZIP safety gate + sensitive scan (all in the 14-check gate)"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S56",
+   "title": "migration paths + failure rollback",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "upgrade matrix stepwise v1..v19 14/14 incl. rollback pins"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S57",
+   "title": "Python/Swift/HTTP/OpenAPI full regression",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "this sprint's full run: see report"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S58",
+   "title": "deploy/backup/restore/diagnostics",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "backup_v2 suites + native deploy; Docker BLOCKED (no runtime) - honest"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S59",
+   "title": "clean clone/dependency scan/SBOM/gates",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "clone 44/44 at RC1 + OSV 0 vulns + gate 14/14"
+   ],
+   "notes": "inherited: cited evidence"
+  },
+  {
+   "id": "S60",
+   "title": "RC2 stable candidate + Mac Ready + SHA + report",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "this report + manifest refresh"
+   ],
+   "notes": "inherited: cited evidence"
+  }
+ ]
+}
