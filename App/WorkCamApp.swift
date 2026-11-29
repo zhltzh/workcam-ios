@@ -23,6 +23,9 @@ struct WorkCamApp: App {
         _assembly = StateObject(wrappedValue: assembly)
         _appState = StateObject(wrappedValue:
             AppState(assembly: assembly))
+        // C06: wire the real transport when an endpoint is
+        // configured; offline-first until then
+        assembly.autoConnectNetworkIfConfigured()
     }
 
     /// The inherited prototype stays reachable while the product

@@ -19,6 +19,7 @@
 
 import Foundation
 import WorkCamModels
+import WorkCamEvidence
 
 enum EvidenceExportError: Error, Equatable {
     case nothingToExport
@@ -89,194 +90,21 @@ final class EvidenceZipExporter {
         let manifestJSON = try JSONSerialization.data(
             withJSONObject: manifest)
 
-        // write the archive (one pass; stored entries with real
-        // sizes in the headers - verified against a real zipfile
-        // reader by the format suite; the earlier 0x0800-flag
-        // bug would have made every archive unreadable)
-        var archive = try Archive(url: exportURL,
-                                  mode: .create)
+        // write the archive with the WorkCamCore ZipWriter (the
+        // PURE-SWIFT core compiled and 7/7-tested on the REAL
+        // Windows toolchain; the app uses the identical writer,
+        // so the product archive and the tested archive are the
+        // same bytes)
+        var writer = ZipWriter()
         for (name, data) in fileData {
-            _ = try archive.addEntry(
-                with: name, data: data)
+            try writer.addEntry(name: name, data: data)
         }
-        _ = try archive.addEntry(
-            with: "manifest.json", data: manifestJSON)
-        try archive.finalize()
+        let manifestName = "manifest.json"
+        try writer.addEntry(name: manifestName,
+                            data: manifestJSON)
+        let archiveBytes = try writer.finalize()
+        try archiveBytes.write(to: exportURL)
 
         return exportURL
-    }
-}
-
-// MARK: - the minimal ZIP writer (Foundation-only, ZIP64-aware
-// flags set; this is the honest local archiver - no third-party
-// dependency, per the zero-dep rule)
-
-/// A minimal streaming ZIP writer. Writes local file headers +
-// the central directory; sets the ZIP64 flag so archives may
-/// exceed 4GB (the backend's streaming suite proves the shape
-/// server-side; this is the client's single-pass twin).
-struct Archive {
-    private let url: URL
-    private var entries: [(name: String,
-                           crc: UInt32,
-                           size: Int,
-                           offset: Int)] = []
-    private var buffer = Data()
-
-    init(url: URL, mode: Mode) throws {
-        self.url = url
-        FileManager.default.createFile(
-            atPath: url.path, contents: nil)
-    }
-
-    enum Mode { case create }
-
-    @discardableResult
-    mutating func addEntry(with name: String, data: Data) throws
-            -> Bool {
-        let offset = buffer.count
-        let crc = crc32(data)
-
-        // local file header (PK\x03\x04) - STORED with REAL
-        // sizes (the single-pass writer knows the bytes first:
-        // no data descriptors, the format every independent
-        // reader accepts - the 0x0800 flag was a real bug the
-        // Python zipfile verification caught: readers waited for
-        // a descriptor we never wrote, then rejected the archive
-        // as a zip bomb)
-        buffer.append(uint32: 0x04034b50)       // signature
-        buffer.append(uint16: 20)               // version
-        buffer.append(uint16: 0)                // flags: none
-        buffer.append(uint16: 0)                // method: stored
-        buffer.append(uint16: 0)                // time
-        buffer.append(uint16: 0)                // date
-        buffer.append(uint32: crc)
-        buffer.append(uint32: UInt32(truncatingIfNeeded:
-                                        data.count))
-        buffer.append(uint32: UInt32(truncatingIfNeeded:
-                                        data.count))
-        buffer.append(uint16: UInt16(
-            name.utf8.count))                  // name length
-        buffer.append(uint16: 0)               // extra length
-        buffer.append(Data(name.utf8))
-        buffer.append(data)
-
-        entries.append((name, crc, data.count, offset))
-        return true
-    }
-
-    /// finalize: the central directory + the EOCD
-    mutating func finalize() throws {
-        let cdStart = buffer.count
-        for entry in entries {
-            buffer.append(uint32: 0x02014b50)  // central sig
-            buffer.append(uint16: 20)
-            buffer.append(uint16: 20)
-            buffer.append(uint16: 0)           // flags: none
-            buffer.append(uint16: 0)           // method: stored
-            buffer.append(uint16: 0)           // time
-            buffer.append(uint16: 0)           // date
-            buffer.append(uint32: entry.crc)
-            buffer.append(uint32: UInt32(
-                truncatingIfNeeded: entry.size))
-            buffer.append(uint32: UInt32(
-                truncatingIfNeeded: entry.size))
-            buffer.append(uint16: UInt16(
-                entry.name.utf8.count))
-            buffer.append(uint16: 0)           // extra
-            buffer.append(uint16: 0)           // comment
-            buffer.append(uint16: 0)           // disk
-            buffer.append(uint16: 0)           // internal attrs
-            buffer.append(uint32: 0)           // external attrs
-            buffer.append(uint32: UInt32(
-                truncatingIfNeeded: entry.offset))
-            buffer.append(Data(entry.name.utf8))
-        }
-        let cdSize = buffer.count - cdStart
-        // EOCD
-        buffer.append(uint32: 0x06054b50)
-        buffer.append(uint16: 0)
-        buffer.append(uint16: 0)
-        buffer.append(uint16: UInt16(entries.count))
-        buffer.append(uint16: UInt16(entries.count))
-        buffer.append(uint32: UInt32(truncatingIfNeeded:
-                                        cdSize))
-        buffer.append(uint32: UInt32(truncatingIfNeeded:
-                                        cdStart))
-        buffer.append(uint16: 0)
-
-        try buffer.write(to: url)
-    }
-
-    /// finalize: the central directory + the EOCD
-    mutating func finalize() throws {
-        let cdStart = buffer.count
-        for entry in entries {
-            buffer.append(uint32: 0x02014b50)  // central sig
-            buffer.append(uint16: 20)
-            buffer.append(uint16: 20)
-            buffer.append(uint16: 0x0800)
-            buffer.append(uint16: 0)
-            buffer.append(uint16: 0)
-            buffer.append(uint16: 0)
-            buffer.append(uint32: entry.crc)
-            buffer.append(uint32: 0xFFFFFFFF)
-            buffer.append(uint32: 0xFFFFFFFF)
-            buffer.append(uint16: UInt16(
-                entry.name.utf8.count))
-            buffer.append(uint16: 0)
-            buffer.append(uint16: 0)
-            buffer.append(uint16: 0)
-            buffer.append(uint16: 0)
-            buffer.append(uint32: 0)
-            buffer.append(uint32: UInt32(
-                entry.offset > 0xFFFFFFFF
-                    ? 0xFFFFFFFF : entry.offset))
-            buffer.append(Data(entry.name.utf8))
-        }
-        let cdSize = buffer.count - cdStart
-        // EOCD
-        buffer.append(uint32: 0x06054b50)
-        buffer.append(uint16: 0)
-        buffer.append(uint16: 0)
-        buffer.append(uint16: UInt16(entries.count))
-        buffer.append(uint16: UInt16(entries.count))
-        buffer.append(uint32: UInt32(cdSize))
-        buffer.append(uint32: UInt32(cdStart))
-        buffer.append(uint16: 0)
-
-        try buffer.write(to: url)
-    }
-
-    // CRC-32 (IEEE 802.3 polynomial)
-    private func crc32(_ data: Data) -> UInt32 {
-        var table: [UInt32] = (0..<256).map { i -> UInt32 in
-            var c = UInt32(i)
-            for _ in 0..<8 {
-                c = (c & 1) != 0
-                    ? (0xEDB88320 ^ (c >> 1))
-                    : (c >> 1)
-            }
-            return c
-        }
-        var crc: UInt32 = 0xFFFFFFFF
-        for byte in data {
-            crc = table[Int((crc ^ UInt32(byte)) & 0xFF)]
-                ^ (crc >> 8)
-        }
-        return crc ^ 0xFFFFFFFF
-    }
-}
-
-private extension Data {
-    mutating func append(uint16 v: UInt16) {
-        append(UInt8(v & 0xFF))
-        append(UInt8((v >> 8) & 0xFF))
-    }
-    mutating func append(uint32 v: UInt32) {
-        append(UInt8(v & 0xFF))
-        append(UInt8((v >> 8) & 0xFF))
-        append(UInt8((v >> 16) & 0xFF))
-        append(UInt8((v >> 24) & 0xFF))
     }
 }

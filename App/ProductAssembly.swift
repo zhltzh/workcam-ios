@@ -70,6 +70,26 @@ final class ProductAssembly: ObservableObject {
         self.transport = transport
     }
 
+    /// C06: wire the REAL URLSession transport to the outbox.
+    /// Reads the endpoint from UserDefaults (the setup screen
+    /// writes it); does nothing when no endpoint is configured -
+    /// the app stays fully offline-first until then.
+    func autoConnectNetworkIfConfigured() {
+        let endpoint = UserDefaults.standard
+            .string(forKey: "workcam.server.endpoint")
+        guard let endpointString = endpoint,
+              let url = URL(string: endpointString) else {
+            return
+        }
+        connectNetwork(transport: URLSessionSyncTransport(
+            baseURL: url,
+            tokenLoader: {
+                // C04/C05: the device token from the Keychain
+                // (the registration flow persists it there)
+                KeychainTokenStore.load()
+            }))
+    }
+
     /// The process-wide assembly used by views that construct
     /// their own pipeline instances (the camera builds its save
     /// pipeline in init). One instance: the DI graph is a
