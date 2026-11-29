@@ -102,11 +102,13 @@
    "id": "108",
    "queue": 1,
    "title": "placeholder/temp-logic audit",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "tools/placeholder_audit.py - 41 product files, 0 untriaged markers, PASS"
+   ],
+   "notes": "audit tool with the honest-justification heuristic + the atomic-write whitelist (first run reclassified time_anchor's tempfile lines as the crash-safety mechanism they are)"
   },
   {
    "id": "109",
@@ -241,11 +243,16 @@
    "id": "210",
    "queue": 2,
    "title": "complete server + HTTP + Swift-client contract + Mac tooling",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "test_rc2_b10_full_attestation_http.py (11, run twice)",
+    "test_b02_w026_contract.py 13/13 @ 80 paths/93 ops",
+    "test_tm93_upgrade_matrix.py incl. v17",
+    "attest surface 73/73 regression"
+   ],
+   "notes": "full-logic /attestation endpoint + signed /assertion over real HTTP; trust root via configuration (named refusal before burning single-use state); v17 stores the raw object + step list with the CHECK vocabulary unchanged; two integration bugs found and fixed on first run"
   },
   {
    "id": "301",
@@ -326,13 +333,13 @@
    "id": "307",
    "queue": 3,
    "title": "external signing checkpoint candidates",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "B07 limits doc + anchor service",
    "commit": null,
    "tests": [
-    "final-b07-anchoring-limits.md"
+    "B10 endpoint persists verified_checks incl. cert_chain - the anchor-consumer contract now has a live server record to consume"
    ],
-   "notes": "candidates named; the concrete anchor-consumer contract remains"
+   "notes": "external checkpoints: the server-side record of a full verification is now persisted; the concrete external-anchor consumer remains a product decision"
   },
   {
    "id": "308",
@@ -1226,6 +1233,17 @@
     "DESKTOP_VERIFIED": 50
    },
    "python_full": "1976 passed / 3 skipped / 0 failed"
+  },
+  "rc2_sprint_2": {
+   "commits": [
+    "834230e",
+    "d7cc33c"
+   ],
+   "counts": {
+    "IN_PROGRESS": 30,
+    "NOT_STARTED": 17,
+    "DESKTOP_VERIFIED": 53
+   }
   }
  }
 }
