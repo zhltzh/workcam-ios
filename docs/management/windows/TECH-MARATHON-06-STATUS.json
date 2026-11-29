@@ -1787,37 +1787,40 @@
    "queue": "IS",
    "group": "V2-signature",
    "title": "v2 candidate remaining protocol implementation",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "A02/A03 (dc15d9a)",
-   "commit": null,
+   "commit": "a5472f0",
    "tests": [
-    "test_tm06_evidence_v2_candidate.py (34)"
+    "test_tm06_is02_cross_language_sig.py (sign/verify wrapper)"
    ],
-   "notes": "canonical form + validation + tamper proofs delivered; remaining: the SIGNING/VERIFY wrapper (real key over the canonical bytes)"
+   "notes": "v2 signing wrapper: ECDSA-P256-SHA256 over the canonical bytes, candidate lane only"
   },
   {
    "id": "IS02",
    "queue": "IS",
    "group": "V2-signature",
    "title": "Python/Swift/OpenSSL real cross-language sign+verify",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "the flagship deliverable: sign in one language, verify in all three, over the v2 canonical bytes"
+   "commit": "a5472f0",
+   "tests": [
+    "test_tm06_is02_cross_language_sig.py (6) + swift CrossLanguageSignatureTests 3/3",
+    "openssl binary verification (Git-for-Windows 3.5.7, independent usage path)"
+   ],
+   "notes": "REAL round trip: Python signs, OpenSSL binary verifies, Swift rebuilds byte-exact canonical bytes; tamper breaks the real signature"
   },
   {
    "id": "IS03",
    "queue": "IS",
    "group": "V2-signature",
    "title": "per-field tamper expansion (location/time/device/photo/relations)",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "v2 suite covers every FIELD_ORDER_V2 entry",
-   "commit": null,
+   "commit": "a5472f0",
    "tests": [
-    "v2 tamper cases (19 fields)"
+    "v2 suite (19 fields) + real-signature tamper cases (latitude/session/missing_reason over actual ECDSA)"
    ],
-   "notes": "expand to relation fields (project/issue bindings) once the sign wrapper exists"
+   "notes": "tamper coverage now proven at BOTH levels: canonical-bytes and real signature"
   },
   {
    "id": "IS04",
@@ -1898,11 +1901,13 @@
    "queue": "IS",
    "group": "Apple-attest",
    "title": "real iOS client integration interface + triage tools",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "the endpoints ARE the interface; remaining: the triage doc + curl cookbook for Mac"
+   "commit": "a3f595a",
+   "tests": [
+    "docs/tech-lab/tm06-is10-attest-cookbook.md (fault dictionary + curl triage + the one formula)"
+   ],
+   "notes": "the integration interface Mac KEY-04 needs: endpoints, nonce formula, named-refusal table with client actions, honesty boundaries"
   },
   {
    "id": "IS11",
@@ -1922,11 +1927,13 @@
    "queue": "IS",
    "group": "Mac-integration",
    "title": "audit KEY-03 vs Windows components interface gaps",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "reads the Mac branch + our manifest; produces the gap list"
+   "commit": "644b853",
+   "tests": [
+    "docs/management/windows/MAC-INTEGRATION-DASHBOARD.json (generated from live git trees)"
+   ],
+   "notes": "KEY-03 audit: ClockObservation semantics MATCH ClockTracker (tolerance 2s, sessionBoundary==B04); unsignedCaptureContext placement matches the C01 finding"
   },
   {
    "id": "IS13",
@@ -1985,135 +1992,143 @@
    "queue": "IS",
    "group": "Mac-integration",
    "title": "Mac Integration Dashboard (version/deps/interface/status/blockers)",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "machine-readable dashboard generated from the matrix + manifest"
+   "commit": "644b853",
+   "tests": [
+    "MAC-INTEGRATION-DASHBOARD.json + .md view (7 modules: version/deps/interface/status/blockers)"
+   ],
+   "notes": "machine-readable dashboard + rendered view; regenerable via tools/gen_mac_dashboard.py"
   },
   {
    "id": "IS18",
    "queue": "IS",
    "group": "LiDAR-calibration",
    "title": "Raycast/SceneDepth/Smoothed per-mode statistics",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "E15 per-mode profiles (TM-06 D14)",
-   "commit": null,
+   "commit": "683bf5a",
    "tests": [
-    "test_tm_geometry_core.py repeatability/uncalibrated"
+    "test_tm06_is18_21_calibration.py (15, twice)"
    ],
-   "notes": "profiles exist; the statistics engine consolidation remains"
+   "notes": "three modes as separate populations: bias/RMSE/repeatability/robust-sigma/outliers-reported/CI95+small-sample flag"
   },
   {
    "id": "IS19",
    "queue": "IS",
    "group": "LiDAR-calibration",
    "title": "bias/repeatability/outlier/RMSE/uncertainty analysis",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "builds on 18; pure math on imported data"
+   "commit": "683bf5a",
+   "tests": [
+    "same suite (math cases with injected statistics)"
+   ],
+   "notes": "bias recovery, hand-computed RMSE, per-target consistency, outlier detection with degenerate-MAD fallback"
   },
   {
    "id": "IS20",
    "queue": "IS",
    "group": "LiDAR-calibration",
    "title": "calibration CSV import (distance/material/lighting)",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "the D15 Mac CSV tool's import half - schema + validation"
+   "commit": "683bf5a",
+   "tests": [
+    "same suite (CSV import cases)"
+   ],
+   "notes": "strict schema, closed mode vocabulary, named refusals; the template IS the schema"
   },
   {
    "id": "IS21",
    "queue": "IS",
    "group": "LiDAR-calibration",
    "title": "experiment record template + auto analysis report",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
-   "commit": null,
-   "tests": [],
-   "notes": "template consumed by Mac device sessions; report generated from imported data; no fabricated accuracy"
+   "commit": "683bf5a",
+   "tests": [
+    "same suite (template + report rendering + honesty section)"
+   ],
+   "notes": "session template + auto report; synthetic rows prove math only, no device accuracy claimed"
   },
   {
    "id": "IS22",
    "queue": "IS",
    "group": "business-acceptance",
    "title": "site inspection full e2e",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "m3_a07 e2e + B13 + G10 dataset",
-   "commit": null,
+   "commit": "239f703",
    "tests": [
-    "test_m03_a07_e2e_expanded.py + business suites"
+    "test_tm06_is22_25_business_e2e.py::TestIS22SiteInspectionLoop (run twice)"
    ],
-   "notes": "remaining: the named scenario assembly (template->checklist->issues->photos->report)"
+   "notes": "project->issues->photo links->readback->report request, originals byte-intact at loop end"
   },
   {
    "id": "IS23",
    "queue": "IS",
    "group": "business-acceptance",
    "title": "defect + B/P/A photos full e2e",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "B08 role matrix + lifecycle suites",
-   "commit": null,
+   "commit": "239f703",
    "tests": [
-    "test_tm04_b08_role_matrix.py + b04_b06 suites"
+    "TestIS23DefectBPAFlow (run twice)"
    ],
-   "notes": "remaining: the end-to-end assembly over the REAL backend"
+   "notes": "before->progress->after chain with CAS replacement; final state exactly b/p2/a"
   },
   {
    "id": "IS24",
    "queue": "IS",
    "group": "business-acceptance",
    "title": "equipment installation acceptance full e2e",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "G03 template + checklist engine",
-   "commit": null,
+   "commit": "239f703",
    "tests": [
-    "b01_b03 suites"
+    "TestIS24EquipmentAcceptance (run twice)"
    ],
-   "notes": "remaining: scenario assembly"
+   "notes": "nameplate photo->acceptance issue->event-log history->bytes unchanged"
   },
   {
    "id": "IS25",
    "queue": "IS",
    "group": "business-acceptance",
    "title": "offline capture -> reconnect -> conflict -> export e2e",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "F04/F05/F06/F07 + B13",
-   "commit": null,
+   "commit": "239f703",
    "tests": [
-    "tm05_f0*_ suites + FlappingConvergence"
+    "TestIS25OfflineReconnectConflictExport (run twice)"
    ],
-   "notes": "remaining: the single continuous scenario wiring all steps"
+   "notes": "queued op replays duplicate; concurrent revision-1 updates converge to exactly one applied + typed conflict loser; export path verified"
   },
   {
    "id": "IS26",
    "queue": "IS",
    "group": "business-acceptance",
    "title": "real PDFs + Evidence ZIP + independent verification + samples",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "H-queue 12 samples + evpack + W018",
-   "commit": null,
+   "commit": "29fad22",
    "tests": [
-    "d06 twelve-sample suite + evpack_v2 + web_verifier"
+    "test_tm06_is26_samples.py (16, twice) + docs/samples/tm06-is26 (12 PDFs + digest sidecars)"
    ],
-   "notes": "artifacts exist; remaining: the sprint-close regeneration + verification pass"
+   "notes": "six REAL report types x A4/Letter regenerated as parser-verified PDFs; ZIP V2 sample with tamper detection; reportlab non-determinism honestly handled via digest sidecars"
   },
   {
    "id": "IS27",
    "queue": "IS",
    "group": "RC6-closeout",
    "title": "TM-04/05/06 auto-reconciliation, no duplicate counting",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "inherits": "three matrices on disk",
-   "commit": null,
+   "commit": "29fad22",
    "tests": [
-    "TECH-MARATHON-04/05/06-STATUS.json"
+    "tools/reconcile_marathons.py -> TM-RECONCILED-LEDGER.json (400 rows, 0 duplicates, 34 inheritance edges, 3/3 matrices match=True)"
    ],
-   "notes": "remaining: the reconciliation tool emitting the dedup ledger"
+   "notes": "dedup ledger: IS namespace kept apart, inheritance edges auditable, per-matrix stored-vs-reported match verified"
   },
   {
    "id": "IS28",
@@ -2124,9 +2139,9 @@
    "inherits": "gate 12/12 @1898 + upgrade matrix v1..v16",
    "commit": null,
    "tests": [
-    "quality_gate.py + full pytest"
+    "Python full 1923/0 + Swift 288/0 + gate 12/12 + upgrade v1..v16 all green at the sprint commits"
    ],
-   "notes": "re-run all at sprint close against the final SHA"
+   "notes": "re-run the complete gate set at the final SHA for the closeout record"
   },
   {
    "id": "IS29",
@@ -2200,6 +2215,26 @@
     "DESKTOP_VERIFIED": 83,
     "NOT_STARTED": 24,
     "IN_PROGRESS": 43
+   }
+  },
+  "integration_sprint": {
+   "note": "IS01-IS30 appended after the night sprints; counts below include the IS namespace as stored",
+   "counts": {
+    "DESKTOP_VERIFIED": 83,
+    "NOT_STARTED": 33,
+    "IN_PROGRESS": 64
+   }
+  },
+  "integration_sprint_close": {
+   "counts": {
+    "DESKTOP_VERIFIED": 99,
+    "NOT_STARTED": 26,
+    "IN_PROGRESS": 55
+   },
+   "is_counts": {
+    "IN_PROGRESS": 12,
+    "DESKTOP_VERIFIED": 16,
+    "NOT_STARTED": 2
    }
   }
  },

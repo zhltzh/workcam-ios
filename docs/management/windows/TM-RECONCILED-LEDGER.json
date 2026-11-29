@@ -1,0 +1,4104 @@
+{
+ "generated_on": "2026-11-29",
+ "per_matrix": {
+  "TM-04": {
+   "stored_states": {
+    "DESKTOP_VERIFIED": 103,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 15,
+    "BLOCKED": 1
+   },
+   "latest_reported": {
+    "DESKTOP_VERIFIED": 103,
+    "CROSS_PLATFORM_PENDING": 1,
+    "IN_PROGRESS": 15,
+    "BLOCKED": 1
+   },
+   "match": true
+  },
+  "TM-05": {
+   "stored_states": {
+    "IN_PROGRESS": 47,
+    "BLOCKED": 1,
+    "NOT_STARTED": 7,
+    "DESKTOP_VERIFIED": 45
+   },
+   "latest_reported": {
+    "IN_PROGRESS": 47,
+    "BLOCKED": 1,
+    "NOT_STARTED": 7,
+    "DESKTOP_VERIFIED": 45
+   },
+   "match": true
+  },
+  "TM-06": {
+   "stored_states": {
+    "DESKTOP_VERIFIED": 83,
+    "NOT_STARTED": 33,
+    "IN_PROGRESS": 64
+   },
+   "latest_reported": {
+    "DESKTOP_VERIFIED": 83,
+    "NOT_STARTED": 33,
+    "IN_PROGRESS": 64
+   },
+   "match": true
+  }
+ },
+ "integrity": {
+  "total_rows": 400,
+  "duplicate_ids": 0,
+  "namespaces": [
+   "IS",
+   "TM-04",
+   "TM-05",
+   "TM-06"
+  ]
+ },
+ "inheritance_edges": 34,
+ "inheritance_edge_samples": [
+  {
+   "from": "TM-06:A01",
+   "cites": "TM-05 C01 (a57d52d)",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:A03",
+   "cites": "TM-05 C02/C03 (7671340)",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:A06",
+   "cites": "TM-05 C02 probe",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:B09",
+   "cites": "TM-05 C03 (7671340)",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:B11",
+   "cites": "TM-05 C02 signing gate",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:B13",
+   "cites": "TM-05 C03 burst monotone",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:C04",
+   "cites": "TM-05 C07 (999be3f)",
+   "kind": "inherited-evidence"
+  },
+  {
+   "from": "TM-06:C05",
+   "cites": "TM-05 C07",
+   "kind": "inherited-evidence"
+  }
+ ],
+ "anti_inflation_statement": "IS items are counted in their own namespace, never inside a marathon's 150/100/80; inherited items cite their source and are never re-coded (no re-coding commits exist in the history); every state row carries tests or an explicit inherits citation.",
+ "ledger": [
+  {
+   "marathon": "TM-04",
+   "id": "A01",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H06/H11/A01",
+   "has_evidence": true,
+   "notes_head": "baseline re-verified BEFORE any TM-04 change; numbers match the frozen RC3 repor"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A02",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 reconcile_m03_status.py (80-item matrix)",
+   "has_evidence": true,
+   "notes_head": "auto-generated remaining-work + dependency graph from the single status source"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A03",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "W-X01-W-X10 branches exist (dev/windows-b02-w014..w028)",
+   "has_evidence": true,
+   "notes_head": "W-X01..W-X10 has NO machine-readable definition anywhere in docs/git history (se"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A04",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 A05 (4 install failures, winget MSI 0x643)",
+   "has_evidence": true,
+   "notes_head": "the TM-03 4x winget-install BLOCKED state is RESOLVED: Swift Developer Toolkit 6"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A05",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "swift/WorkCamCore 7 modules (Evidence/Geometry/Location/Models/Sync/Time + tests)",
+   "has_evidence": true,
+   "notes_head": "WorkCamCore is now a REAL Windows-compiled package; module boundary fix: WorkCam"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A06",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 E02-E10 XCODE_PENDING set",
+   "has_evidence": true,
+   "notes_head": "the Windows half of XCODE_PENDING acceptance is now a RE-RUNNABLE check; the App"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A07",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "CROSS_PLATFORM_PENDING",
+   "inherits": "handoff/mac-ready/01-START-HERE.md",
+   "has_evidence": true,
+   "notes_head": "script delivered; awaits one Mac execution and its four report lines"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A08",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H10 (manifest + START-HERE + device kit)",
+   "has_evidence": true,
+   "notes_head": "every component's real API, example usage, data formats, error semantics and mig"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A09",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H09 integration-manifest.json (12 components)",
+   "has_evidence": true,
+   "notes_head": "machine-readable manifest: source paths, SHAs, dependencies, real test results a"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "A10",
+   "queue": "A",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H10",
+   "has_evidence": true,
+   "notes_head": "complete mac-ready tree: Mac needs ONE command and the START-HERE - no history r"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B01",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "swift/WorkCamCore/Sources/WorkCamSync/Outbox.swift (279 lines: OutboxEngine/OutboxStore/SyncTransport/ExponentialBackoff)",
+   "has_evidence": true,
+   "notes_head": "the pure-Swift Outbox state machine exists, is REAL-compiled and REAL-tested on "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B02",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "ConflictDetail.swift (6 kinds, rebase/keep-server/reapply/recreate/cancel/unarchive)",
+   "has_evidence": true,
+   "notes_head": "four user decisions with exact outbox semantics: keepLocal stamps base_revision "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B03",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "three-way engine: identical/independent/conflicting; only conflicting fields rea"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B04",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "rebindStale: stale ops re-issued under NEW idempotency ids, dependent edges rewr"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B05",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "versioned UUIDMappingStore: same-pair replay idempotent; different server id for"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B06",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "ImportPlanner: createNew / linkExisting (B05-mapped, idempotent) / needsDecision"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B07",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "remediation photo-role link events: named cross-project and stale-revision refus"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B08",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B05 + backend/tests/test_win_hotfix.py (photo link/unlink CAS)",
+   "has_evidence": true,
+   "notes_head": "full Before/Progress/After matrix over the REAL backend: three roles coexist; re"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B09",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "EntityLifecycle sync semantics: tombstone final (marker replay ok), archived exp"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B10",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H02 (cursor persistence, rejected receipts) + A07 e2e",
+   "has_evidence": true,
+   "notes_head": "owner+entity-scoped cursors persisted atomically (AtomicFile.writeVerified); cra"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B11",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "401 reauth / 403 escalate / 409 rebase / 429+5xx bounded backoff honoring Retry-"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B12",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "Outbox.swift ExponentialBackoff + FixedClock (testable clock)",
+   "has_evidence": true,
+   "notes_head": "Retry-After channel + bounded exponential backoff + testable clocks; FixedClock "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B13",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "REAL-backend harness: concurrent same-revision race = exactly one applied + type"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B14",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 A02 (test_tm91_weak_network.py 7) + TM35 resumable sessions",
+   "has_evidence": true,
+   "notes_head": "TM91/TM35 already cover session restart survival, partial resume, duplicate chun"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "B15",
+   "queue": "B",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "SDK delivery: component map, 10-line Swift intake path, complete failure matrix "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C01",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "swift/WorkCamCore Package.swift (7 targets)",
+   "has_evidence": false,
+   "notes_head": "boundary/dependency-direction audit pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C02",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamModels/WorkCamBusiness.swift + WorkCamEvidence/EvidenceModels.swift",
+   "has_evidence": true,
+   "notes_head": "Project/Issue/Evidence models exist; Photo/Measurement/Report unification audit "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C03",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "ProjectRepository/PhotoRepository protocols + ServiceRegistry DI + memory double"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C04",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "TransactionalStore reference semantics: staged visibility, rollback zero-residue"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C05",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C09 (atomic derivative ops, backend/tests/test_techlab/test_m03_c09_privacy.py)",
+   "has_evidence": true,
+   "notes_head": "temp+swap write (Foundation replaceItemAt is an unimplemented FATAL stub on Wind"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C06",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 B08 offline index + F03 (IN_PROGRESS)",
+   "has_evidence": true,
+   "notes_head": "keyset index exists; pagination/incremental-scan unification pending (F03 profil"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C07",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "WorkCamSync/PhotoIndex.swift + PhotoCacheRuleTests.swift",
+   "has_evidence": true,
+   "notes_head": "byte-budget matrix complete: LRU victim selection after touch, live-set bounded "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C08",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "WorkCamSync/APIClient.swift + ChunkedUploadClient.swift",
+   "has_evidence": true,
+   "notes_head": "coverage audit found and fixed TWO production defects: (1) the server detail env"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C09",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "Kahn topological batching: linear/diamond correct, deterministic sorted layers, "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C10",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 A06 (Night05 payload byte-layout proven) + test_win_hotfix.py",
+   "has_evidence": true,
+   "notes_head": "protocol contracts pinned; canonical-serialization Swift component consolidation"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C11",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamTime/TimeEstimate.swift + TM-03 C02-era TM24 anchors (test_timegeo_trust.py)",
+   "has_evidence": true,
+   "notes_head": "time engine verified server-side; Swift component coverage audit pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C12",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamLocation/LocationQuality.swift + test_timegeo_trust.py",
+   "has_evidence": true,
+   "notes_head": "location quality verified server-side; Swift coverage audit pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C13",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "PermissionSnapshot + FeatureGate: offline NEVER blocks the shutter (TM67); sync-"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C14",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "Outbox.swift FixedClock + InMemoryOutboxStore (injectable clock/store/transport)",
+   "has_evidence": true,
+   "notes_head": "injectable seams complete: BackoffClock (Fixed/Mutable), OutboxStore (InMemory),"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "C15",
+   "queue": "C",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "GeometryGoldenVectorTests.swift + geometry-golden-vectors.json (Swift side XCODE_PENDING)",
+   "has_evidence": true,
+   "notes_head": "Swift rule suites now EXECUTE on Windows (not just authored); OpenSSL cross-lang"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D01",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "8 English versioned templates; inherited, not redone"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D02",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B03",
+   "has_evidence": true,
+   "notes_head": "8 field types + conditional visibility + Swift Codable; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D03",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B02",
+   "has_evidence": true,
+   "notes_head": "Pass/Fail/NA/Not-Inspected engine; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D04",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B02 evidence requirements",
+   "has_evidence": true,
+   "notes_head": "full required-evidence matrix (photo/note/measurement, combined, NA/not-inspecte"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D05",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B04",
+   "has_evidence": true,
+   "notes_head": "issue lifecycle + guarded transitions + history; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D06",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B05",
+   "has_evidence": true,
+   "notes_head": "before/progress/after roles + CAS; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D07",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B08 location index",
+   "has_evidence": true,
+   "notes_head": "area/floor/room/spot hierarchy: explicitness rule (empty segments refused never "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D08",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B06",
+   "has_evidence": true,
+   "notes_head": "naming expressions + sanitize + reserved names; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D09",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B07",
+   "has_evidence": true,
+   "notes_head": "batch planner + failure-only retry; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D10",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B08",
+   "has_evidence": true,
+   "notes_head": "offline keyset search; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D11",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B11",
+   "has_evidence": true,
+   "notes_head": "deterministic daily digest; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D12",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B09",
+   "has_evidence": true,
+   "notes_head": "asset candidates + human confirm; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D13",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B10",
+   "has_evidence": true,
+   "notes_head": "raw points/calibration/units/provenance; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D14",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 A03 (migrations v1-v14 + rollback)",
+   "has_evidence": true,
+   "notes_head": "project_restore = the ONE explicit exit from archived (CAS-gated, restored event"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "D15",
+   "queue": "D",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 B12 (WorkCamBusiness.swift, CROSS_PLATFORM_PENDING)",
+   "has_evidence": true,
+   "notes_head": "Models/Services exist; ViewModel packaging + test pass pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E01",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C02",
+   "has_evidence": true,
+   "notes_head": "EXIF 1..8 + two real defects fixed historically; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E02",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C01",
+   "has_evidence": true,
+   "notes_head": "watermark layout incl. CJK/logo/refusals; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E03",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C03",
+   "has_evidence": true,
+   "notes_head": "9 annotation kinds geometry; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E04",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C03 + C02 crop/scale",
+   "has_evidence": true,
+   "notes_head": "hit-testing/undo/redo/soft-delete covered; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E05",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "has_evidence": true,
+   "notes_head": "blur/exposure/contrast/resolution advisories; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E06",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C05",
+   "has_evidence": true,
+   "notes_head": "SHA-256 + aHash/dHash candidates; never auto-delete; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E07",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C06 NOT_STARTED (selection review open)",
+   "has_evidence": true,
+   "notes_head": "selection review done (OpenCV ECC/SIFT/ORB rejected for phase 1: dep cost; adopt"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E08",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C07 NOT_STARTED",
+   "has_evidence": true,
+   "notes_head": "AlignmentSession: auto-registration is a PENDING PROPOSAL until user accepts/adj"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E09",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C08 NOT_STARTED",
+   "has_evidence": true,
+   "notes_head": "selection review: Apple Vision is the only production path (zero deps, on-device"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E10",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C09",
+   "has_evidence": true,
+   "notes_head": "derivative-only redaction, originals intact; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E11",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E12",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E13",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E14",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite + TM-03 B10 EXPERIMENTAL volume note",
+   "has_evidence": true,
+   "notes_head": "inherited; volume stays explicitly assumption-labeled (EXPERIMENTAL), never prod"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "E15",
+   "queue": "E",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited; Swift fixed vectors authored (GeometryGoldenVectorTests) but Mac-only"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F01",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "six types assembled; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F02",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "six types x A4/Letter = 12 samples; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F03",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D07",
+   "has_evidence": true,
+   "notes_head": "100-photo zero-loss pagination; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F04",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D08",
+   "has_evidence": true,
+   "notes_head": "branding/footer/report-ID; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F05",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D04",
+   "has_evidence": true,
+   "notes_head": "evpack/2.0 manifest; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F06",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D05",
+   "has_evidence": true,
+   "notes_head": "ZIP64 streaming 70000 entries, 2.4MB peak; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F07",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 A08 ZIP safety gate + D05 cancel cleanup",
+   "has_evidence": true,
+   "notes_head": "traversal/duplicate gates exist; full zip-bomb/corrupt-archive matrix consolidat"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F08",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D09",
+   "has_evidence": true,
+   "notes_head": "standalone verifier incl. 2 defects found+fixed; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F09",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D10",
+   "has_evidence": true,
+   "notes_head": "8 formats with native consumers; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "F10",
+   "queue": "F",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 D01 (C2PA PoC) + D02 (RFC3161) + D03 (long-term)",
+   "has_evidence": true,
+   "notes_head": "all three isolated experiments verified; combined applicability report re-check "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G01",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F01",
+   "has_evidence": true,
+   "notes_head": "100k metadata seeded generator; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G02",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F02",
+   "has_evidence": true,
+   "notes_head": "medium tier 100proj/10k photos; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G03",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F02 + F08",
+   "has_evidence": true,
+   "notes_head": "writer concurrency + races; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G04",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F04",
+   "has_evidence": true,
+   "notes_head": "chunk throughput/resume/duplicate; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G05",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F05",
+   "has_evidence": true,
+   "notes_head": "10/100/500/1000-photo scale; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G06",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F06",
+   "has_evidence": true,
+   "notes_head": "bounded-memory ZIP64; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G07",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F07 (30s real soak)",
+   "has_evidence": true,
+   "notes_head": "three-tier soak ladder complete (30s/5min/30min): zero errors at every tier, mon"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G08",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F09",
+   "has_evidence": true,
+   "notes_head": "tmpfile-uncreatable (scoped os.replace seam) + corrupted-derivative injections c"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G09",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 FE-A12 red team + A08 sensitive scan",
+   "has_evidence": true,
+   "notes_head": "red team 10/10; parser fuzzing + scan expansion pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "G10",
+   "queue": "G",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F10 (perf_baseline.json)",
+   "has_evidence": true,
+   "notes_head": "repeatable regression gate: errors + monotone growth are HARD functional gates; "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H01",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G01 tenant isolation PoC",
+   "has_evidence": true,
+   "notes_head": "transitive SBOM + REAL vulnerability scan + honest coverage (39/39 license metad"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H02",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G02 design notes only",
+   "has_evidence": true,
+   "notes_head": "enterprise/team/project membership records + bookkeeping: last-Owner-irremovable"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H03",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G02 design notes only",
+   "has_evidence": true,
+   "notes_head": "Owner/Admin/Inspector/Member/Viewer matrix, deny-by-default; org actions exist o"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H04",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G03 design notes only",
+   "has_evidence": true,
+   "notes_head": "invitation lifecycle: NO email (token only), mint owner/admin-only, owner seat n"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H05",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "share grants: owner seat not shareable, revoke terminal + named, effective role "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H06",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G04 design notes only",
+   "has_evidence": true,
+   "notes_head": "append-only per-org monotone audit journal (no update/delete API exists), actor/"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H07",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H07 (RC4 branch not yet split) + TM-04 J01",
+   "has_evidence": true,
+   "notes_head": "the TM-03 H07 experiment is delivered as B13: same-owner concurrent sessions rac"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H08",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "org branding validated at set-boundary (lowercase-64hex digest, #RRGGBB, footer<"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H09",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G06 design notes only",
+   "has_evidence": true,
+   "notes_head": "org backup/portability: digest verify-then-restore named refusal; manifest count"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "H10",
+   "queue": "H",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "tenant isolation gate model: cross-tenant refuse-as-NOT-FOUND (mirrors B13), lis"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I01",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "W028 commerce study (TM-03 G05 design notes)",
+   "has_evidence": true,
+   "notes_head": "Free/Pro/Team entitlement matrix, single authority, deny-by-default; CANDIDATE d"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I02",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "offline license-grace: fixed 14d window counted against an INJECTED clock; paid "
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I03",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "StoreKit 2 seam: PurchaseStore protocol (entitlements/purchase-with-requestID/re"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I04",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "W025 storage work (dev/windows-b02-w025)",
+   "has_evidence": false,
+   "notes_head": "storage strategy pieces exist on the b02 line; TM-04 consolidation pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I05",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G06 design notes only",
+   "has_evidence": true,
+   "notes_head": "export manifest (workcam-export/1.0, originals always, completeness = no dup pat"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I06",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 G07 partial (H01 SBOM work)",
+   "has_evidence": true,
+   "notes_head": "9 data categories with fields/location/lifetime/control; explicitly-NOT-collecte"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I07",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "project-wide English UI rule + design-system strings",
+   "has_evidence": true,
+   "notes_head": "glossary checker: pinned English vocabulary, forbidden synonyms rejected, banned"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I08",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 E02 (WCAG AA 141/141) + E10 (a11y baseline)",
+   "has_evidence": true,
+   "notes_head": "AA verification + a11y IDs pinned; spec document consolidation pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I09",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "BLOCKED",
+   "inherits": "TM-03 H08 (authored, never built - no Docker Desktop)",
+   "has_evidence": true,
+   "notes_head": "honest BLOCKED; native deploy verified"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "I10",
+   "queue": "I",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H01 IN_PROGRESS (gate: pinned deps + licenses + sensitive scan)",
+   "has_evidence": true,
+   "notes_head": "release technical checklist assembled from verified facts only: SBOM+OSV (0 know"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J01",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H07 NOT_STARTED",
+   "has_evidence": true,
+   "notes_head": "RC4 line = dev/windows-tm04 (created from a8b59ed; RC3 1f645b6 verified ancestor"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J02",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "WorkCamCore version pinned; zero-external-deps is a REVIEW GATE (any .package de"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J03",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H02",
+   "has_evidence": true,
+   "notes_head": "drift held by gate; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J04",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 A06 + A08 (contract + protocol vectors)",
+   "has_evidence": true,
+   "notes_head": "vector gate pieces exist; Swift-DTO-vs-backend formal gate consolidation pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J05",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 A03 (migrations, original-byte immutability)",
+   "has_evidence": true,
+   "notes_head": "immutability proven; combined gate packaging pending"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J06",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 A07",
+   "has_evidence": true,
+   "notes_head": "real-HTTP e2e incl. rotation/chunk restart/conflict rebase; inherited"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J07",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 H11 (fresh clone at 8d79c20)",
+   "has_evidence": true,
+   "notes_head": "re-run at final TM-04 freeze remains before RC4 candidate"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J08",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "RC4 stable candidate FROZEN at 01a70c3; WorkCamCore 0.4.0-rc4-candidate.1; Mac b"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J09",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "RC5 experimental candidate DEFINED (not a release): the promotion pool with per-"
+  },
+  {
+   "marathon": "TM-04",
+   "id": "J10",
+   "queue": "J",
+   "namespace": "TM-04",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "unified final report: inheritance, per-queue ledger, all executed tests, honest "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A01",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "cursor core verified in TM-04; remaining slice: server-side filtered-cursor faul"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A02",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "TM91/TM35 evidence inherited; remaining slice: expiry/cancel naming matrix again"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A03",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "audit is a review deliverable: module boundaries fixed at first-real-compile; pr"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A04",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "models unified + wire contracts pinned by gate; remaining: the written unificati"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A05",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "scan engine delivered; remaining: PhotoIndex pagination/incremental unification "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A06",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "protocol contracts pinned by gate + tests; remaining: Swift canonical-serializat"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A07",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "time engine verified server-side; remaining: Swift-side coverage audit record"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A08",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "same pattern: server-side DV inherited; Swift coverage audit record"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A09",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "Models/Services packaged; remaining: ViewModel-layer packaging + parity pass"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A10",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "gates green; remaining: corrupt-archive matrix expansion"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A11",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "three isolated experiments verified; remaining: combined applicability report si"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A12",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "red team + scans green; remaining: parser-fuzzing expansion beyond the gate subs"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A13",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "budget + protection verified; remaining: quota-tier strategy consolidation recor"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A14",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "verification + ids done; remaining: the consolidated spec document"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A15",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "all three carry real evidence; remaining: re-run the J07 clean-clone drill again"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A16",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "BLOCKED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "honest BLOCKED; tonight: survey podman-free options, complete the script-level d"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "A17",
+   "queue": "A",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "runs at marathon close: counts every TM-04 item against real evidence, emits the"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B01",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "the RC5 line IS dev/windows-tm05; formalize the candidate record"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B02",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "no cycles exist (build proves acyclicity); produce the audit record + a gate"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B03",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "design + tool: exported-symbol diff between versions"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B04",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "existing errors are already typed + named; remaining: the cross-module taxonomy "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B05",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "isolation exists mechanically; remaining: feature-flag model for candidate UI af"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B06",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "five seams injectable; remaining: filesystem abstraction seam + random source"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B07",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "layers exist in practice; remaining: the runner that executes them as named tier"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "B08",
+   "queue": "B",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "tracking exists; remaining: one report combining gate outputs per stable commit"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C01",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "EXECUTABLE audit: tamper-test per FIELD_ORDER field proves the signed bytes chan"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C02",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "KEY-03 batch 1: capture-context/1 wire schema - photo id, capture session (burst"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C03",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "location snapshot pinning: fixTime separate from shutter time; freshness ladder "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C04",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "candidate only - promotion needs Mac + lead review"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C05",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "relations exist per-pair; remaining: the cross-entity verification walk"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C06",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "server anchor verified; remaining: rollback + uncertainty-interval e2e additions"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C07",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "App Attest server prep: single-use expiring attestation challenges with 15s skew"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C08",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "registration/challenge DV inherited; remaining: rotation + revocation lifecycle "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C09",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "experiments exist; remaining: Merkle candidate + local-truncation-limits documen"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "C10",
+   "queue": "C",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "remaining: the new coverage matrix incl. future-protocol hooks"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D01",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "core exists; remaining: matrix ops + unit-conversion surface"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D02",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV - no re-coding"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D03",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D04",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D05",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "exists; remaining: robustness metrics + rejection-order determinism"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D06",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "filtering exists; voxel + spatial-index candidates remain"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D07",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "new isolated techlab experiment on top of plane fitting"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D08",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "exists; remaining: the explicit geometry-conditions writeup"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D09",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "per-mode profiles exist; remaining: the statistics engine consolidating them"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "D10",
+   "queue": "D",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "SDK surface exists in WorkCamGeometry; remaining: packaging + CSV tool"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E01",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E02",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E03",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "TM-04 delivered; deepening = real-photo validation (Mac side)"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E04",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "confidence gates + manual-align path delivered in TM-04"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E05",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "recognition accuracy itself = Mac device pass"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E06",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "index contract exists; remaining: OCR-text index integration record"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E07",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "new candidate; free/offline rule; advisory only"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E08",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "confirmation discipline already enforced across OCR/conflicts"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E09",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited TM-04 DV"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "E10",
+   "queue": "E",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "framework recording accuracy/failures/timing/memory/licenses for E-queue algorit"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F01",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "crash suites exist; remaining: the write-midpoint kill drill specifically"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F02",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "original-saved-but-unsigned state over the REAL two-step flow: registered-unveri"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F03",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "signature-verified-but-role-not-committed state: the verification fact is about "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F04",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "upload-ACK-lost: identical-byte retry converges (one original, bytes unchanged, "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F05",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "commit-then-drop: full batch replay after a dropped response is ALL duplicates w"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F06",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "two realities pinned: transport-level flap converges a dependency chain through "
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F07",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "clock rollback stored as DATA never fact (server anchor is server-sourced); offl"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F08",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "three of four covered; DB-corruption drill remains"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F09",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited evidence is complete for this scope"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "F10",
+   "queue": "F",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "the framework IS the pattern; remaining: unify runners into one entry point"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G01",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G02",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + deepened"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G03",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + deepened"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G04",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + deepened this marathon"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G05",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "substrate exists; remaining: the timeline aggregation candidate"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G06",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G07",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G08",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "hierarchy + index exist; remaining: the joined query surface"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G09",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "G10",
+   "queue": "G",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "e2e exists; remaining: the combined business-scenario dataset run"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H01",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited; numbers in perf_baseline.json"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H02",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + deepened"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H03",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "deepened this marathon"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H04",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H05",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H06",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H07",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "deepened this marathon"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H08",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "long-run proven to 30min; WAL-specific drill remains"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H09",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited; longer tier = tonight's stretch if machine load allows"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "H10",
+   "queue": "H",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + gate-ified"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I01",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I02",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited + deepened"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I03",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "model + PoC level; real multi-tenant deployment stays enterprise-reserve"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I04",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited (experimental quarantine)"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I05",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited (experimental quarantine)"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I06",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I07",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited; SI units already the model vocabulary"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I08",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "remaining: consolidated spec + outdoor/one-hand additions"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I09",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "remaining: health-check surface + ops diagnostics beyond gate"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "I10",
+   "queue": "I",
+   "namespace": "TM-05",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "inherited"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "J01",
+   "queue": "J",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "continuous"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "J02",
+   "queue": "J",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "continuous"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "J03",
+   "queue": "J",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "continuous; KEY-03 batch = C02/C03/C06/C07/C10 deliverables"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "J04",
+   "queue": "J",
+   "namespace": "TM-05",
+   "state": "IN_PROGRESS",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "runs at marathon close + at each stable batch"
+  },
+  {
+   "marathon": "TM-05",
+   "id": "J05",
+   "queue": "J",
+   "namespace": "TM-05",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "marathon closeout"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A01",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 C01 (a57d52d)",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A02",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "WorkCam-Sig-v2-CANDIDATE: per-field tamper coverage proof, C01 gaps closed by by"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A03",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 C02/C03 (7671340)",
+   "has_evidence": true,
+   "notes_head": "CaptureContext IS the v2 payload's capture half (C02 struct -> CandidateV2Contex"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A04",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "Python/Swift/OpenSSL canonical vectors: unicode, float boundaries, null vs empty"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A05",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "Unicode exactness (canonical serialization is NOT normalization), 10-significant"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A06",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 C02 probe",
+   "has_evidence": true,
+   "notes_head": "version gateway: domain-line sniffing precedes body interpretation; unknown futu"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A07",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "v1/v1.1 route through the EXISTING trusted verifiers; export_stable emits byte-e"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A08",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "cross-protocol claim table: v2 closes the C01 gaps while historical grammar stay"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A09",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A10",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "chain fields (seq/prev_hash) are signed since v1",
+   "has_evidence": true,
+   "notes_head": "RFC-6962-flavored merkle: domain-prefixed leaves, inclusion proofs verify for ev"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A11",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "chain inspector: head-with-previous refused, gaps = named missing_record refusal"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A12",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A13",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A14",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "W018 verifier (TM-03 D09)",
+   "has_evidence": true,
+   "notes_head": "verifier exists for v1.x; expansion targets the v2 candidate + per-field tamper "
+  },
+  {
+   "marathon": "TM-06",
+   "id": "A15",
+   "queue": "A",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B01",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "time_anchor service (W003 DV)",
+   "has_evidence": true,
+   "notes_head": "anchor service verified; deepening = RTT/uncertainty + monotonic mapping work"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B02",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "NTP-symmetric exchange math: receipts carry an INTERVAL never a point; asymmetry"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B03",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B04",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B05",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "monotonic-lattice discipline: micro-step within 2s tolerance normal, beyond-tole"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B06",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "wall advance beyond mono span + 2-day tolerance = FORWARD_JUMP (DST/travel insid"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B07",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "instants are the only comparison currency; DST transitions never fake or reorder"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B08",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B09",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C03 (7671340)",
+   "has_evidence": true,
+   "notes_head": "aging ladder delivered; adds configurable thresholds + jump/speed advisories"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B10",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "LocationQuality (TM60) + timegeo trust",
+   "has_evidence": true,
+   "notes_head": "classification exists at model level; formalize authorization tiers"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B11",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C02 signing gate",
+   "has_evidence": true,
+   "notes_head": "all four refusal classes named + tested; consolidated audit record remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B12",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B13",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C03 burst monotone",
+   "has_evidence": true,
+   "notes_head": "isolation delivered; adds consistency-drift checks between shots"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B14",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "haversine + speed verdicts: stationary/plausible_walk(1.4m/s)/plausible_vehicle("
+  },
+  {
+   "marathon": "TM-06",
+   "id": "B15",
+   "queue": "B",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C01",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity (W009)",
+   "has_evidence": true,
+   "notes_head": "lifecycle implemented + tested; written audit record remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C02",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity.rotate_key",
+   "has_evidence": true,
+   "notes_head": "rotation exists; historical-pubkey verification record remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C03",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "device_identity.revoke/suspend/resume",
+   "has_evidence": true,
+   "notes_head": "implemented; re-register flow drill remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C04",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 (999be3f)",
+   "has_evidence": true,
+   "notes_head": "single-use proven; concurrent-consume race test remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C05",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07",
+   "has_evidence": true,
+   "notes_head": "expiry + single-use exist; concurrency race + duplicate-submit drills remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C06",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 contract (contract-only step)",
+   "has_evidence": true,
+   "notes_head": "candidate = verifier-side design doc + fixture harness (Apple root stays with ve"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C07",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07",
+   "has_evidence": true,
+   "notes_head": "binding steps defined in contract; server checks against them remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C08",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 counters",
+   "has_evidence": true,
+   "notes_head": "single-threaded proof done; concurrent-update race remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C09",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C07 environment_check",
+   "has_evidence": true,
+   "notes_head": "isolation enforced; env pinned in stored attest state e2e remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C10",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C11",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "challenge infra + TM-05 stores",
+   "has_evidence": true,
+   "notes_head": "real-HTTP attest endpoints over the W009 identity layer: challenge/complete/asse"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C12",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C13",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "honest display model mirroring the C11 CHECK-constrained vocabulary; two-sided c"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C14",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "C15",
+   "queue": "C",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D01",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D02",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D03",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D04",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D05",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D06",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D07",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D08",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM geometry suite",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D09",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 RANSAC tests",
+   "has_evidence": true,
+   "notes_head": "exists; rejection-order determinism + robustness metrics remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D10",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D11",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM21 pointcloud",
+   "has_evidence": true,
+   "notes_head": "filtering exists; voxel + spatial index remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D12",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "E14 volume suite",
+   "has_evidence": true,
+   "notes_head": "EXPERIMENTAL labels enforced; conditions writeup remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D13",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D14",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "E15 per-mode profiles",
+   "has_evidence": true,
+   "notes_head": "per-mode profiles exist; statistics engine remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "D15",
+   "queue": "D",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E01",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C02",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E02",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E03",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E04",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E05",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C05",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E06",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E07 (0b841ce)",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E07",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E07 refusals",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E08",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E08",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E09",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 E09 (d5296d7)",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E10",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E11",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E12",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E13",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 C09",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E14",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "E15",
+   "queue": "E",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F01",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "W008 + TM-05 F02/F03",
+   "has_evidence": true,
+   "notes_head": "per-op atomicity + midflight states proven; local-tx consolidation record remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F02",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM32 crash recovery",
+   "has_evidence": true,
+   "notes_head": "restart recovery proven; writeup remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F03",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 F03 evidence_scan",
+   "has_evidence": true,
+   "notes_head": "snapshot/delta delivered; PhotoIndex unification remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F04",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": ""
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F05",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 B01 OutboxEngine",
+   "has_evidence": true,
+   "notes_head": "engine + memory store green; file-backed adapter remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F06",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 C09",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F07",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B03",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F08",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B02",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F09",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F10",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B10 + B13",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F11",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM35 + TM91",
+   "has_evidence": true,
+   "notes_head": "restart/partial/dup proven; expiry/cancel matrix remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F12",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-05 F04/F05",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F13",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B11/B12",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F14",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "upgrade matrix v1..v15",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "F15",
+   "queue": "F",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "B15 SDK doc",
+   "has_evidence": true,
+   "notes_head": "core packaging record remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G01",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G02",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G03",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G04",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G05",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G06",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G07",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01+B04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G08",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G09",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B02/B03 + TM-04 D04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G10",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 D07",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G11",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G12",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B08",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G13",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "B11 digest + event log",
+   "has_evidence": true,
+   "notes_head": "digest substrate inherited; aggregation remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G14",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 B09",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "G15",
+   "queue": "G",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamBusiness.swift",
+   "has_evidence": true,
+   "notes_head": "ViewModel packaging + e2e sample remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H01",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H02",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H03",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H04",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H05",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H06",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H07",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D06 (12 samples)",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H08",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D07",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H09",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D08",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H10",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "evpack/PDF suites",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H11",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D04",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H12",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D05",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H13",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 D09 W018",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H14",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-03 D01/D02/D03",
+   "has_evidence": true,
+   "notes_head": "all three verified in isolation; combined sign-off remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "H15",
+   "queue": "H",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "D06 twelve-sample suite",
+   "has_evidence": true,
+   "notes_head": "core packaging record remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I01",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F01",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I02",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F02 + TM-04 F03",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I03",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 B13",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I04",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-03 F08 + TM45",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I05",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM32 + TM-05 F-queue",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I06",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM45 + TM-04 G08",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I07",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM91 + TM-05 F06",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I08",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM91 + TM-05 F04/F05",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I09",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM35/TM91",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I10",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM44 + gate",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I11",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 C01 + F02 guards",
+   "has_evidence": true,
+   "notes_head": "tamper + cross-photo misbinding proven; identity-misbinding expansion remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I12",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "B13 + H10 gate",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I13",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 G07",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I14",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "F06 + CacheBudgetTests",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "I15",
+   "queue": "I",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "7 defects + baselines",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J01",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-05 45/100",
+   "has_evidence": true,
+   "notes_head": "55 named slices folded into this matrix at init"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J02",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 103/120",
+   "has_evidence": true,
+   "notes_head": "17 slices remain; cited, not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J03",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "RC4 01a70c3 + RC5 doc",
+   "has_evidence": true,
+   "notes_head": "continuous; re-verify at close"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J04",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": null,
+   "has_evidence": true,
+   "notes_head": "RC6 pool defined: v2 protocol candidate, attest endpoints, C12 candidate, D10/E1"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J05",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "8 targets, no cycles",
+   "has_evidence": true,
+   "notes_head": "audit record + cycle gate remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J06",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "j02_version_lock",
+   "has_evidence": true,
+   "notes_head": "exported-symbol diff tool remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J07",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "mac-intake-onecommand.sh",
+   "has_evidence": true,
+   "notes_head": "CROSS_PLATFORM_PENDING until Mac runs it"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J08",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "manifest (14 components)",
+   "has_evidence": true,
+   "notes_head": "continuous re-pin"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J09",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "DESKTOP_VERIFIED",
+   "inherits": "TM-04 I07",
+   "has_evidence": true,
+   "notes_head": "inherited from the cited evidence - not re-coded"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J10",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "WCAG AA + a11y ids",
+   "has_evidence": true,
+   "notes_head": "consolidated spec doc remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J11",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM-04 I01/I02/I03",
+   "has_evidence": true,
+   "notes_head": "review packaging remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J12",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "WorkCamEnterprise quarantine",
+   "has_evidence": true,
+   "notes_head": "experimental, quarantined"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J13",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "W027 + backup_v2",
+   "has_evidence": true,
+   "notes_head": "Docker BLOCKED; health-check surface + deploy-test script remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J14",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "TM04-SBOM + I06 + I10",
+   "has_evidence": true,
+   "notes_head": "refresh at close"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "J15",
+   "queue": "J",
+   "namespace": "TM-06",
+   "state": "IN_PROGRESS",
+   "inherits": "J07 drill (TM-03 8d79c20)",
+   "has_evidence": true,
+   "notes_head": "re-run against TM-06 line at close"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS01",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "A02/A03 (dc15d9a)",
+   "has_evidence": true,
+   "notes_head": "canonical form + validation + tamper proofs delivered; remaining: the SIGNING/VE"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS02",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "the flagship deliverable: sign in one language, verify in all three, over the v2"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS03",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "v2 suite covers every FIELD_ORDER_V2 entry",
+   "has_evidence": true,
+   "notes_head": "expand to relation fields (project/issue bindings) once the sign wrapper exists"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS04",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "A06/A07 gateway (f5cfe2f)",
+   "has_evidence": true,
+   "notes_head": "routing + export delivered; remaining: the dual-verify e2e over REAL signatures"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS05",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "W018 (TM-03 D09) + A14",
+   "has_evidence": true,
+   "notes_head": "verifier exists for v1.x; v2 lane routes through the gateway"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS06",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "assembled at sprint close: spec doc + vectors + the Swift signing surface"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS07",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "C11 (2c6f45f)",
+   "has_evidence": true,
+   "notes_head": "endpoints live; remaining: the client-integration contract packaging"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS08",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "C11 checks_passed + TM-05 contract",
+   "has_evidence": true,
+   "notes_head": "cert-chain runs with the Apple-root holder (deferred by design, documented); Win"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS09",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "candidate protocol: bind the enrolled P256 key id to the attested key id (the C1"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS10",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "the endpoints ARE the interface; remaining: the triage doc + curl cookbook for M"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS11",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "C01-C03 slices + W009 suites",
+   "has_evidence": true,
+   "notes_head": "remaining: the consolidated matrix run documenting each state's honest vocabular"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS12",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "reads the Mac branch + our manifest; produces the gap list"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS13",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "C02/C03/C13 + B02/B05/B06/B07/B14",
+   "has_evidence": true,
+   "notes_head": "components exist; remaining: the adapter record + wiring notes per component"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS14",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "B-queue + F-queue components",
+   "has_evidence": true,
+   "notes_head": "components exist; adapter record + wiring notes remain"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS15",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "H-queue inherited + E-queue",
+   "has_evidence": true,
+   "notes_head": "same: adapter record + wiring notes"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS16",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "mac-intake-onecommand.sh (TM-04 A07)",
+   "has_evidence": true,
+   "notes_head": "re-pin to the sprint SHA; add the SwiftPM build step"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS17",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "machine-readable dashboard generated from the matrix + manifest"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS18",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "E15 per-mode profiles (TM-06 D14)",
+   "has_evidence": true,
+   "notes_head": "profiles exist; the statistics engine consolidation remains"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS19",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "builds on 18; pure math on imported data"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS20",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "the D15 Mac CSV tool's import half - schema + validation"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS21",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "NOT_STARTED",
+   "inherits": null,
+   "has_evidence": false,
+   "notes_head": "template consumed by Mac device sessions; report generated from imported data; n"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS22",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "m3_a07 e2e + B13 + G10 dataset",
+   "has_evidence": true,
+   "notes_head": "remaining: the named scenario assembly (template->checklist->issues->photos->rep"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS23",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "B08 role matrix + lifecycle suites",
+   "has_evidence": true,
+   "notes_head": "remaining: the end-to-end assembly over the REAL backend"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS24",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "G03 template + checklist engine",
+   "has_evidence": true,
+   "notes_head": "remaining: scenario assembly"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS25",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "F04/F05/F06/F07 + B13",
+   "has_evidence": true,
+   "notes_head": "remaining: the single continuous scenario wiring all steps"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS26",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "H-queue 12 samples + evpack + W018",
+   "has_evidence": true,
+   "notes_head": "artifacts exist; remaining: the sprint-close regeneration + verification pass"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS27",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "three matrices on disk",
+   "has_evidence": true,
+   "notes_head": "remaining: the reconciliation tool emitting the dedup ledger"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS28",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "gate 12/12 @1898 + upgrade matrix v1..v16",
+   "has_evidence": true,
+   "notes_head": "re-run all at sprint close against the final SHA"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS29",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "RC6-EXPERIMENTAL.md discipline",
+   "has_evidence": true,
+   "notes_head": "the review itself needs Mac + lead - Windows ships the evidence packages"
+  },
+  {
+   "marathon": "TM-06",
+   "id": "IS30",
+   "queue": "IS",
+   "namespace": "IS",
+   "state": "IN_PROGRESS",
+   "inherits": "manifest + interim report",
+   "has_evidence": true,
+   "notes_head": "final refresh at sprint close"
+  }
+ ]
+}

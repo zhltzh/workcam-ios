@@ -1,15 +1,9 @@
 {
  "manifest_version": "mac-ready/1.0",
  "candidate": {
-  "branch": "dev/windows-tm04",
-  "sha": "01a70c3",
-  "rc3_frozen_ancestor": "1f645b6 (verified ancestor, untouched)",
-  "status": "RC4 CANDIDATE FROZEN (TM-04 J08, 2026-11-28) - see docs/management/windows/RC4-CANDIDATE.md; freeze verification: Python 1705/0, Swift 240/0, gate 12/12",
-  "windows_verified": {
-   "python": "1663 passed / 3 skipped / 0 failed (full pytest re-run)",
-   "gate": "12/12 PASSED",
-   "swift": "swift build BUILD COMPLETE + swift test 96+30 NEW tests 0 failures on Windows Swift 6.4.3 (FIRST real Windows execution; TM-03 A05 BLOCKED resolved)"
-  }
+  "branch": "dev/windows-tm06",
+  "sha": "29fad22",
+  "status": "TM-06 INTEGRATION SPRINT state: Python 1923/0, Swift 288/0, gate 12/12, upgrade v1..v16; RC4 freeze 01a70c3 ancestor-verified untouched; RC6 pool defined (v2 protocol candidate + attest endpoints); Mac KEY-03 audit + dashboard + attest cookbook delivered"
  },
  "components": [
   {
@@ -242,6 +236,45 @@
    "verify_status": "19 tests green: integer+subpixel shifts within 0.5px (incl. brightness/noise); uncorrelated/rotated/flat/tiny/color REFUSED by name",
    "integration": "EXPERIMENTAL - stays in the techlab quarantine; do NOT wire into production before a phase-2 review (OpenCV ECC is the fallback candidate)",
    "known_limits": "translation-only by design; a registration result is never a repair-verification claim"
+  },
+  {
+   "id": "15-attest-server",
+   "name": "App Attest server endpoints + cookbook",
+   "paths": [
+    "backend/app/api/attest.py",
+    "backend/app/services/app_attest.py",
+    "backend/tests/test_app_attest_http.py",
+    "docs/tech-lab/tm06-is10-attest-cookbook.md"
+   ],
+   "dependency": "W009 identity layer (live)",
+   "verify_status": "11 HTTP tests twice + v16 migration + OpenAPI gate; vocabulary CHECK-constrained to server_checks_passed (never apple_attested); cert-chain deferred to the Apple-root holder by design",
+   "integration": "Mac KEY-04+: follow the cookbook - nonce = SHA-256(challenge||key_hash); read the fault dictionary; adopt AttestationDisplay for the honest UI",
+   "known_limits": "client attestation stays DEVICE_PENDING until a real device pass; synthetic fixtures never count as attestation"
+  },
+  {
+   "id": "16-calibration",
+   "name": "LiDAR calibration statistics + CSV + template",
+   "paths": [
+    "backend/techlab/calibration/stats.py",
+    "backend/tests/test_techlab/test_tm06_is18_21_calibration.py"
+   ],
+   "dependency": "none (pure math; Mac supplies real rows)",
+   "verify_status": "15 tests twice over synthetic rows with injected statistics (proves the math only)",
+   "integration": "Mac device sessions export the CSV schema; analyze() + render_report() produce the per-mode report; no accuracy claims before real data",
+   "known_limits": "no cm-level claims without real captures"
+  },
+  {
+   "id": "17-mac-dashboard",
+   "name": "Mac Integration Dashboard + reconciled ledger",
+   "paths": [
+    "docs/management/windows/MAC-INTEGRATION-DASHBOARD.json",
+    "docs/management/windows/MAC-INTEGRATION-DASHBOARD.md",
+    "docs/management/windows/TM-RECONCILED-LEDGER.json"
+   ],
+   "dependency": "none",
+   "verify_status": "generated from live git trees; 3/3 matrices match=True, 0 duplicate ids, 34 auditable inheritance edges",
+   "integration": "start here: per-module intake verdicts + honest gaps",
+   "known_limits": "regenerate via tools after each sprint"
   }
  ],
  "decision_required": [
