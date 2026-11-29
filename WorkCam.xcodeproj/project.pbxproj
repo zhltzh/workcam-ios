@@ -18,6 +18,12 @@
 000000000000000000000305 = {isa = PBXBuildFile; fileRef = 000000000000000000000304; };
 		000000000000000000000503 = {isa = PBXBuildFile; fileRef = 000000000000000000000502; };
 000000000000000000000601 = {isa = PBXBuildFile; fileRef = 000000000000000000000600; };
+/* PRODUCT-MARATHON-01: Windows-owned product sources */
+AAAAPROD010000000000001 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000002; };
+AAAAPROD010000000000003 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000004; };
+AAAAPROD010000000000005 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000006; };
+AAAAPROD010000000000007 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000008; };
+AAAAPROD010000000000009 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000000A; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +42,12 @@
         000000000000000000000502 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/UI/WorkflowTests.swift; sourceTree = SOURCE_ROOT; };
         000000000000000000000501 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = WorkCamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 000000000000000000000600 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Sync/WorkCamAPI.swift; sourceTree = SOURCE_ROOT; };
+/* PRODUCT-MARATHON-01: Windows-owned product sources */
+AAAAPROD010000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductAssembly.swift; sourceTree = "<group>"; };
+AAAAPROD010000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlags.swift; sourceTree = "<group>"; };
+AAAAPROD010000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+AAAAPROD010000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShell.swift; sourceTree = "<group>"; };
+AAAAPROD01000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureCoordinator.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,6 +80,11 @@
 			children = (
 				00000000000000000000000A /* WorkCamApp.swift */,
 				00000000000000000000000B /* ContentView.swift */,
+				AAAAPROD010000000000002 /* ProductAssembly.swift */,
+				AAAAPROD010000000000004 /* FeatureFlags.swift */,
+				AAAAPROD010000000000006 /* AppState.swift */,
+				AAAAPROD010000000000008 /* AppShell.swift */,
+				AAAAPROD01000000000000A /* CaptureCoordinator.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -114,6 +131,14 @@
 			dependencies = (
 			);
 			name = WorkCam;
+			packageProductDependencies = (
+				AAAAPRODUCT00000000002 /* WorkCamModels */,
+				AAAAPRODUCT00000000003 /* WorkCamSync */,
+				AAAAPRODUCT00000000004 /* WorkCamEvidence */,
+				AAAAPRODUCT00000000005 /* WorkCamTime */,
+				AAAAPRODUCT00000000006 /* WorkCamGeometry */,
+				AAAAPRODUCT00000000007 /* WorkCamLocation */,
+			);
 			productName = WorkCam;
 			productReference = 000000000000000000000005 /* WorkCam.app */;
 			productType = "com.apple.product-type.application";
@@ -145,6 +170,9 @@
 				Base,
 			);
 			mainGroup = 000000000000000000000002;
+			packageReferences = (
+				AAAAPRODUCT00000000001 /* WorkCamCore */,
+			);
 			productRefGroup = 000000000000000000000004 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -170,6 +198,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAAAPROD010000000000001 /* ProductAssembly.swift in Sources */,
+				AAAAPROD010000000000003 /* FeatureFlags.swift in Sources */,
+				AAAAPROD010000000000005 /* AppState.swift in Sources */,
+				AAAAPROD010000000000007 /* AppShell.swift in Sources */,
+				AAAAPROD010000000000009 /* CaptureCoordinator.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,
@@ -185,6 +218,48 @@
 		};
         000000000000000000000504 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000503); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
+
+/* Begin XCLocalSwiftPackageReference section */
+/* WorkCamCore (PRODUCT-MARATHON-01 B05): the Windows-built,
+   288-test Swift package wired in as a LOCAL package. */
+		AAAAPRODUCT00000000001 /* WorkCamCore */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = swift/WorkCamCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AAAAPRODUCT00000000002 /* WorkCamModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamModels;
+		};
+		AAAAPRODUCT00000000003 /* WorkCamSync */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamSync;
+		};
+		AAAAPRODUCT00000000004 /* WorkCamEvidence */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamEvidence;
+		};
+		AAAAPRODUCT00000000005 /* WorkCamTime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamTime;
+		};
+		AAAAPRODUCT00000000006 /* WorkCamGeometry */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamGeometry;
+		};
+		AAAAPRODUCT00000000007 /* WorkCamLocation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAAPRODUCT00000000001 /* WorkCamCore */;
+			productName = WorkCamLocation;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000000000010 /* Debug */ = {
