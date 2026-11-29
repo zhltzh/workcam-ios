@@ -201,9 +201,9 @@
    "inherits": null,
    "commit": null,
    "tests": [
-    "assertion signature cases"
+    "verify_attestation_full returns attested_key_pub_b64; /assertion verifies under the ATTESTED key (double-key fix)"
    ],
-   "notes": "ECDSA-SHA256 under the attested key; tampered/wrong-key/modified-client-data refused"
+   "notes": "assertion signature verification complete: Apple rule authData||SHA256(clientData) under the attested key; sprint-2 defect #8 (enrolled-key misuse) audited, confirmed, fixed with real-key-separation tests"
   },
   {
    "id": "207",
@@ -221,11 +221,13 @@
    "id": "208",
    "queue": 2,
    "title": "SE-key <-> App Attest binding candidate",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": "the key-id binding seam is live (C11); the protocol doc + test remain"
+   "tests": [
+    "techlab/key_binding/binding.py + v19 candidate table + 10 lifecycle/domain tests (twice)"
+   ],
+   "notes": "double-key binding candidate: domain separation, replay defense, terminal revocation, rotation history; three independent chains proven in one suite; candidate vocabulary CHECK-constrained"
   },
   {
    "id": "209",
@@ -376,9 +378,9 @@
    "inherits": null,
    "commit": null,
    "tests": [
-    "TestC10ProtocolDowngrade"
+    "test_rc2_s02_merkle_attacks.py (9, twice)"
    ],
-   "notes": "domain-line swaps break the signature (domain inside signed bytes); lying labels never steer routing"
+   "notes": "reorder (incl. the sneaky digest-swap variant) + substitution (foreign valid record / proof replay over substituted bytes / root mismatch) + truncation boundary asserted (prefix locally consistent - the honest B07 limit - but any checkpoint catches it)"
   },
   {
    "id": "401",
@@ -486,11 +488,13 @@
    "id": "409",
    "queue": 4,
    "title": "cross-version client/server compatibility",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherits": null,
    "commit": null,
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "upgrade matrix v1..v19 14/14 + backup suites"
+   ],
+   "notes": "v18 (attested key persistence) + v19 (binding candidate table) both additive; stepwise + fresh-install verified"
   },
   {
    "id": "410",
@@ -1244,6 +1248,20 @@
     "NOT_STARTED": 17,
     "DESKTOP_VERIFIED": 53
    }
+  },
+  "rc2_sprint_3": {
+   "commits": [
+    "09fdf6f",
+    "8ef93a9"
+   ],
+   "counts": {
+    "IN_PROGRESS": 30,
+    "NOT_STARTED": 15,
+    "DESKTOP_VERIFIED": 55
+   },
+   "python_full": "2016 passed / 3 skipped / 0 failed (one uncaptured-name transient in round 1; three consecutive green rounds incl. --lf)",
+   "swift_full": "288/0",
+   "production_defects_fixed_total": 8
   }
  }
 }

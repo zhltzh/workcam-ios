@@ -247,9 +247,9 @@
     "docs/tech-lab/tm06-is10-attest-cookbook.md"
    ],
    "dependency": "W009 identity layer (live)",
-   "verify_status": "11 HTTP tests twice + v16 migration + OpenAPI gate; vocabulary CHECK-constrained to server_checks_passed (never apple_attested); cert-chain deferred to the Apple-root holder by design",
+   "verify_status": "RC2 sprint-03: double-key architecture fixed (production defect #8 - assertions verify under the chain-derived ATTESTED key, never the enrolled photo key; structural counter-only form gated off in production); full Apple-official verification logic over real HTTP with a CONFIGURED trust root; binding candidate (v19 + techlab/key_binding) quarantined; upgrade matrix v1..v19; 74+15+10 attest tests green twice; DEVICE_PENDING until the real-device pass",
    "integration": "Mac KEY-04+: follow the cookbook - nonce = SHA-256(challenge||key_hash); read the fault dictionary; adopt AttestationDisplay for the honest UI",
-   "known_limits": "client attestation stays DEVICE_PENDING until a real device pass; synthetic fixtures never count as attestation"
+   "known_limits": "real device pass required (real Apple root + real generateAppAttestKey + assertion under REAL key separation); apple_attested remains unstorable by schema"
   },
   {
    "id": "16-calibration",
