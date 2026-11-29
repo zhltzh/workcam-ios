@@ -605,6 +605,40 @@ CREATE TABLE IF NOT EXISTS mvp_photo_exports (
     ALTER TABLE mvp_attest_state ADD COLUMN
         verified_checks TEXT NOT NULL DEFAULT '';
     """,
+    # v18 (RC2-S01): the double-key fix. The App Attest key's
+    # public key is NOT the enrolled photo-signing key (Apple's
+    # dedicated attestation key exposes its public key only via
+    # the attestation chain). /assertion must verify under the
+    # ATTESTD key, so /attestation persists it here (extracted
+    # from the leaf certificate) instead of re-parsing CBOR per
+    # assertion request.
+    18: """
+    ALTER TABLE mvp_attest_state ADD COLUMN
+        attested_key_pub_b64 TEXT;
+    """,
+    # v19 (RC2-S01): DOUBLE-KEY BINDING CANDIDATE. The table name
+    # and the CHECK vocabulary both declare candidacy - nothing
+    # in production reads this table; only the techlab candidate
+    # protocol (techlab/key_binding) writes it, pending the
+    # joint review. A binding records: THIS enrolled photo-signing
+    # public key was attested-over by THAT App Attest key at a
+    # moment, with the server challenge that prevented replay.
+    19: """
+    CREATE TABLE IF NOT EXISTS mvp_key_binding_candidates (
+        binding_id     TEXT PRIMARY KEY,
+        device_token   TEXT NOT NULL,
+        photo_key_pub_b64 TEXT NOT NULL,
+        attested_key_hash TEXT NOT NULL,
+        server_challenge_hex TEXT NOT NULL,
+        binding_state  TEXT NOT NULL CHECK (binding_state IN
+                          ('candidate_bound',
+                           'candidate_revoked')),
+        bound_at       TEXT NOT NULL,
+        revoked_at     TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_key_binding_candidates_device
+        ON mvp_key_binding_candidates(device_token);
+    """,
 }
 
 _write_lock = threading.Lock()

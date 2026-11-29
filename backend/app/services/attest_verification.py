@@ -32,6 +32,7 @@ HONESTY (invariants enforced by tests):
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import struct
 from dataclasses import dataclass, field
@@ -382,11 +383,22 @@ def verify_attestation_full(raw_attestation: bytes,
     verify_nonce(outcome, att.nonce, expected)
     verify_app_id(outcome, trust)
     verify_key_id(outcome, key_hash)
+    # RC2-S01 double-key fix: surface the ATTESTED key's public
+    # key (from the leaf certificate) so /assertion can verify
+    # under the RIGHT key - the enrolled photo-signing key is a
+    # DIFFERENT key on real devices and must never be used here.
+    pub = outcome.leaf.public_key()
+    attested_pub_b64 = base64 \
+        .b64encode(pub.public_bytes(
+            serialization.Encoding.X962,
+            serialization.PublicFormat.UncompressedPoint)) \
+        .decode("ascii")
     return {
         "verdict": "server_verification_logic_passed",
         "steps": ["attestation_parsed", "cert_chain",
                   "nonce_object", "nonce_leaf",
                   "app_id", "key_id"],
+        "attested_key_pub_b64": attested_pub_b64,
         "note": "SYNTHETIC-PROOFED LOGIC ONLY - real Apple "
                 "material required before any product claim; "
                 "the state remains DEVICE_PENDING / NOT_ATTESTED",

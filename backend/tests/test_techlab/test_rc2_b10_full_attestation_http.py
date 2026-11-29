@@ -118,7 +118,14 @@ def _get_challenge(client, H, kh) -> bytes:
 @pytest.fixture()
 def full_env(monkeypatch):
     """Enrolled device + synthetic trust root configured via the
-    environment (the production mechanism, test material)."""
+    environment (the production mechanism, test material).
+
+    RC2-S01 DOUBLE-KEY SEMANTICS: the enrolled device key (photo
+    signing) and the attested key are DIFFERENT keys - exactly
+    like a real device, where the App Attest key is never the
+    CryptoKit key registered at enroll time. The test proves the
+    server verifies assertions under the ATTESTED key.
+    """
     monkeypatch.setenv("WORKCAM_ENROLLMENT_CODE", CODE)
     world = _build_world()
     monkeypatch.setenv("WORKCAM_ATTEST_ROOT_PEM",
@@ -126,15 +133,15 @@ def full_env(monkeypatch):
     monkeypatch.setenv("WORKCAM_ATTEST_APP_ID", APP_ID)
 
     client = TestClient(app)
-    # the enrolled device key IS the attested key (the production
-    # semantic: one Secure Enclave key does both jobs)
+    photo_key = ec.generate_private_key(ec.SECP256R1())  # DIFFERENT key
     r = client.post("/api/v1/devices/enroll", json={
-        "public_key_b64": _pub_b64(world["att_key"]),
+        "public_key_b64": _pub_b64(photo_key),
         "device_id": "dev-b10",
         "enrollment_code": CODE})
     assert r.status_code in (200, 201), r.text
     H = {"X-Device-Token": r.json()["device_token"]}
-    return client, H, world, world["att_key"]
+    world["photo_key"] = photo_key
+    return client, H, world, photo_key
 
 
 class TestTrustRootConfiguration:
@@ -349,10 +356,26 @@ class TestSignedAssertionEndpoint:
         assert ar.json()["detail"]["code"] == \
             "incomplete_assertion_form"
 
-    def test_structural_counter_form_still_works(self, full_env):
-        """The counter-only shape stays as the documented
-        structural test path (clearly noted in the response)."""
-        client, H, world, key = full_env
+    def test_structural_counter_form_gated_off_by_default(self,
+                                                          full_env):
+        """S01.09: the counter-only form is a TEST path. Without
+        the explicit gate it is REFUSED - production can never
+        skip signature verification."""
+        client, H, world, photo_key = full_env
+        kh = self._open_lane(client, H, world)
+        ar = client.post(
+            f"/api/v1/attest/{kh}/assertion", headers=H,
+            json={"environment": "production",
+                  "assertion_counter": 5})
+        assert ar.status_code == 409
+        assert ar.json()["detail"]["code"] == \
+            "structural_assertions_disabled"
+
+    def test_structural_counter_form_works_with_the_test_gate(
+            self, full_env, monkeypatch):
+        client, H, world, photo_key = full_env
+        monkeypatch.setenv(
+            "WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS", "1")
         kh = self._open_lane(client, H, world)
         ar = client.post(
             f"/api/v1/attest/{kh}/assertion", headers=H,
@@ -361,5 +384,93 @@ class TestSignedAssertionEndpoint:
         assert ar.status_code == 200
         body = ar.json()
         assert body["signature_verified"] is False
-        assert "structural form" in body["note"]
+        assert "structural test form" in body["note"]
         assert body["accepted_counter"] == 5
+
+    def test_attested_key_is_not_the_enrolled_key(self, full_env):
+        """THE double-key proof: the assertion signs with the
+        ATTESTED key (not the enrolled photo key). Under the
+        sprint-2 code this endpoint read the ENROLLED key - which
+        would have failed here and would fail on any real device.
+        With the fix it passes, proving verification uses the
+        chain-derived key."""
+        client, H, world, photo_key = full_env
+        kh = self._open_lane(client, H, world)
+
+        # the two keys are genuinely different
+        att_point = world["att_key"].public_key().public_bytes(
+            serialization.Encoding.X962,
+            serialization.PublicFormat.UncompressedPoint)
+        photo_point = photo_key.public_key().public_bytes(
+            serialization.Encoding.X962,
+            serialization.PublicFormat.UncompressedPoint)
+        assert att_point != photo_point
+
+        auth = bytes.fromhex(kh) + struct.pack(">I", 1)
+        client_data = b"{}"
+        sig = world["att_key"].sign(
+            auth + hashlib.sha256(client_data).digest(),
+            ec.ECDSA(hashes.SHA256()))
+        ar = client.post(
+            f"/api/v1/attest/{kh}/assertion", headers=H,
+            json={"environment": "production",
+                  "assertion_counter": 0,
+                  "authenticator_data_b64": base64.b64encode(
+                      auth).decode(),
+                  "client_data_b64": base64.b64encode(
+                      client_data).decode(),
+                  "signature_b64": base64.b64encode(
+                      sig).decode()})
+        assert ar.status_code == 200, ar.text
+        assert ar.json()["signature_verified"] is True
+
+    def test_photo_key_signature_is_rejected_for_assertions(
+            self, full_env):
+        """Signing the assertion with the ENROLLED photo key must
+        FAIL: that key never attested anything. This is the exact
+        production failure mode the sprint-2 fixture hid."""
+        client, H, world, photo_key = full_env
+        kh = self._open_lane(client, H, world)
+
+        auth = bytes.fromhex(kh) + struct.pack(">I", 1)
+        client_data = b"{}"
+        sig = photo_key.sign(          # WRONG key on purpose
+            auth + hashlib.sha256(client_data).digest(),
+            ec.ECDSA(hashes.SHA256()))
+        ar = client.post(
+            f"/api/v1/attest/{kh}/assertion", headers=H,
+            json={"environment": "production",
+                  "assertion_counter": 0,
+                  "authenticator_data_b64": base64.b64encode(
+                      auth).decode(),
+                  "client_data_b64": base64.b64encode(
+                      client_data).decode(),
+                  "signature_b64": base64.b64encode(
+                      sig).decode()})
+        assert ar.status_code == 409
+        assert ar.json()["detail"]["code"] == "signature_invalid"
+
+    def test_full_form_without_attestation_refused(self,
+                                                    full_env):
+        """No completed attestation -> the attested key is
+        unknowable (it exists only in the chain) -> refuse."""
+        client, H, world, photo_key = full_env
+        kh = world["key_hash"]
+        auth = bytes.fromhex(kh) + struct.pack(">I", 1)
+        client_data = b"{}"
+        sig = world["att_key"].sign(
+            auth + hashlib.sha256(client_data).digest(),
+            ec.ECDSA(hashes.SHA256()))
+        ar = client.post(
+            f"/api/v1/attest/{kh}/assertion", headers=H,
+            json={"environment": "production",
+                  "assertion_counter": 0,
+                  "authenticator_data_b64": base64.b64encode(
+                      auth).decode(),
+                  "client_data_b64": base64.b64encode(
+                      client_data).decode(),
+                  "signature_b64": base64.b64encode(
+                      sig).decode()})
+        assert ar.status_code == 409
+        assert ar.json()["detail"]["code"] == \
+            "attestation_not_validated"

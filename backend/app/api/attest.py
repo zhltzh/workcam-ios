@@ -42,7 +42,6 @@ from app.api.identity import require_caller
 from app.db import ApiError, db, utc_now
 from app.services import app_attest
 from app.services import attest_verification
-from app.services import device_identity
 from app.services.app_attest import (
     AppAttestError,
     AssertionCounterStore,
@@ -315,11 +314,13 @@ async def submit_full_attestation(key_hash: str,
         conn.execute(
             "INSERT OR REPLACE INTO mvp_attest_state "
             "(key_hash, attest_state, environment, created_at, "
-            "attestation_object_b64, verified_checks) "
-            "VALUES (?,?,?,?,?,?)",
+            "attestation_object_b64, verified_checks, "
+            "attested_key_pub_b64) "
+            "VALUES (?,?,?,?,?,?,?)",
             (kh, "server_checks_passed", body.environment,
              utc_now(), body.attestation_object_b64,
-             ",".join(result["steps"])))
+             ",".join(result["steps"]),
+             result.get("attested_key_pub_b64")))
     return FullAttestationResponse(
         key_hash=kh,
         attest_state="server_checks_passed",
@@ -338,7 +339,7 @@ async def submit_full_attestation(key_hash: str,
 async def accept_assertion(key_hash: str,
                            body: AssertionRequest,
                            request: Request):
-    token = require_caller(request)
+    require_caller(request)
     kh = _key_hash_checked(key_hash)
 
     signature_verified = False
@@ -376,21 +377,30 @@ async def accept_assertion(key_hash: str,
                            "authenticator data key id does not "
                            "match the requesting key hash")
         counter = parsed.counter
-        # verify under the ATTESTED key: the attested key IS the
-        # enrolled device key (the key-id binding was checked at
-        # attestation time).
-        pub_b64 = device_identity.public_key_for_token(token)
-        if pub_b64 is None:
-            raise ApiError(409, "attested_key_unavailable",
-                           "no enrolled public key for this token")
-        from cryptography.hazmat.primitives import serialization
+        # RC2-S01 DOUBLE-KEY FIX: assertions are signed by the
+        # DEDICATED App Attest key whose public key is exposed
+        # ONLY via the attestation chain - on real devices it is
+        # NEVER the enrolled photo-signing key. Verify under the
+        # ATTESTD key persisted at /attestation time (v18).
+        with db() as conn:
+            row = conn.execute(
+                "SELECT attested_key_pub_b64 FROM "
+                "mvp_attest_state WHERE key_hash = ?",
+                (kh,)).fetchone()
+        if row is None or not row["attested_key_pub_b64"]:
+            raise ApiError(409, "attestation_not_validated",
+                           "assertion verification requires a "
+                           "completed attestation (the attested "
+                           "key is only known via its chain)")
         from cryptography.hazmat.primitives.asymmetric import ec
         try:
             key = ec.EllipticCurvePublicKey.from_encoded_point(
-                ec.SECP256R1(), _b64.b64decode(pub_b64))
+                ec.SECP256R1(),
+                _b64.b64decode(row["attested_key_pub_b64"]))
         except Exception:
             raise ApiError(409, "attested_key_unusable",
-                           "enrolled public key cannot be loaded")
+                           "persisted attested key cannot be "
+                           "loaded")
         try:
             attest_verification.verify_assertion_signature(
                 auth_data=auth, client_data=client,
@@ -398,16 +408,31 @@ async def accept_assertion(key_hash: str,
         except attest_verification.VerificationError as e:
             raise ApiError(409, e.reason, e.detail or e.reason)
         signature_verified = True
+    else:
+        # S01.09 isolation: the counter-only structural form is a
+        # TEST path. Production must never be able to skip
+        # signature verification - refuse unless the explicit
+        # test-only gate is set.
+        import os
+        if not os.environ.get(
+                "WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS"):
+            raise ApiError(
+                409, "structural_assertions_disabled",
+                "the counter-only assertion form is a test path; "
+                "production assertions must carry "
+                "authenticator_data + client_data + signature "
+                "(set WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS "
+                "only in tests)")
 
     try:
         accepted = _counters.check_and_advance(kh, counter)
     except AppAttestError as e:
         raise ApiError(409, e.reason, str(e))
-    note = ("assertion signature verified; counter strictly "
-            "monotone" if signature_verified else
-            "counter accepted; strictly monotone per key "
-            "(structural form - real device sessions MUST send "
-            "the full signed form)")
+    note = ("assertion signature verified under the attested "
+            "key; counter strictly monotone"
+            if signature_verified else
+            "counter accepted (structural test form, gate set); "
+            "strictly monotone per key")
     return AssertionResponse(
         key_hash=kh,
         accepted_counter=accepted,

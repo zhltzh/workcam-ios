@@ -140,7 +140,13 @@ class TestComplete:
 
 
 class TestAssertion:
-    def test_counter_lane_opens_after_complete(self, env):
+    def test_counter_lane_opens_after_complete(self, env,
+                                               monkeypatch):
+        # RC2-S01.09: the counter-only form is a TEST path - the
+        # structural gate must be explicitly set (production
+        # default: refused)
+        monkeypatch.setenv(
+            "WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS", "1")
         client, H, kh = env
         ch = _challenge(client, H, kh)
         assert _complete(client, H, kh, ch).status_code == 200
@@ -163,7 +169,28 @@ class TestAssertion:
             "assertion_counter_rollback"
         assert post(2).status_code == 200
 
-    def test_assertion_without_attestation_refused(self, env):
+    def test_structural_form_refused_without_the_gate(self, env):
+        """S01.09 regression: no gate -> named refusal, even
+        AFTER a completed attestation (production can never skip
+        signature verification)."""
+        client, H, kh = env
+        ch = _challenge(client, H, kh)
+        assert _complete(client, H, kh, ch).status_code == 200
+        r = client.post(
+            f"/api/v1/attest/{kh}/assertion", headers=H,
+            json={"environment": "production",
+                  "assertion_counter": 1})
+        assert r.status_code == 409
+        assert r.json()["detail"]["code"] == \
+            "structural_assertions_disabled"
+
+    def test_assertion_without_attestation_refused(self, env,
+                                                    monkeypatch):
+        # counter-only form: gate set for THIS structural test;
+        # the refusal under test is the counter store's
+        # attestation_not_validated (no completed attestation)
+        monkeypatch.setenv(
+            "WORKCAM_ATTEST_ALLOW_STRUCTURAL_ASSERTIONS", "1")
         client, H, kh = env
         r = client.post(
             f"/api/v1/attest/{kh}/assertion", headers=H,
