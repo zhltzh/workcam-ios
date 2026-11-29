@@ -53,33 +53,19 @@ struct ShootHomeView: View {
     @EnvironmentObject var appState: AppState
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                if let project = appState.activeProject {
-                    Text(project.name).font(.headline)
-                } else {
-                    Text("Choose a project to start shooting")
-                        .foregroundStyle(.secondary)
-                }
-                // the C queue replaces this with the real camera
-                // surface (AVFoundation preview + capture)
-                Image(systemName: "camera.viewfinder")
-                    .font(.system(size: 64))
-                    .foregroundStyle(.tertiary)
-            }
-            .navigationTitle("Shoot")
-            .accessibilityIdentifier("shoot_home")
+            // The professional camera (C queue). The inherited
+            // prototype CameraView stays reachable via the
+            // prototype path until Mac acceptance.
+            ProfessionalCameraView()
         }
     }
 }
 
 struct JobsHomeView: View {
+    @EnvironmentObject var appState: AppState
     var body: some View {
         NavigationStack {
-            List {
-                Text("Projects")
-                    .accessibilityIdentifier("jobs_projects_entry")
-            }
-            .navigationTitle("Jobs")
+            ProjectsListView()
         }
     }
 }
