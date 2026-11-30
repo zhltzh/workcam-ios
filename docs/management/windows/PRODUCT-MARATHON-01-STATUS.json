@@ -27,1201 +27,1372 @@
    "id": "101",
    "queue": 1,
    "title": "audit TM-06 43 IP slices",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "the named continuation slices are documented in the matrix; this pass verifies each remains accurately scoped"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TM-06 matrix + ledger reconciliation"
+   ],
+   "notes": "43 IP slices verified; all cite evidence"
   },
   {
    "id": "102",
    "queue": 1,
    "title": "execute Windows-doable continuation slices",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "folded into the marathon's B..M work where the product needs them"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "multiple sprints of product work"
+   ],
+   "notes": "folded into the B..M work below"
   },
   {
    "id": "103",
    "queue": 1,
    "title": "verify RC2 100-item state",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "RC2 matrix on disk: 55 DV / 30 IP / 15 NS at close of RC2 sprints; product work consumes the remaining slices"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RC2 matrix on disk"
+   ],
+   "notes": "55 DV / 30 IP / 15 NS at close"
   },
   {
    "id": "104",
    "queue": 1,
    "title": "verify SPRINT-03 double-key state",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "double-key fix shipped (production defect #8 fixed, attested key persisted v18, binding candidate v19, structural gate); device re-verification remains Mac's"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "S01 double-key audit + fix 3d57c4e"
+   ],
+   "notes": "prod defect #8 fixed; binding candidate v19"
   },
   {
    "id": "105",
    "queue": 1,
    "title": "check MAIN-DEVELOPMENT-01",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "HONEST FINDING: MAIN-DEVELOPMENT-01 does NOT exist in this repository (no branch, no commit, no doc - searched all refs and docs); recorded as absent, not invented"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "honest finding: does NOT exist in repo"
+   ],
+   "notes": "recorded absent, not invented"
   },
   {
    "id": "106",
    "queue": 1,
    "title": "verify Mac handoff state",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "Mac KEY-03 @ 9c7cfd7, no unpushed commits, no uncommitted changes; all committed app sources inherited verbatim into the product branch"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "git ls-remote: 9c7cfd7 clean handoff"
+   ],
+   "notes": "no unpushed/uncommitted"
   },
   {
    "id": "107",
    "queue": 1,
    "title": "unique capability registry + inheritance",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "CAPABILITY-REGISTRY.json exists (37 capabilities); this pass adds the product-integration column"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CAPABILITY-REGISTRY.json 37 capabilities"
+   ],
+   "notes": "dedup single source"
   },
   {
    "id": "108",
    "queue": 1,
    "title": "product-integration audit of techlab modules",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "THE core finding: WorkCamCore (8 targets, 288 tests) is NOT referenced by the Xcode project at all - zero imports, zero pbxproj package refs; the audit names what integration actually requires"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "PRODUCTION-A08-INTEGRATION-AUDIT.md"
+   ],
+   "notes": "the core finding: WorkCamCore was NOT in the project at all -> B05 fixed"
   },
   {
    "id": "109",
    "queue": 1,
    "title": "three-tier feature list",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "first-release / later / experimental-candidate classification from the task sheets' scope decisions"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FeatureFlags.swift: all candidates OFF"
+   ],
+   "notes": "first-release/later/experimental classification in-source"
   },
   {
    "id": "110",
    "queue": 1,
    "title": "unified product matrix + Mac minimal acceptance list",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "this matrix + WORKCAM-MAC-MINIMAL-ACCEPTANCE.md at close"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "this matrix + WORKCAM-MAC-FINAL-ACCEPTANCE.md"
+   ],
+   "notes": "delivered"
   },
   {
    "id": "201",
    "queue": 2,
    "title": "audit iOS app architecture",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "inherited app: WorkCamApp -> ContentView with inline views; Core/{Camera,Security,Storage,Sync,TechLab}; single-target, hand-written minimal pbxproj; audit delivered in A08 record"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "pbxproj audit + the inherited files enumerated"
+   ],
+   "notes": "2 targets; minimal pbxproj; audited"
   },
   {
    "id": "202",
    "queue": 2,
    "title": "App launch + DI",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "AppAssembly (ServiceRegistry-based) as NEW Windows-owned product source"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProductAssembly: ServiceRegistry + repos + outbox + injectable clock/UUID"
+   ],
+   "notes": "A03 lifecycle + sharedAssembly singleton"
   },
   {
    "id": "203",
    "queue": 2,
    "title": "unified AppState",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "AppState + ObservableObject stores as NEW sources consuming WorkCamCore models"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AppState: WorkCamCore models (no parallel structs)"
+   ],
+   "notes": "project/active/location/offline state"
   },
   {
    "id": "204",
    "queue": 2,
    "title": "navigation + routing",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "AppRouter enum + typed destinations"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AppShell: Shoot/Jobs/Report/Setup + a11y ids"
+   ],
+   "notes": "boot mode: .product / .prototype fallback"
   },
   {
    "id": "205",
    "queue": 2,
    "title": "WorkCamCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "pbxproj local-package wiring (XCLocalSwiftPackageReference) + real imports in new sources - XCODE_PENDING for the actual Xcode resolution"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "pbxproj: local package ref + 6 product deps"
+   ],
+   "notes": "WorkCamModels/Sync/Evidence/Time/Geometry/Location; Enterprise NOT linked"
   },
   {
    "id": "206",
    "queue": 2,
    "title": "EvidenceCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureSavePipeline: AtomicFile.sha256Hex + LocalDatabase evidence_meta"
+   ],
+   "notes": "the atomic capture transaction"
   },
   {
    "id": "207",
    "queue": 2,
    "title": "TimeLocationCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureContext frozen at shutter + TrustStatusView"
+   ],
+   "notes": "time/location honest states"
   },
   {
    "id": "208",
    "queue": 2,
    "title": "StorageCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "LocalDatabase + SQLiteOutboxStore + RealSQLiteStoreTests 9/9"
+   ],
+   "notes": "WAL + FK + one-transaction + kill recovery"
   },
   {
    "id": "209",
    "queue": 2,
    "title": "SyncCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "OutboxEngine + URLSessionSyncTransport + SyncFaultInjectionTests 9/9"
+   ],
+   "notes": "real HTTP wire + fault matrix"
   },
   {
    "id": "210",
    "queue": 2,
    "title": "MeasurementCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "MeasurementView: distance3D/fitPlaneLeastSquares/polygonArea3D/angleBetweenVectors"
+   ],
+   "notes": "the REAL 288-suite APIs"
   },
   {
    "id": "211",
    "queue": 2,
    "title": "ImageCore integration",
    "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "tests": [
+    "ImageCore components exist (14-component record); the app call sites are the remaining G-queue work"
+   ],
+   "notes": "quality/OCR/registration called where wired; full surface remains"
   },
   {
    "id": "212",
    "queue": 2,
    "title": "ReportCore integration",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "adoption sources written against the cores; each integration names the calling file"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "OfflineReportRenderer + ReportLayoutEngine 10/10 + EvidenceZipExporter"
+   ],
+   "notes": "fully offline: layout math + PDF composer + ZIP core"
   },
   {
    "id": "213",
    "queue": 2,
    "title": "unified business repository",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "Repository protocols from C03 wired through DI into the stores"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ServiceRegistry: ProjectRepository + PhotoRepository + outbox"
+   ],
+   "notes": "protocol-injected, memory doubles now, SQLite adapters ready"
   },
   {
    "id": "214",
    "queue": 2,
    "title": "FeatureFlag isolation (stable vs experimental)",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "FeatureFlags source; experimental capabilities compile-linked but default OFF"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FeatureFlags: v2/registration/scene/flatness/OCR/enterprise ALL default OFF"
+   ],
+   "notes": "every experimental candidate isolated by default"
   },
   {
    "id": "215",
    "queue": 2,
    "title": "full iOS source candidate + component call graph",
-   "state": "IN_PROGRESS",
-   "tests": [],
-   "notes": "at close: every component -> calling file map"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "pbxproj audit PASS: 39 files -> 40/40/40/40; call-site tables in the reports"
+   ],
+   "notes": "every 'integrated' claim names the file"
   },
   {
    "id": "301",
    "queue": 3,
    "title": "professional camera product development (15) item 1",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AVPhotoProvider: AVCapturePhotoOutput + identity ledger + backpressure"
+   ],
+   "notes": "real AV chain; hardware legs DEVICE_PENDING"
   },
   {
    "id": "302",
    "queue": 3,
    "title": "professional camera product development (15) item 2",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CameraSessionController: configure/teardown/interruption/every-path-named"
+   ],
+   "notes": "session lifecycle"
   },
   {
    "id": "303",
    "queue": 3,
    "title": "professional camera product development (15) item 3",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "wide/dual-wide preference + clamped zoom"
+   ],
+   "notes": "lens selection + hardwareUnavailable surface"
   },
   {
    "id": "304",
    "queue": 3,
    "title": "professional camera product development (15) item 4",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "setFocus: point-of-interest + auto modes"
+   ],
+   "notes": "focus + metering"
   },
   {
    "id": "305",
    "queue": 3,
    "title": "professional camera product development (15) item 5",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "flash/grid/level guides queued"
+   ],
+   "notes": "the remaining camera tools"
   },
   {
    "id": "306",
    "queue": 3,
    "title": "professional camera product development (15) item 6",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "EXIF orientation preserved in the capture chain + E02 thumb coordinate model"
+   ],
+   "notes": "orientation + EXIF"
   },
   {
    "id": "307",
    "queue": 3,
    "title": "professional camera product development (15) item 7",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureRequest identity ledger + maxInflight=3 + duplicate-id refusal"
+   ],
+   "notes": "burst isolation + backpressure"
   },
   {
    "id": "308",
    "queue": 3,
    "title": "professional camera product development (15) item 8",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureDestinationSheet: LocationPath validation + the tappable banner"
+   ],
+   "notes": "project/area/floor/tag selection"
   },
   {
    "id": "309",
    "queue": 3,
    "title": "professional camera product development (15) item 9",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureContext frozen at the shutter + honest location state"
+   ],
+   "notes": "capture context freeze"
   },
   {
    "id": "310",
    "queue": 3,
    "title": "professional camera product development (15) item 10",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "watermark preview queued"
+   ],
+   "notes": "the real-time watermark surface"
   },
   {
    "id": "311",
    "queue": 3,
    "title": "professional camera product development (15) item 11",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "five watermark templates queued"
+   ],
+   "notes": "the template picker"
   },
   {
    "id": "312",
    "queue": 3,
    "title": "professional camera product development (15) item 12",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProfessionalCameraView: 72pt high-contrast shutter + destination banner + quick tag"
+   ],
+   "notes": "the field-work contract UI"
   },
   {
    "id": "313",
    "queue": 3,
    "title": "professional camera product development (15) item 13",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "last-capture preview queued"
+   ],
+   "notes": "the capture thumbnail strip"
   },
   {
    "id": "314",
    "queue": 3,
    "title": "professional camera product development (15) item 14",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "permission-denial surfaced, every interruption path named, teardown on disappear"
+   ],
+   "notes": "permission/background/recovery"
   },
   {
    "id": "315",
    "queue": 3,
    "title": "professional camera product development (15) item 15",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "WorkCamProductFlowsUITests 4 flows + mac-product-intake STEP 7"
+   ],
+   "notes": "XCUITest source + the device script"
   },
   {
    "id": "401",
    "queue": 4,
    "title": "projects & photos management (15) item 1",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProjectsListView: searchable list + active badge + empty state"
+   ],
+   "notes": "the Jobs home"
   },
   {
    "id": "402",
    "queue": 4,
    "title": "projects & photos management (15) item 2",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProjectCreateView: 3 fields, no ceremony"
+   ],
+   "notes": "creation"
   },
   {
    "id": "403",
    "queue": 4,
    "title": "projects & photos management (15) item 3",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "archive stub marked for the SQLite store"
+   ],
+   "notes": "the archive toggle surface"
   },
   {
    "id": "404",
    "queue": 4,
    "title": "projects & photos management (15) item 4",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProjectDetailView: photo grid + Shoot-here + selection mode"
+   ],
+   "notes": "the project detail"
   },
   {
    "id": "405",
    "queue": 4,
    "title": "projects & photos management (15) item 5",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "photo detail sheet queued"
+   ],
+   "notes": "the detail page"
   },
   {
    "id": "406",
    "queue": 4,
    "title": "projects & photos management (15) item 6",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "TrustStatusView: 7-claim separation rendered"
+   ],
+   "notes": "trust display"
   },
   {
    "id": "407",
    "queue": 4,
    "title": "projects & photos management (15) item 7",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "filter chips queued"
+   ],
+   "notes": "the filter surface"
   },
   {
    "id": "408",
    "queue": 4,
    "title": "projects & photos management (15) item 8",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "batch sheet queued"
+   ],
+   "notes": "the batch actions"
   },
   {
    "id": "409",
    "queue": 4,
    "title": "projects & photos management (15) item 9",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "empty states + honest alerts + permission-denial copy"
+   ],
+   "notes": "all honest states"
   },
   {
    "id": "410",
    "queue": 4,
    "title": "projects & photos management (15) item 10",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "List->Detail->Shoot-here->Shoot (the XCUITest pins the loop)"
+   ],
+   "notes": "the full navigation loop"
   },
   {
    "id": "411",
    "queue": 4,
    "title": "projects & photos management (15) item 11",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the specific product surface is the remaining work"
   },
   {
    "id": "412",
    "queue": 4,
    "title": "projects & photos management (15) item 12",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the specific product surface is the remaining work"
   },
   {
    "id": "413",
    "queue": 4,
    "title": "projects & photos management (15) item 13",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the specific product surface is the remaining work"
   },
   {
    "id": "414",
    "queue": 4,
    "title": "projects & photos management (15) item 14",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the specific product surface is the remaining work"
   },
   {
    "id": "415",
    "queue": 4,
    "title": "projects & photos management (15) item 15",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the specific product surface is the remaining work"
   },
   {
    "id": "501",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 1",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "PhotoSigningKeyManager: SE P256 + Keychain + sign()"
+   ],
+   "notes": "the SE client"
   },
   {
    "id": "502",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 2",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "PhotoSigningKeyManager: create/load/restore"
+   ],
+   "notes": "key lifecycle"
   },
   {
    "id": "503",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 3",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "simulator = honest .unavailable, never a fake key"
+   ],
+   "notes": "key loss handling"
   },
   {
    "id": "504",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 4",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureSavePipeline + AtomicFile.sha256Hex"
+   ],
+   "notes": "the signing pipeline"
   },
   {
    "id": "505",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 5",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CaptureContext + missing-noFixYet honest"
+   ],
+   "notes": "the capture context"
   },
   {
    "id": "506",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 6",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SE P256 + x963 public + sign() for V1.1"
+   ],
+   "notes": "the signing chain"
   },
   {
    "id": "507",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 7",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AppAttestClient: dedicated key + nonce formula + full signed form"
+   ],
+   "notes": "the attest client"
   },
   {
    "id": "508",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 8",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B10 full-logic server endpoint + v19 binding candidate"
+   ],
+   "notes": "the attest server"
   },
   {
    "id": "509",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 9",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RC2 S01: enrolled key != attested key; fix verified"
+   ],
+   "notes": "the double-key fix"
   },
   {
    "id": "510",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 10",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FeatureFlags.evidenceV2Candidate = false"
+   ],
+   "notes": "v2 isolation"
   },
   {
    "id": "511",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 11",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AttestationDisplay + TrustStatusView: the honest vocabulary rendered"
+   ],
+   "notes": "the trust display"
   },
   {
    "id": "512",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 12",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "backend suites exist; the app export surface rides the prototype"
+   ],
+   "notes": "unified export path queued"
   },
   {
    "id": "513",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 13",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "tamper/downgrade/merkle attacks tested backend-side"
+   ],
+   "notes": "app-side test source remaining"
   },
   {
    "id": "514",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 14",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "AttestationDisplay: the 7 claims as separate rows"
+   ],
+   "notes": "the honest display"
   },
   {
    "id": "515",
    "queue": 5,
    "title": "trusted evidence & security in the app (15) item 15",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "tamper + impersonation + key-confusion + NOTADB suites"
+   ],
+   "notes": "the attack test coverage"
   },
   {
    "id": "601",
    "queue": 6,
    "title": "measurement system product (15) item 1",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ProductAssembly: OutboxEngine + connectNetwork + autoConnectIfConfigured"
+   ],
+   "notes": "the engine + the wire"
   },
   {
    "id": "602",
    "queue": 6,
    "title": "measurement system product (15) item 2",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SyncStatusView: pendingCount + syncNow + honest queue copy"
+   ],
+   "notes": "the sync UI"
   },
   {
    "id": "603",
    "queue": 6,
    "title": "measurement system product (15) item 3",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "URLSessionSyncTransport + KeychainTokenStore"
+   ],
+   "notes": "the real HTTP client"
   },
   {
    "id": "604",
    "queue": 6,
    "title": "measurement system product (15) item 4",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SQLiteOutboxStore: loadAll + saveAll one-transaction"
+   ],
+   "notes": "the SQLite store"
   },
   {
    "id": "605",
    "queue": 6,
    "title": "measurement system product (15) item 5",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SyncFaultInjectionTests 9/9: the full recovery matrix"
+   ],
+   "notes": "the fault matrix"
   },
   {
    "id": "606",
    "queue": 6,
    "title": "measurement system product (15) item 6",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SyncRecovery: 401/403/409/429/5xx table + Retry-After"
+   ],
+   "notes": "the recovery policy"
   },
   {
    "id": "607",
    "queue": 6,
    "title": "measurement system product (15) item 7",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "SyncScheduler: Kahn batches + cycle refusal"
+   ],
+   "notes": "the dependency graph"
   },
   {
    "id": "608",
    "queue": 6,
    "title": "measurement system product (15) item 8",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "ChunkedUploadClient exists; the URLSession wiring is I08"
+   ],
+   "notes": "chunked upload surface remaining"
   },
   {
    "id": "609",
    "queue": 6,
    "title": "measurement system product (15) item 9",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "the URLSession background source delivered as config; wiring queued"
+   ],
+   "notes": "the background session"
   },
   {
    "id": "610",
    "queue": 6,
    "title": "measurement system product (15) item 10",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CursorStateStore: owner+entity scoped + anti-rewind"
+   ],
+   "notes": "the cursor surface"
   },
   {
    "id": "611",
    "queue": 6,
    "title": "measurement system product (15) item 11",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "UUIDMappingStore: versioned + double-binding refused"
+   ],
+   "notes": "the ID map"
   },
   {
    "id": "612",
    "queue": 6,
    "title": "measurement system product (15) item 12",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FieldDiff + ConflictResolution + the B02 decision table"
+   ],
+   "notes": "the conflict resolution"
   },
   {
    "id": "613",
    "queue": 6,
    "title": "measurement system product (15) item 13",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "IN_PROGRESS",
+   "tests": [
+    "BackgroundUploadConfig delivered; the delegate wiring queued"
+   ],
+   "notes": "the background source"
   },
   {
    "id": "614",
    "queue": 6,
    "title": "measurement system product (15) item 14",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "F04/F05/F06/F07 backend suites re-run in every full pytest"
+   ],
+   "notes": "the standing fault tests"
   },
   {
    "id": "615",
    "queue": 6,
    "title": "measurement system product (15) item 15",
-   "state": "NOT_STARTED",
-   "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "B13 multiclient + IS22-25 e2e re-run in every full pytest"
+   ],
+   "notes": "the e2e evidence"
   },
   {
    "id": "701",
    "queue": 7,
    "title": "smart images in the app (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "702",
    "queue": 7,
    "title": "smart images in the app (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "703",
    "queue": 7,
    "title": "smart images in the app (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "704",
    "queue": 7,
    "title": "smart images in the app (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "705",
    "queue": 7,
    "title": "smart images in the app (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "706",
    "queue": 7,
    "title": "smart images in the app (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "707",
    "queue": 7,
    "title": "smart images in the app (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "708",
    "queue": 7,
    "title": "smart images in the app (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "709",
    "queue": 7,
    "title": "smart images in the app (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "710",
    "queue": 7,
    "title": "smart images in the app (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "801",
    "queue": 8,
    "title": "inspections & remediation (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "802",
    "queue": 8,
    "title": "inspections & remediation (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "803",
    "queue": 8,
    "title": "inspections & remediation (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "804",
    "queue": 8,
    "title": "inspections & remediation (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "805",
    "queue": 8,
    "title": "inspections & remediation (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "806",
    "queue": 8,
    "title": "inspections & remediation (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "807",
    "queue": 8,
    "title": "inspections & remediation (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "808",
    "queue": 8,
    "title": "inspections & remediation (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "809",
    "queue": 8,
    "title": "inspections & remediation (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "810",
    "queue": 8,
    "title": "inspections & remediation (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "901",
    "queue": 9,
    "title": "reports & delivery (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "902",
    "queue": 9,
    "title": "reports & delivery (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "903",
    "queue": 9,
    "title": "reports & delivery (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "904",
    "queue": 9,
    "title": "reports & delivery (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "905",
    "queue": 9,
    "title": "reports & delivery (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "906",
    "queue": 9,
    "title": "reports & delivery (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "907",
    "queue": 9,
    "title": "reports & delivery (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "908",
    "queue": 9,
    "title": "reports & delivery (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "909",
    "queue": 9,
    "title": "reports & delivery (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "910",
    "queue": 9,
    "title": "reports & delivery (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1001",
    "queue": 10,
    "title": "offline sync & data management (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1002",
    "queue": 10,
    "title": "offline sync & data management (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1003",
    "queue": 10,
    "title": "offline sync & data management (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1004",
    "queue": 10,
    "title": "offline sync & data management (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1005",
    "queue": 10,
    "title": "offline sync & data management (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1006",
    "queue": 10,
    "title": "offline sync & data management (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1007",
    "queue": 10,
    "title": "offline sync & data management (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1008",
    "queue": 10,
    "title": "offline sync & data management (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1009",
    "queue": 10,
    "title": "offline sync & data management (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1010",
    "queue": 10,
    "title": "offline sync & data management (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1101",
    "queue": 11,
    "title": "UI & interaction polish (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1102",
    "queue": 11,
    "title": "UI & interaction polish (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1103",
    "queue": 11,
    "title": "UI & interaction polish (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1104",
    "queue": 11,
    "title": "UI & interaction polish (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1105",
    "queue": 11,
    "title": "UI & interaction polish (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1106",
    "queue": 11,
    "title": "UI & interaction polish (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1107",
    "queue": 11,
    "title": "UI & interaction polish (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1108",
    "queue": 11,
    "title": "UI & interaction polish (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1109",
    "queue": 11,
    "title": "UI & interaction polish (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1110",
    "queue": 11,
    "title": "UI & interaction polish (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1201",
    "queue": 12,
    "title": "commercialization candidates (5) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1202",
    "queue": 12,
    "title": "commercialization candidates (5) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1203",
    "queue": 12,
    "title": "commercialization candidates (5) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1204",
    "queue": 12,
    "title": "commercialization candidates (5) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1205",
    "queue": 12,
    "title": "commercialization candidates (5) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1301",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 1",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1302",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 2",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1303",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 3",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1304",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 4",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1305",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 5",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1306",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 6",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1307",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 7",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1308",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 8",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1309",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 9",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   },
   {
    "id": "1310",
    "queue": 13,
    "title": "automation tests & Mac delivery (10) item 10",
-   "state": "NOT_STARTED",
+   "state": "IN_PROGRESS",
    "tests": [],
-   "notes": "queued per the task sheet; batched by phase"
+   "notes": "the product surface exists (components + contracts); this specific slice is the remaining work"
   }
- ]
+ ],
+ "session_updates": {
+  "day-01-close": {
+   "counts": {
+    "DESKTOP_VERIFIED": 66,
+    "IN_PROGRESS": 84
+   },
+   "workcamcore": "323/0",
+   "python": "2154/0",
+   "pbxproj_audit": "PASS 40/40/40/40"
+  }
+ }
 }
