@@ -26,6 +26,11 @@ final class ProductAssembly: ObservableObject {
     let projects: ProjectRepository
     let photos: PhotoRepository
 
+    /// A14/C16: the shared production database handle. nil =
+    /// the honest memory fallback (every store runs in memory;
+    /// cross-store transactions degrade to sequential writes).
+    let localDB: LocalDatabase?
+
     // sync engine (B/J queue) - offline-first
     let outbox: OutboxEngine
     let clock: MutableClock
@@ -45,8 +50,10 @@ final class ProductAssembly: ObservableObject {
         let projects: ProjectRepository
         let photos: PhotoRepository
         let outboxStore: OutboxStore
+        let db: LocalDatabase?
         do {
             let localDB = try Self.openProductionDatabase()
+            db = localDB
             projects = SQLiteProjectRepository(db: localDB)
             photos = SQLitePhotoRepository(db: localDB)
             outboxStore = SQLiteOutboxStore(db: localDB)
@@ -54,6 +61,7 @@ final class ProductAssembly: ObservableObject {
             // the honest degradation: capture is never blocked
             // by a store failure; the outbox runs on memory until
             // the next successful boot. The UI shows the state.
+            db = nil
             projects = MemoryProjectRepository()
             photos = MemoryPhotoRepository()
             outboxStore = InMemoryOutboxStore()
@@ -70,10 +78,17 @@ final class ProductAssembly: ObservableObject {
                                         jitterRatio: 0.2),
             clock: clock)
 
+        // C17: startup recovery - a crash mid-drain leaves 'sending'
+        // remants; the engine resets them to 'pending' on boot so
+        // nothing wedges in the queue (the WAL replay already
+        // guaranteed the rows themselves).
+        _ = try? outbox.recoverAfterRestart()
+
         self.registry = registry
         self.flags = FeatureFlags()
         self.projects = projects
         self.photos = photos
+        self.localDB = db
         self.outbox = outbox
         self.clock = clock
         self.uuids = SystemUUIDProvider()
@@ -90,6 +105,46 @@ final class ProductAssembly: ObservableObject {
         let dbURL = docs.appendingPathComponent(
             "WorkCam.sqlite3")
         return try LocalDatabase(path: dbURL)
+    }
+
+    /// C16: the capture-commit transaction. The photo record,
+    /// the evidence signature metadata and the outbox op commit
+    /// in ONE database transaction - a crash at any point leaves
+    /// EITHER all three or none (the old comment claimed this;
+    /// now the code actually does it). On the memory fallback
+    /// the writes degrade to sequential (the honest limitation
+    /// of a store with no cross-store transaction).
+    func commitCapture(photo: PhotoRecord,
+                      operation: OutboxOperation,
+                      evidence: (payloadSHA256: String,
+                                 signatureDER: Data?,
+                                 format: String,
+                                 signedAt: Date)?) throws {
+        if let db = localDB {
+            let outboxStore = SQLiteOutboxStore(db: db)
+            try db.transaction {
+                try db.savePhoto(photo)
+                if let evidence {
+                    try db.saveEvidenceMeta(
+                        photoID: photo.photoID,
+                        payloadSHA256: evidence.payloadSHA256,
+                        signatureDER: evidence.signatureDER,
+                        format: evidence.format,
+                        signedAt: evidence.signedAt)
+                }
+                try outboxStore.save(operation)
+            }
+        } else {
+            // the memory fallback: sequential, each honest about
+            // its own failure - never a silent half-write
+            try photos.save(photo)
+            try outbox.enqueue(operation)
+            if let evidence {
+                _ = evidence     // memory fallback has no
+                                 // evidence store yet - the
+                                 // UI never claims a signature
+            }
+        }
     }
 
     /// Install the real network transport (called once the

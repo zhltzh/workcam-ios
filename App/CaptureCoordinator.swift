@@ -51,10 +51,17 @@ final class CaptureCoordinator {
     /// already exist in local storage. The ACTIVE PROJECT is a
     /// parameter (AppState passes it) so this file stays
     /// testable without UI coupling.
+    ///
+    /// C16: the photo record + the evidence metadata + the
+    /// outbox op commit in ONE database transaction. The old
+    /// version wrote the photo row and the op as two independent
+    /// writes and DROPPED the signature (the evidence chain was
+    /// silently broken) - both are fixed here.
     func completeCapture(
             context: CaptureContext,
             activeProject: ProjectRecord,
-            signatureDER: Data?) throws
+            signatureDER: Data?,
+            payloadSHA256: String? = nil) throws
             -> CaptureTransactionResult {
         try context.validateForSigning()
 
@@ -68,6 +75,7 @@ final class CaptureCoordinator {
         let record = PhotoRecord(
             photoID: photoID,
             projectID: activeProject.projectID,
+            originalSHA256: payloadSHA256,
             originalFilename: "photo-\(photoID).jpg",
             mimeType: "image/jpeg",
             byteSize: 0,          // set by the capture pipeline
@@ -75,7 +83,6 @@ final class CaptureCoordinator {
             hasOriginalOnDisk: true,
             isBound: false,
             createdAt: Date())
-        try assembly.photos.save(record)
 
         // the sync operation: queued offline, drains on reconnect
         let locationState: String
@@ -90,13 +97,32 @@ final class CaptureCoordinator {
          "captured_at":"\#(ISO8601DateFormatter().string(from: context.sampleTime))",
          "location_state":"\#(locationState)"}
         """#
-        try assembly.outbox.enqueue(OutboxOperation(
+        let operation = OutboxOperation(
             operationID: operationID,
             op: "photo_register",
             payloadJSON: payload,
-            dependsOn: []))
+            dependsOn: [])
 
-        _ = signatureDER // the signature rides the evidence store
+        // C16: the evidence tuple rides the SAME transaction.
+        // An unsigned capture (no SE on simulator, no manager)
+        // passes nil - the row honestly has NO signature format
+        // claim, and the UI's trust rows show the absence.
+        let evidence: (payloadSHA256: String,
+                       signatureDER: Data?,
+                       format: String,
+                       signedAt: Date)?
+        if let signatureDER, let payloadSHA256 {
+            evidence = (payloadSHA256, signatureDER,
+                       "WorkCam-Sig-v1.1", Date())
+        } else {
+            evidence = nil
+        }
+
+        try assembly.commitCapture(
+            photo: record,
+            operation: operation,
+            evidence: evidence)
+
         return CaptureTransactionResult(
             photoID: photoID,
             projectID: activeProject.projectID,

@@ -209,6 +209,64 @@ final class LocalDatabase {
         }
     }
 
+    // MARK: - C19: backup, restore, integrity
+
+    /// The online backup: sqlite3_backup copies the live
+    /// database (readers/writers keep running) to a NEW file.
+    /// The backup is a standalone, complete database - restoring
+    /// is copying it back over a CLOSED main file.
+    func backup(to url: URL) throws {
+        var target: OpaquePointer?
+        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
+            | SQLITE_OPEN_FULLMUTEX
+        guard sqlite3_open_v2(url.path, &target, flags, nil)
+                == SQLITE_OK else {
+            sqlite3_close(target)
+            throw LocalDBError.openFailed(
+                code: sqlite3_errcode(target))
+        }
+        defer { sqlite3_close(target) }
+        guard let backup = sqlite3_backup_init(
+            target, "main", db, "main") else {
+            throw LocalDBError.saveFailed(
+                code: sqlite3_errcode(target), sql: "backup_init")
+        }
+        // -1 = copy ALL pages in one step (the local file is
+        // small; no chunked loop needed)
+        if sqlite3_backup_step(backup, -1) != SQLITE_DONE {
+            _ = sqlite3_backup_finish(backup)
+            throw LocalDBError.saveFailed(
+                code: sqlite3_errcode(target), sql: "backup_step")
+        }
+        guard sqlite3_backup_finish(backup) == SQLITE_OK else {
+            throw LocalDBError.saveFailed(
+                code: sqlite3_errcode(target), sql: "backup_finish")
+        }
+    }
+
+    /// PRAGMA quick_check - SQLite's own integrity verdict.
+    /// true == every page and row readable and consistent.
+    func integrityCheck() -> Bool {
+        var out: [String] = []
+        do {
+            try query("PRAGMA quick_check;") { stmt in
+                sqlite3_column_text(stmt, 0).map {
+                    out.append(String(cString: $0)) }
+                return true
+            }
+        } catch {
+            return false
+        }
+        return out.first == "ok"
+    }
+
+    /// C17: after a hard kill, the (WAL) journal replays on open;
+    /// this probe verifies the post-open state BEFORE any UI
+    /// claims data safety. Returns the quick_check verdict.
+    func verifyAfterRestart() -> Bool {
+        integrityCheck()
+    }
+
     // MARK: - repositories (B03..B15)
 
     func saveProject(_ p: ProjectRecord) throws {

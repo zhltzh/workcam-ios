@@ -53,6 +53,14 @@ func w_column_text(_ stmt: OpaquePointer?, _ col: Int32) -> UnsafePointer<UInt8>
 func w_column_int64(_ stmt: OpaquePointer?, _ col: Int32) -> Int64
 @_silgen_name("sqlite3_column_double")
 func w_column_double(_ stmt: OpaquePointer?, _ col: Int32) -> Double
+@_silgen_name("sqlite3_backup_init")
+func w_backup_init(_ dst: OpaquePointer?, _ dstName: UnsafePointer<CChar>,
+                   _ src: OpaquePointer?, _ srcName: UnsafePointer<CChar>)
+    -> OpaquePointer?
+@_silgen_name("sqlite3_backup_step")
+func w_backup_step(_ backup: OpaquePointer?, _ nPage: Int32) -> Int32
+@_silgen_name("sqlite3_backup_finish")
+func w_backup_finish(_ backup: OpaquePointer?) -> Int32
 
 let OK: Int32 = 0
 let ROW: Int32 = 100
@@ -485,5 +493,59 @@ final class RealSQLiteStoreTests: XCTestCase {
                             &stmt, nil)
         XCTAssertEqual(src, 26,    // SQLITE_NOTADB - the honest refusal
             "the corruption must surface as NOTADB (26)")
+    }
+
+    // 10. C19: the REAL backup API - the live database copies to
+    // a standalone file (independent, complete); quick_check
+    // passes on both; every row survives.
+    func test_backup_api_produces_a_standalone_complete_copy() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p2','Q',2,2);")
+
+        // quick_check on the live file
+        var stmt = prepare("PRAGMA quick_check;")
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "ok")
+        _ = w_finalize(stmt!)
+
+        // the backup
+        let backupURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent(
+                "wcam-backup-\(UUID().uuidString).db")
+        defer { try? FileManager.default.removeItem(at: backupURL) }
+        var dst: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((backupURL.path as NSString).utf8String!, &dst,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        defer { _ = w_close(dst) }
+
+        let backup = w_backup_init(dst, "main", db, "main")
+        XCTAssertNotNil(backup)
+        // 101 = SQLITE_DONE on the full-copy step (-1 = all pages)
+        XCTAssertEqual(w_backup_step(backup, -1), 101)
+        XCTAssertEqual(w_backup_finish(backup), OK)
+
+        // the COPY is a standalone database with every row
+        var check = prepare(on: dst!, "SELECT COUNT(*) FROM projects;")
+        XCTAssertEqual(w_step(check!), ROW)
+        XCTAssertEqual(w_column_int64(check!, 0), 2)
+        _ = w_finalize(check!)
+        check = prepare(on: dst!, "PRAGMA quick_check;")
+        XCTAssertEqual(w_step(check!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(check!, 0)!),
+                       "ok")
+        _ = w_finalize(check!)
+    }
+
+    /// A prepare against a DIFFERENT connection (the backup copy).
+    private func prepare(on other: OpaquePointer?,
+                         _ sql: String) -> OpaquePointer? {
+        var stmt: OpaquePointer? = nil
+        let rc = w_prepare(other, (sql as NSString).utf8String!, -1,
+                           &stmt, nil)
+        if rc != OK { XCTFail("prepare on copy failed") }
+        return stmt
     }
 }

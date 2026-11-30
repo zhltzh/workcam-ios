@@ -72,14 +72,17 @@ final class CaptureSavePipeline {
             }
 
             // 4. the capture transaction: photo record + the
-            //    outbox op (offline-first). THE UI-visible state
-            //    comes from THIS commit, not from the file write.
+            //    outbox op (offline-first) + the evidence
+            //    metadata - ONE database transaction (C16; the
+            //    UI-visible state comes from THIS commit, not
+            //    from the file write).
             let coordinator = CaptureCoordinator(
                 assembly: assembly)
             let result = try coordinator.completeCapture(
                 context: context,
                 activeProject: activeProject,
-                signatureDER: signatureDER)
+                signatureDER: signatureDER,
+                payloadSHA256: digest)
 
             _ = url   // the store path is digest-addressed
             return .saved(photoID: result.photoID)

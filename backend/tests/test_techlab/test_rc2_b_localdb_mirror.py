@@ -325,6 +325,40 @@ class TestTransactionAtomicity:
         ).fetchone()[0]
         assert n == 1
 
+    def test_c19_backup_produces_standalone_complete_copy(
+            self, tmp_path):
+        """C19: the backup API copies the live database to a
+        standalone file; every row + integrity survive (the
+        Python twin of RealSQLiteStoreTests #10)."""
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        self._seed(conn)
+        conn.execute(
+            "INSERT INTO photos (photo_id, project_id, "
+            "original_sha256, original_filename, mime_type, "
+            "byte_size, created_at) VALUES "
+            "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
+        conn.commit()
+
+        backup_path = tmp_path / "workcam-backup.sqlite3"
+        dst = sqlite3.connect(backup_path)
+        conn.backup(dst)          # the same backup API the Swift
+        dst.close()               # LocalDatabase.backup() wraps
+
+        # the copy is standalone and complete
+        verify = sqlite3.connect(backup_path)
+        assert verify.execute(
+            "PRAGMA quick_check;").fetchone()[0] == "ok"
+        assert verify.execute(
+            "SELECT COUNT(*) FROM projects").fetchone()[0] == 1
+        assert verify.execute(
+            "SELECT COUNT(*) FROM photos").fetchone()[0] == 1
+        # the v2 state column survives the backup
+        assert verify.execute(
+            "SELECT state FROM photos WHERE photo_id='ph1'"
+        ).fetchone()[0] == "active"
+        verify.close()
+
 
 class TestCommitOrder:
     """B06/B07/B13: the pipeline's one-transaction commit order:

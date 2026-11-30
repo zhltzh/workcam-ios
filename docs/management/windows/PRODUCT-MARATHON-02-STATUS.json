@@ -58,10 +58,10 @@
   {"id":"C13","title":"persistent Outbox","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"SQLite outbox pending: current outbox is in-memory; SQL layer ready"},
   {"id":"C14","title":"sync cursor & server receipts","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteCursorStore"},
   {"id":"C15","title":"local<->server ID mapping","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteIDMapStore"},
-  {"id":"C16","title":"file+DB cross-resource transaction","state":"NOT_STARTED"},
-  {"id":"C17","title":"process kill & startup recovery","state":"NOT_STARTED"},
+  {"id":"C16","title":"file+DB cross-resource transaction","state":"SOURCE_IMPLEMENTED","tests":["commitCapture(): photo record + evidence_meta + outbox op in ONE db transaction (the old code wrote two independent writes and DROPPED the signature - fixed)"],"notes":"XCODE_PENDING app build; bytes-first ordering keeps the crash window harmless (orphan content-addressed file only)"},"
+  {"id":"C17","title":"process kill & startup recovery","state":"SOURCE_IMPLEMENTED","tests":["WAL kill-recovery pinned (mirror); recoverAfterRestart() now CALLED at assembly boot (the sending-remnant wedge fixed)"],"notes":"XCODE_PENDING app build; verifyAfterRestart() integrity probe available"},"
   {"id":"C18","title":"schema migration & compatibility","state":"IN_PROGRESS","tests":["v1->v2 ladder: mirror 8/8 + RealSQLiteStoreTests real-engine ladder"],"notes":"v2 photo-state migration live on both ladders; forward-only contract held (old rows stay 'active')"},
-  {"id":"C19","title":"DB backup, restore, integrity check","state":"NOT_STARTED"},
+  {"id":"C19","title":"DB backup, restore, integrity check","state":"DESKTOP_VERIFIED","tests":["RealSQLiteStoreTests 11/11 (backup API real-engine roundtrip: standalone complete copy + quick_check both sides)","mirror 9/9 (the Python backup twin + v2 column survives)"],"evidence":"LocalDatabase.backup()/integrityCheck()/verifyAfterRestart()"},"
   {"id":"C20","title":"real Swift read/write real SQLite file integration tests","state":"IN_PROGRESS","tests":["RealSQLiteStoreTests 10/10 (full 14-column roundtrip incl. tags/category/note/state; archive state roundtrip; CHECK refusal)"],"notes":"the full-field roundtrip caught+fixed the hard-coded-[] tags bug and the mapRow field-drops; LocalDatabase-adapter-level tests stay XCODE_PENDING (app target)"},
   {"id":"D01","title":"shutter -> AVCapturePhotoOutput call-chain audit","state":"NOT_STARTED","inherit_from":"AVPhotoProvider (OVERNIGHT-02 #2)","notes":"verify byte path vs placeholder removal"},
   {"id":"D02","title":"CaptureDelegate lifecycle","state":"NOT_STARTED"},
