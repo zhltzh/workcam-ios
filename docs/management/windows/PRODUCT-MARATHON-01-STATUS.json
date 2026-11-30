@@ -451,11 +451,11 @@
    "id": "403",
    "queue": 4,
    "title": "projects & photos management (15) item 3",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "archive stub marked for the SQLite store"
+    "Features/Projects/PhotoManagement.swift"
    ],
-   "notes": "the archive toggle surface"
+   "notes": "delivered in commit 93c907e"
   },
   {
    "id": "404",
@@ -471,11 +471,11 @@
    "id": "405",
    "queue": 4,
    "title": "projects & photos management (15) item 5",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "photo detail sheet queued"
+    "Features/Projects/PhotoManagement.swift"
    ],
-   "notes": "the detail page"
+   "notes": "delivered in commit 93c907e"
   },
   {
    "id": "406",
@@ -491,21 +491,21 @@
    "id": "407",
    "queue": 4,
    "title": "projects & photos management (15) item 7",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "filter chips queued"
+    "Features/Projects/PhotoManagement.swift"
    ],
-   "notes": "the filter surface"
+   "notes": "delivered in commit 93c907e"
   },
   {
    "id": "408",
    "queue": 4,
    "title": "projects & photos management (15) item 8",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "batch sheet queued"
+    "Features/Projects/PhotoManagement.swift"
    ],
-   "notes": "the batch actions"
+   "notes": "delivered in commit 93c907e"
   },
   {
    "id": "409",
@@ -1391,8 +1391,8 @@
  "session_updates": {
   "day-01-close": {
    "counts": {
-    "DESKTOP_VERIFIED": 70,
-    "IN_PROGRESS": 80
+    "DESKTOP_VERIFIED": 74,
+    "IN_PROGRESS": 76
    },
    "workcamcore": "323/0",
    "python": "2154/0",
