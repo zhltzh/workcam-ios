@@ -328,6 +328,28 @@ final class LocalDatabase {
         })
     }
 
+    /// The typed query surface (row-model building over a bound
+    /// statement): walks rows and maps them via the closure.
+    /// The repositories use this for ALL reads.
+    func query<T>(_ sql: String,
+                  bind: ((OpaquePointer) -> Void)? = nil,
+                  map: (OpaquePointer) -> T?) -> [T] {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil)
+                == SQLITE_OK else {
+            return []
+        }
+        defer { sqlite3_finalize(stmt) }
+        if let bind { bind(stmt!) }
+        var out: [T] = []
+        while sqlite3_step(stmt!) == SQLITE_ROW {
+            if let row = map(stmt!) {
+                out.append(row)
+            }
+        }
+        return out
+    }
+
     // MARK: - raw SQLite helpers (private plumbing)
 
     /// The typed bind surface the adapters use (A02/A03: one
@@ -399,8 +421,7 @@ final class LocalDatabase {
     }
 
     private func query(_ sql: String,
-                       _ row: (OpaquePointer) -> Void) throws {
-        var stmt: OpaquePointer?
+                       _ row: (OpaquePointer) -> Void) throws {        var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil)
                 == SQLITE_OK else {
             throw LocalDBError.saveFailed(
