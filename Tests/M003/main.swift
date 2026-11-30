@@ -222,3 +222,39 @@ let stagedLink = try JSONDecoder().decode(ProjectEvidenceLink.self, from: Data(c
     failedWriteStage.appendingPathComponent("project-link.json")))
 precondition(stagedLink.projectID == projectLink.projectID)
 print("PASS injected original write failure never publishes project association or evidence")
+
+precondition(restored.unsignedCaptureContext == nil)
+let context = CaptureContext(version: 1, capturedAt: Date(timeIntervalSince1970: 10),
+    locationAuthorization: "authorized", location: .init(latitude: 0, longitude: 0,
+        sampledAt: Date(timeIntervalSince1970: 9), horizontalAccuracy: 5,
+        verticalAccuracy: nil, precision: "reduced", source: "simulated"), locationMissingReason: nil)
+var withContext = record
+withContext.unsignedCaptureContext = context
+let reopened = try JSONDecoder().decode(EvidenceRecord.self, from: JSONEncoder().encode(withContext))
+precondition(reopened.unsignedCaptureContext?.location?.source == "simulated")
+precondition(reopened.unsignedCaptureContext?.location?.verticalAccuracy == nil)
+let unchangedPayload = try reopened.manifest?.payload()
+precondition(unchangedPayload == payload)
+let contextVerification = try EvidenceStore.verify(reopened, photo: photo)
+precondition(contextVerification.contains("passed"))
+print("PASS capture context roundtrip and unchanged legacy signing payload")
+let contextRoot = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at: contextRoot, withIntermediateDirectories: false)
+defer { try? FileManager.default.removeItem(at: contextRoot) }
+let firstCapture = try EvidenceStore.capture(photo, context: context, storageRoot: contextRoot,
+    loadKey: { throw EvidenceError.unavailable })
+let deniedContext = CaptureContext(version: 1, capturedAt: Date(timeIntervalSince1970: 11),
+    locationAuthorization: "denied", location: nil, locationMissingReason: "denied")
+let secondCapture = try EvidenceStore.capture(photo, context: deniedContext, storageRoot: contextRoot,
+    loadKey: { throw EvidenceError.unavailable })
+func readContext(_ directory: URL) throws -> CaptureContext? {
+    try JSONDecoder().decode(EvidenceRecord.self,
+        from: Data(contentsOf: directory.appendingPathComponent("record.json"))).unsignedCaptureContext
+}
+let firstContext = try readContext(firstCapture)
+let secondContext = try readContext(secondCapture)
+let originalBytes = try Data(contentsOf: firstCapture.appendingPathComponent("photo.jpg"))
+precondition(originalBytes == photo)
+precondition(firstContext?.location?.source == "simulated")
+precondition(secondContext?.location == nil && secondContext?.locationMissingReason == "denied")
+print("PASS committed capture snapshots stay distinct and original bytes are preserved")
