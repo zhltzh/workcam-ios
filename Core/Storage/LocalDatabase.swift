@@ -25,6 +25,13 @@ import Foundation
 import SQLite3
 import WorkCamModels
 
+/// SQLITE_TRANSIENT: SQLite copies the bound string immediately.
+/// The A04/A05 lesson pinned by the Windows real-engine tests:
+/// nil (=SQLITE_STATIC) makes SQLite keep the CALLER's pointer -
+/// "passes alone, fails in the full suite" is its signature.
+let SQLITE_TRANSIENT = unsafeBitCast(
+    UnsafeRawPointer(bitPattern: -1), to: OpaquePointer.self)
+
 enum LocalDBError: Error, Equatable {
     case openFailed(code: Int32)
     case migrateFailed(version: Int, detail: String)
@@ -322,6 +329,45 @@ final class LocalDatabase {
     }
 
     // MARK: - raw SQLite helpers (private plumbing)
+
+    /// The typed bind surface the adapters use (A02/A03: one
+    /// execution interface for the whole app). All text binds
+    /// MUST pass SQLITE_TRANSIENT (the Static-vs-Transient trap
+    /// the Windows real-engine tests pinned - see
+    /// RealSQLiteStoreTests).
+    func execWithBind(_ sql: String,
+                       bind: (OpaquePointer) -> Void) throws {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil)
+                == SQLITE_OK else {
+            throw LocalDBError.saveFailed(
+                code: sqlite3_errcode(db), sql: sql)
+        }
+        defer { sqlite3_finalize(stmt) }
+        bind(stmt!)
+        guard sqlite3_step(stmt!) == SQLITE_DONE else {
+            throw LocalDBError.saveFailed(
+                code: sqlite3_errcode(db), sql: sql)
+        }
+    }
+
+    /// The row-visit surface: walks the statement and builds
+    /// typed rows via the mapper. Returns in visit order.
+    func query<T>(_ sql: String,
+                   map: (OpaquePointer) -> T?)
+            -> [T] {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil)
+                == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(stmt) }
+        var out: [T] = []
+        while sqlite3_step(stmt!) == SQLITE_ROW {
+            if let row = map(stmt!) {
+                out.append(row)
+            }
+        }
+        return out
+    }
 
     private func exec(_ sql: String) throws {
         var errMsg: UnsafeMutablePointer<CChar>?

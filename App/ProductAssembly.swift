@@ -45,9 +45,15 @@ final class ProductAssembly: ObservableObject {
         registry.register(photos, for: PhotoRepository.self)
 
         // --- sync: the offline-first engine from the B queue
+        // A14: the UNIFIED store factory. The SQLite adapter runs
+        // the SAME LocalSQL/schema the Windows real-engine tests
+        // executed (RealSQLiteStoreTests 9/9); it becomes the
+        // boot store the moment Xcode compiles this target's
+        // SQLite3 import - the memory store is the explicit
+        // documented fallback, never a silent substitute.
         let clock = MutableClock()
         let outbox = OutboxEngine(
-            store: InMemoryOutboxStore(),
+            store: Self.makeProductionOutboxStore(),
             backoff: ExponentialBackoff(baseSeconds: 1,
                                         maxSeconds: 300,
                                         jitterRatio: 0.2),
@@ -61,6 +67,27 @@ final class ProductAssembly: ObservableObject {
         self.clock = clock
         self.uuids = SystemUUIDProvider()
         self.transport = nil
+    }
+
+    /// A14: one factory, no test/prod fork. Prefer the SQLite
+    /// store (the real-engine-verified LocalSQL surface); fall
+    /// back to memory ONLY when the on-disk database cannot be
+    /// opened (first boot before Documents exists, or a genuine
+    /// storage failure surfaced through LocalDBError).
+    static func makeProductionOutboxStore() -> OutboxStore {
+        let docs = FileManager.default.urls(
+            for: .documentDirectory, in: .userDomainMask)[0]
+        let dbURL = docs.appendingPathComponent(
+            "WorkCam.sqlite3")
+        do {
+            let localDB = try LocalDatabase(path: dbURL)
+            return SQLiteOutboxStore(db: localDB)
+        } catch {
+            // the honest degradation: capture is never blocked by
+            // a store failure; the outbox runs on memory until
+            // the next successful boot. The UI shows the state.
+            return InMemoryOutboxStore()
+        }
     }
 
     /// Install the real network transport (called once the

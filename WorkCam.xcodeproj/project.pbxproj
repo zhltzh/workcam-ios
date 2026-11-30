@@ -43,6 +43,7 @@ AAAAPROD010000000000029 = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002A
 AAAAPROD01000000000002B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002C; };
 AAAAPROD01000000000002D = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002E; };
 AAAAPROD01000000000002F = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000030; };
+AAAAPROD010000000000031 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000032; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -86,6 +87,7 @@ AAAAPROD01000000000002A = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000002C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Reports/EvidenceZipExporter.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000002E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Sync/URLSessionSyncTransport.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000030 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Security/KeychainTokenStore.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteOutboxStore.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -118,6 +120,7 @@ AAAAPROD010000000000030 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000012 /* Core/Security/PhotoSigningKeyManager.swift */,
 				AAAAPROD010000000000014 /* Core/Storage/CaptureSavePipeline.swift */,
 				AAAAPROD010000000000024 /* Core/Storage/LocalDatabase.swift */,
+				AAAAPROD010000000000032 /* Core/Storage/SQLiteOutboxStore.swift */,
 				AAAAPROD010000000000016 /* Core/Security/AppAttestClient.swift */,
 				AAAAPROD010000000000026 /* Features/Camera/AVPhotoProvider.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
@@ -279,6 +282,7 @@ AAAAPROD010000000000030 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD01000000000002B /* EvidenceZipExporter.swift in Sources */,
 				AAAAPROD01000000000002D /* URLSessionSyncTransport.swift in Sources */,
 				AAAAPROD01000000000002F /* KeychainTokenStore.swift in Sources */,
+				AAAAPROD010000000000031 /* SQLiteOutboxStore.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,
