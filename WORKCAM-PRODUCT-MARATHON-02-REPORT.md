@@ -1,8 +1,8 @@
 # WORKCAM PRODUCT-MARATHON-02 — Report (interim)
 
-Status at: 2026-12-01 05:45 (session 2 of the marathon, continuing
+Status at: 2026-12-01 06:35 (session 2 of the marathon, continuing
 the interrupted session 1). Branch `dev/windows-product-marathon-02`,
-pushed through `2821121`. Baseline inherited: `1d80444`, 74 DV /
+pushed through `034dacf`. Baseline inherited: `1d80444`, 74 DV /
 76 IP / 0 NS, Python 2154/0, WorkCamCore Swift 323/0.
 
 This report follows the 15 mandated sections; sections still in
@@ -20,23 +20,39 @@ A03).
 
 ## 2. The 200 items — state (see PRODUCT-MARATHON-02-STATUS.json)
 
-Current distribution: 4 DESKTOP_VERIFIED, 30 SOURCE_IMPLEMENTED,
-10 IN_PROGRESS, 156 NOT_STARTED. Every state change cites a test
+Current distribution: 12 DESKTOP_VERIFIED, 35 SOURCE_IMPLEMENTED,
+4 IN_PROGRESS, 149 NOT_STARTED. Every state change cites a test
 run or a fixed SHA. Highlights of this session:
 - F01/F02 URLSessionTransportCore — compiles+runs on Windows;
   11/11 tests (wire contract + C17 recovery table + C18 RetryAdvisor)
 - A14/A08: ProductAssembly wires ONE SQLite file for projects+
   photos+outbox (the repos existed since `55bba3d` but were never
   adopted — the audit caught the gap)
-- B02-B04, B11-B14: batch operations are REAL writes (Classify
+- B02-B05, B11-B15: batch operations are REAL writes (Classify
   per-photo repository writes; Add-to-Report carries the exact
   selection into the generator; Archive = state flip on the new
   v2 schema), archived projects freeze write paths and restore
-  from the real repository
+  from the real repository; B05/D13: the area/floor/room
+  hierarchy now PERSISTS (v3 schema) with the shutter-freeze
+  rule — the picker strings used to die in @State
 - C16/C17/C19: capture commits photo+evidence+outbox in ONE
   transaction (the signature DER was previously DROPPED — evidence
   chain broken); recoverAfterRestart() now actually called at
   boot; backup/integrity engine-verified both ladders
+- F03/F04: the device-enrollment flow the 401 policy always
+  promised (POST /api/v1/devices/enroll, Keychain-held token)
+  + the foreground drain
+
+## 2a. The audit line (A01-A10) — ALL CLOSED
+
+A01 (76-IP mapping), A02 (the 74 DV tiered: 17 real-execution /
+8 static / 49 source-level — the tiering is the finding), A03
+(the 1201-1205 write-back), A04 (the file-count root cause),
+A05 (the lost-surface sweep — the archived list was a hardcoded
+[]), A06 (entry + the triple-body defect), A07 (every button
+audited — the empty batch callbacks were the catch), A09 (the
+placeholder sweep), A10 (37-capability registry + the blocking
+list: all remaining blockers are environmental, none code-level).
 
 ## 3. The 47-vs-42 file-count discrepancy — ROOT-CAUSED (A04)
 
@@ -109,18 +125,25 @@ never ran; now a Codable-encoded payload through the outbox.
 
 ## 10. Latest test results
 
-- Windows Swift (real toolchain): 341 passed / 0 failed
-  (was 323 at baseline; +18: TransportCore 11, PhotoFilterEngine 6,
-  RealSQLite new 1)
-- Python full: 2155 passed / 3 skipped / 0 failed (was 2154)
-- Parse-level static audit: 43/43 app files CLEAN (first time the
-  app target has ever been through a real parser)
-- Real defects fixed this session: 9 (triple duplicate body
-  blocks; two cross-line interpolations; a raw-string collision
-  producing broken JSON + the dropLeft bug; the dropped signature
-  DER; the never-called recoverAfterRestart; the hard-coded tags
-  write + mapRow field-drops; the unadopted SQLite repos; the
-  empty-callback batch bar; the hardcoded archived population)
+- Windows Swift (real toolchain): 343 passed / 0 failed expected
+  (was 323 at baseline; +20: TransportCore 11, PhotoFilterEngine 6,
+  RealSQLite +3 new: backup, archive-state roundtrip, the B15
+  restart cycle with the v3 location column)
+- Python full: 2156 passed / 3 skipped / 0 failed (was 2154)
+- Quality gate: CANDIDATE GATE PASSED (14 checks: tests, evidence
+  schema, OpenAPI 93 ops, migrations v19, dependency lock, vectors,
+  doc links, 3 sensitive scans, prod/experimental isolation, ZIP
+  safety, licenses, Mac handoff manifest)
+- Parse-level static audit: 45/45 app files CLEAN (the first
+  parse gate in the project's history; mount audits never saw
+  syntax)
+- Real defects fixed this session: 10 (the triple duplicate body
+  blocks; two cross-line interpolations; the raw-string collision
+  + dropLeft broken-JSON; the dropped signature DER; the
+  never-called recoverAfterRestart; the hard-coded tags write +
+  mapRow field-drops; the unadopted SQLite repos; the empty-
+  callback batch bar; the hardcoded archived population; the
+  @State-dying location picker)
 
 ## 11-13. XCODE_PENDING / DEVICE_PENDING / ACCOUNT_PENDING
 
@@ -154,7 +177,14 @@ dev/windows-product-marathon-02):
 - `1c1fb7b` feat(product-A14/A08) persistence swap wired + queue
 - `9eaf9f0` feat(product-B02..B14/A06/A09/C18/C20/N05)
 - `2821121` feat(product-C16/C17/C19)
+- `f63c94a` docs(marathon-02) interim report + account checklist
+- `c6e3c24` feat(product-F03/F04) enrollment + foreground drain
+- `0393546` feat(product-A01-A03/A05/A07/B15) audit closure
+- `f85d6ad` docs(product-A10) capability registry + blocking list
+- `034dacf` feat(product-B05/D13/C18) the location hierarchy
 Frozen tags untouched. No force pushes. main untouched.
+Bundle backup: backups/marathon-02-0393546.bundle (pre-push safety
+at the network outage window).
 
 ## Known risks / in-flight
 
