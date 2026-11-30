@@ -23,6 +23,7 @@ enum AppTab: Hashable {
 struct AppShell: View {
     @EnvironmentObject var assembly: ProductAssembly
     @EnvironmentObject var appState: AppState
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $appState.selectedTab) {
@@ -40,6 +41,14 @@ struct AppShell: View {
                 .tabItem { Label("Setup",
                                  systemImage: "gearshape") }
                 .tag(AppTab.setup)
+        }
+        // F04: the foreground drain - walking back online is the
+        // natural moment the queue empties (with a transport
+        // configured; offline it is a harmless no-op)
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                Task { try? await assembly.syncNow() }
+            }
         }
     }
 }
@@ -69,6 +78,8 @@ struct JobsHomeView: View {
 }
 
 struct SetupHomeView: View {
+    @EnvironmentObject var assembly: ProductAssembly
+
     var body: some View {
         NavigationStack {
             List {
@@ -80,6 +91,10 @@ struct SetupHomeView: View {
                     TrustStatusView()
                 }
                 .accessibilityIdentifier("setup_trust_entry")
+                NavigationLink("Device Enrollment") {
+                    DeviceEnrollmentSheet()
+                }
+                .accessibilityIdentifier("setup_enrollment_entry")
             }
             .navigationTitle("Setup")
         }
