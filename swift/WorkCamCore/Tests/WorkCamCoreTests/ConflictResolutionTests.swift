@@ -111,4 +111,40 @@ final class ConflictResolutionTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - F13: the ENGINE decision entry (the UI's one public
+    // path - it resolves THROUGH the store, never around it)
+
+    func test_F13_engine_decision_entry_persists_through_the_store()
+            throws {
+        let store = InMemoryOutboxStore()
+        let engine = OutboxEngine(
+            store: store,
+            backoff: ExponentialBackoff(),
+            clock: FixedClock(date: Date(timeIntervalSince1970: 0)))
+        var conflicted = conflictedOp()
+        conflicted.state = .conflict
+        conflicted.lastErrorMessage =
+            "revision_conflict: current_revision=7"
+        try store.save(conflicted)
+
+        // keepLocal through the engine: the stored op flips to
+        // pending with the stamped base
+        try engine.resolveConflict(
+            operationID: "op-1", decision: .keepLocal,
+            serverRevision: 7)
+        let after = store.loadAll().first {
+            $0.operationID == "op-1" }
+        XCTAssertEqual(after?.state, .pending)
+        let data = after!.payloadJSON.data(using: .utf8)!
+        let obj = try JSONDecoder().decode(
+            [String: JSONValue].self, from: data)
+        XCTAssertEqual(obj["base_revision"], .number(7))
+
+        // an unknown id is the typed refusal, never a crash
+        XCTAssertThrowsError(
+            try engine.resolveConflict(
+                operationID: "ghost", decision: .takeServer,
+                serverRevision: 1))
+    }
 }

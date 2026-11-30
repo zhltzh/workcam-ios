@@ -53,14 +53,9 @@ struct ProjectsListView: View {
                             }
                             .swipeActions {
                                 Button("Restore") {
-                                    var active = project
-                                    active.status = "active"
-                                    try? assembly.projects
-                                        .save(active)
-                                    appState.projects =
-                                        assembly.projects
-                                        .list(includeDeleted:
-                                            false)
+                                    // B03: restore syncs (the
+                                    // deliberate CAS-checked event)
+                                    try? appState.restoreProject(project)
                                 }
                                 .tint(.green)
                                 .accessibilityIdentifier(

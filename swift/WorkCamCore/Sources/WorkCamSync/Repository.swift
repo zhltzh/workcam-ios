@@ -30,6 +30,10 @@ public protocol ProjectRepository: Sendable {
 public protocol PhotoRepository: Sendable {
     func get(_ id: String) -> PhotoRecord?
     func list(projectID: String, includeDeleted: Bool) -> [PhotoRecord]
+    /// B07: one keyset page - rows strictly BEFORE the cursor's
+    /// created_at, newest first, at most `limit`. Drift-free by
+    /// construction (no OFFSET anywhere).
+    func page(projectID: String, before: Date, limit: Int) -> [PhotoRecord]
     func save(_ record: PhotoRecord) throws
     func tombstone(_ id: String, at: Date) throws
 }
@@ -65,7 +69,12 @@ public final class MemoryProjectRepository: ProjectRepository,
         lock.lock(); defer { lock.unlock() }
         if let existing = byID[record.projectID],
            deletedAt[record.projectID] == nil {
-            guard record.revision == existing.revision else {
+            // CAS discipline (the contract this protocol claims):
+            // the write advances (revision+1) or replays the
+            // SAME revision idempotently; going BACK is a typed
+            // refusal, never a silent overwrite. The SQLite twin
+            // enforces the same rule.
+            guard record.revision >= existing.revision else {
                 throw RepositoryError.staleRevision(
                     id: record.projectID,
                     have: record.revision,
@@ -106,6 +115,16 @@ public final class MemoryPhotoRepository: PhotoRepository,
             .filter { includeDeleted
                       || deletedAt[$0.photoID] == nil }
             .sorted { $0.photoID < $1.photoID }
+    }
+
+    public func page(projectID: String, before: Date,
+                     limit: Int) -> [PhotoRecord] {
+        lock.lock(); defer { lock.unlock() }
+        return byID.values
+            .filter { $0.projectID == projectID }
+            .filter { $0.createdAt < before }
+            .sorted { $0.createdAt > $1.createdAt }
+            .prefix(limit).map { $0 }
     }
 
     public func save(_ record: PhotoRecord) throws {

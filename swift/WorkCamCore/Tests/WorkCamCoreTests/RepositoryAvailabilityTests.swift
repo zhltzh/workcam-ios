@@ -37,6 +37,56 @@ final class RepositoryTests: XCTestCase {
         XCTAssertEqual(stored?.revision, 3)
     }
 
+    func test_B01_revision_advance_save_applies() async throws {
+        // the edit flow (MARATHON-02 B01): revision+1 is the new
+        // version INTENT - the CAS discipline refuses going BACK,
+        // never going FORWARD (the old == check rejected every
+        // edit; both repositories now share the >= contract)
+        let repo = MemoryProjectRepository()
+        try repo.save(project("p1", rev: 3))
+        try repo.save(project("p1", rev: 4))   // the edit bump
+        XCTAssertEqual(repo.get("p1")?.revision, 4)
+        // ...but back is still the typed refusal
+        XCTAssertThrowsError(
+            try repo.save(project("p1", rev: 3)))
+    }
+
+    func test_B07_photo_keyset_page_is_newest_first_and_bounded()
+            async throws {
+        let repo = MemoryPhotoRepository()
+        var base = Date(timeIntervalSince1970: 1000)
+        for i in 0..<5 {
+            try repo.save(PhotoRecord(
+                photoID: "ph-\(i)", projectID: "p1",
+                originalFilename: "f.jpg",
+                mimeType: "image/jpeg", byteSize: 1,
+                capturedAt: nil, tags: [], category: "",
+                note: "", hasOriginalOnDisk: true,
+                isBound: false, state: "active",
+                locationPathDisplay: "",
+                createdAt: base))
+            base.addTimeInterval(10)
+        }
+        // the newest three, DESC
+        let page1 = repo.page(projectID: "p1",
+                              before: .distantFuture, limit: 3)
+        XCTAssertEqual(page1.map(\.photoID),
+                       ["ph-4", "ph-3", "ph-2"])
+        // continuing from page1's cursor: no overlap, no gap
+        let page2 = repo.page(projectID: "p1",
+                              before: page1.last!.createdAt,
+                              limit: 3)
+        XCTAssertEqual(page2.map(\.photoID), ["ph-1", "ph-0"])
+        // exhausted
+        XCTAssertTrue(repo.page(projectID: "p1",
+                                before: page2.last!.createdAt,
+                                limit: 3).isEmpty)
+        // other projects never leak
+        XCTAssertTrue(repo.page(projectID: "pX",
+                                before: .distantFuture,
+                                limit: 10).isEmpty)
+    }
+
     func test_tombstone_hides_from_listing_keeps_get_resolvable()
             async throws {
         let repo = MemoryProjectRepository()

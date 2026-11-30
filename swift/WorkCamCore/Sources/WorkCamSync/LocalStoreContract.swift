@@ -177,6 +177,18 @@ public enum LocalSQL {
           ORDER BY created_at;
     """
 
+    /// B07: the keyset page - created_at strictly BEFORE the
+    /// cursor row, bounded by LIMIT. No OFFSET anywhere (the
+    /// drift-free pagination contract the rule suite pins).
+    public static let photosByProjectBefore = """
+    SELECT photo_id, project_id, original_sha256,
+           original_filename, mime_type, byte_size, captured_at,
+           tags, category, note, has_original_on_disk, is_bound,
+           created_at, state, location_display
+    FROM photos WHERE project_id = ? AND created_at < ?
+          ORDER BY created_at DESC LIMIT ?;
+    """
+
     public static let upsertEvidence = """
     INSERT OR REPLACE INTO evidence_meta
     (photo_id, payload_sha256, signature_der, signature_alg,

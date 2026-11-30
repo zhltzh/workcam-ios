@@ -95,6 +95,28 @@ struct SetupHomeView: View {
                     DeviceEnrollmentSheet()
                 }
                 .accessibilityIdentifier("setup_enrollment_entry")
+                // F13: the conflict decisions surface
+                NavigationLink {
+                    ConflictQueueView()
+                        .environmentObject(assembly)
+                } label: {
+                    HStack {
+                        Label("Conflicts", systemImage: "exclamationmark.arrow.triangle.2.circlepath")
+                        Spacer()
+                        let n = assembly.outbox.loadAll()
+                            .filter { $0.state == .conflict }.count
+                        if n > 0 {
+                            Text("\(n)")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Capsule()
+                                    .fill(.orange.opacity(0.2)))
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("setup_conflicts_entry")
             }
             .navigationTitle("Setup")
         }

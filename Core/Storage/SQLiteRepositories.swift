@@ -87,6 +87,29 @@ final class SQLiteProjectRepository: ProjectRepository {
 
     func save(_ record: ProjectRecord) throws {
         lock.lock(); defer { lock.unlock() }
+        // CAS discipline (the protocol's contract, enforced at
+        // the SQL layer like the memory twin): advancing or
+        // replaying the SAME revision writes; going BACK is a
+        // typed refusal, never a silent overwrite. NOTE: the
+        // check runs on the raw query (NOT self.get - NSLock is
+        // non-recursive; this method already holds the lock).
+        let existingRevision: Int? = db.query(
+            "SELECT revision FROM projects "
+            + "WHERE project_id = ? AND status != 'archived';",
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, record.projectID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: { stmt in
+                Int(sqlite3_column_int64(stmt, 0))
+            }).first
+        if let existing = existingRevision {
+            guard record.revision >= existing else {
+                throw RepositoryError.staleRevision(
+                    id: record.projectID,
+                    have: record.revision,
+                    need: existing)
+            }
+        }
         try db.execWithBind(LocalSQL.upsertProject) { stmt in
             sqlite3_bind_text(stmt, 1, record.projectID, -1,
                               SQLITE_TRANSIENT)
@@ -159,6 +182,24 @@ final class SQLitePhotoRepository: PhotoRepository {
                     sqlite3_bind_text(stmt, 2, "active", -1,
                                       SQLITE_TRANSIENT)
                 }
+            }, map: Self.mapRow)
+    }
+
+    /// B07: one keyset page - the rows strictly BEFORE the given
+    /// created_at, newest first, at most `limit` rows. The
+    /// grid's incremental load uses this; an empty page means
+    /// the project is exhausted.
+    func page(projectID: String, before: Date,
+              limit: Int) -> [PhotoRecord] {
+        lock.lock(); defer { lock.unlock() }
+        return db.query(
+            LocalSQL.photosByProjectBefore,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, projectID, -1,
+                                  SQLITE_TRANSIENT)
+                sqlite3_bind_double(
+                    stmt, 2, before.timeIntervalSince1970)
+                sqlite3_bind_int64(stmt, 3, Int64(limit))
             }, map: Self.mapRow)
     }
 

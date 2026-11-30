@@ -19,10 +19,15 @@ struct ProjectDetailView: View {
     @State private var selectionMode = false
     @State private var selection: Set<String> = []
     @State private var showArchive = false
+    @State private var showEdit = false
     @State private var showClassify = false
     @State private var showBatchArchive = false
     @State private var filter: PhotoFilter = .all
     @State private var navigateToPhoto: PhotoRecord?
+    // B07: the keyset page - the grid loads pages, never the
+    // whole project in one unbounded query
+    @State private var oldestLoadedCreatedAt: Date?
+    @State private var fullyLoaded = false
 
     private let columns = [GridItem(.adaptive(minimum: 110),
                                     spacing: 8)]
@@ -49,6 +54,19 @@ struct ProjectDetailView: View {
                     }
                     if filtered.isEmpty {
                         emptyState
+                    } else if filter == .all && !fullyLoaded {
+                        // B07: the next page loads on demand - the
+                        // grid never issues an unbounded query
+                        Button {
+                            loadMorePhotos()
+                        } label: {
+                            Text("Load More")
+                                .frame(maxWidth: .infinity,
+                                       minHeight: 44)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier(
+                            "photos_load_more")
                     }
                 }
                 .padding()
@@ -73,11 +91,23 @@ struct ProjectDetailView: View {
         .navigationTitle(project.name)
         .sheet(isPresented: $showArchive) {
             ProjectArchiveSheet(project: project) { archived in
-                try? assembly.projects.save(archived)
-                appState.projects = assembly.projects
-                    .list(includeDeleted: false)
+                // F11/B03: the archive syncs (the op enqueues with
+                // the base revision); the status flip is local
+                // FIRST - offline-first never waits
+                try? appState.archiveProject(archived)
                 dismissSelfIfActive()
             }
+        }
+        .sheet(isPresented: $showEdit) {
+            // B01: the real edit - revision advances, the update
+            // op rides the outbox with the base revision (the
+            // server's CAS gate decides stale bases honestly)
+            ProjectEditView(project: project) {
+                appState.projects = assembly.projects
+                    .list(includeDeleted: false)
+                reloadPhotos()
+            }
+            .environmentObject(appState)
         }
         .sheet(isPresented: $showClassify) {
             // B12: a REAL repository write per selected photo;
@@ -144,6 +174,17 @@ struct ProjectDetailView: View {
             }
             ToolbarItem(placement: .secondaryAction) {
                 Button {
+                    showEdit = true
+                } label: {
+                    Label("Edit",
+                          systemImage: "square.and.pencil")
+                }
+                .disabled(project.status == "archived")
+                .accessibilityIdentifier(
+                    "project_edit_entry")
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
                     showArchive = true
                 } label: {
                     Label("Archive",
@@ -164,14 +205,49 @@ struct ProjectDetailView: View {
         }
     }
 
-    /// The full read (active + archived); the FILTER decides
-    /// which population each chip shows - one source, testable
-    /// branching, no second query to drift.
+    /// The paged first load (B07): the NEWEST page, keyset-based
+    /// (no OFFSET, no unbounded query - the 10k-photo budget
+    /// holds). A filter chip that needs the archived population
+    /// falls back to the full read (the archive is small by
+    /// nature; the ACTIVE grid is the hot path).
     private func reloadPhotos() {
-        photos = assembly.photos.list(
-            projectID: project.projectID,
-            includeDeleted: true)
+        if filter == .archived {
+            photos = assembly.photos.list(
+                projectID: project.projectID,
+                includeDeleted: true)
+            fullyLoaded = true
+        } else {
+            photos = assembly.photos.page(
+                projectID: project.projectID,
+                before: .distantFuture,
+                limit: Self.pageSize)
+            oldestLoadedCreatedAt = photos.last?.createdAt
+            fullyLoaded = photos.count < Self.pageSize
+        }
     }
+
+    /// B07: load one more page (created_at strictly before the
+    /// oldest row we hold - the keyset contract, no offset
+    /// drift). No-op when the project is exhausted.
+    private func loadMorePhotos() {
+        guard !fullyLoaded,
+              let before = oldestLoadedCreatedAt else { return }
+        let page = assembly.photos.page(
+            projectID: project.projectID,
+            before: before,
+            limit: Self.pageSize)
+        guard !page.isEmpty else {
+            fullyLoaded = true
+            return
+        }
+        let known = Set(photos.map(\.photoID))
+        photos.append(contentsOf: page.filter {
+            !known.contains($0.photoID) })
+        oldestLoadedCreatedAt = photos.last?.createdAt
+        fullyLoaded = page.count < Self.pageSize
+    }
+
+    private static let pageSize = 60
 
     /// B11: photo IDs that have an unconfirmed outbox
     /// operation - extracted from the REAL queue's payloads.
@@ -203,6 +279,9 @@ struct ProjectDetailView: View {
                          .untagged, .archived], id: \.self) { f in
                     Button {
                         filter = f
+                        // the chip changed the population - reset
+                        // the paging cursor for the new view
+                        reloadPhotos()
                     } label: {
                         Text(f.label)
                             .font(.caption.weight(

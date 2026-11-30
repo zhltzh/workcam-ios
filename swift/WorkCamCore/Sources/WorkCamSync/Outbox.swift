@@ -290,6 +290,30 @@ public final class OutboxEngine: @unchecked Sendable {
         op.lastErrorMessage = nil
         try store.save(op)
     }
+
+    /// F13: apply a USER conflict decision (keepLocal / takeServer /
+    /// manualMerge) to a parked op and persist it. The UI never
+    /// touches the store directly - this is the one public entry.
+    /// The semantics live in ConflictResolution (the 7-test suite);
+    /// every path re-enters the server's CAS gate.
+    public func resolveConflict(
+            operationID: String,
+            decision: ConflictDecision,
+            serverRevision: Int?,
+            mergedPayloadJSON: String? = nil) throws {
+        let all = store.loadAll()
+        guard let op = all.first(where: {
+            $0.operationID == operationID }) else {
+            throw OutboxError.dependencyMissing(operationID)
+        }
+        let resolved = try ConflictResolution.apply(
+            decision,
+            to: op,
+            serverRevision: serverRevision,
+            mergedPayloadJSON: mergedPayloadJSON,
+            clock: clock)
+        try store.save(resolved)
+    }
 }
 
 // MARK: - in-memory store + fixed clock (test doubles; the XCTest

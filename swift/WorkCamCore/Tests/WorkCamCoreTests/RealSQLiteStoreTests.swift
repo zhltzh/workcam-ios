@@ -634,6 +634,65 @@ final class RealSQLiteStoreTests: XCTestCase {
                 afterRestart).map(\.photoID), ["boxed"])
     }
 
+    // 13. B07: the keyset page on the REAL engine - newest
+    // first, strictly-before cursor, LIMIT honored, and the
+    // pages TILE without overlap or gap (the drift-free contract
+    // the index rule suite pins).
+    func test_B07_keyset_pages_tile_without_overlap_or_gap() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        func insertPhoto(_ id: String, created: Double) {
+            let stmt = prepare(LocalSQL.upsertPhoto)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, "p1", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, "sha", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, "\(id).jpg", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, "image/jpeg", -1, SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 6, 1)
+            w_bind_double(stmt, 7, 0)
+            w_bind_text(stmt, 8, "[]", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 9, "", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 10, "", -1, SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 11, 1)
+            w_bind_int64(stmt, 12, 0)
+            w_bind_double(stmt, 13, created)
+            w_bind_text(stmt, 14, "active", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 15, "", -1, SQLITE_TRANSIENT)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+        // created_at 100..500 - five photos
+        for (i, id) in ["ph-a", "ph-b", "ph-c", "ph-d", "ph-e"]
+                .enumerated() {
+            insertPhoto(id, created: Double(100 + i * 100))
+        }
+
+        func page(before: Double, limit: Int32) -> [String] {
+            let stmt = prepare(LocalSQL.photosByProjectBefore)!
+            w_bind_text(stmt, 1, "p1", -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 2, before)
+            w_bind_int64(stmt, 3, Int64(limit))
+            var out: [String] = []
+            while w_step(stmt) == ROW {
+                out.append(String(cString: w_column_text(stmt, 0)!))
+            }
+            _ = w_finalize(stmt)
+            return out
+        }
+
+        // page 1: the newest three, DESC
+        XCTAssertEqual(page(before: 1000, limit: 3),
+                       ["ph-e", "ph-d", "ph-c"])
+        // page 2: continuing from the last cursor - no overlap,
+        // no gap
+        XCTAssertEqual(page(before: 300, limit: 3),
+                       ["ph-b", "ph-a"])
+        // exhausted: the empty page (the grid's stop signal)
+        XCTAssertEqual(page(before: 100, limit: 3), [])
+        // the LIMIT bound holds on a dense window
+        XCTAssertEqual(page(before: 1000, limit: 1), ["ph-e"])
+    }
+
     /// Read one photo row through the SHARED mapper (the same
     /// columns photosByProject/photosByProjectInState select).
     static func readPhoto(_ stmt: OpaquePointer?) -> PhotoRecord? {

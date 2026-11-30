@@ -107,6 +107,15 @@ final class ProductAssembly: ObservableObject {
         return try LocalDatabase(path: dbURL)
     }
 
+    /// F11: the local<->server id bridge for the sync ops. nil =
+    /// the project has no server binding yet (its project_create
+    /// op has not been acknowledged) - the honest absence.
+    func serverProjectID(for localID: String) -> String? {
+        guard let db = localDB else { return nil }
+        return SQLiteIDMapStore(db: db)
+            .serverID(forLocal: localID, entityType: "project")
+    }
+
     /// C16: the capture-commit transaction. The photo record,
     /// the evidence signature metadata and the outbox op commit
     /// in ONE database transaction - a crash at any point leaves
