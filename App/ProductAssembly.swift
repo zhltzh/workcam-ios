@@ -36,24 +36,35 @@ final class ProductAssembly: ObservableObject {
     init() {
         let registry = ServiceRegistry()
 
-        // --- repositories: memory doubles now; the SQLite-backed
-        // adapters replace them at Mac integration (XCODE_PENDING
-        // for the persistent stores)
-        let projects = MemoryProjectRepository()
-        let photos = MemoryPhotoRepository()
+        // --- A14: the unified persistence stack. One SQLite
+        // file, every store. The SQLite adapters run the SAME
+        // LocalSQL/schema the Windows real-engine tests executed
+        // (RealSQLiteStoreTests 9/9). Memory doubles are the
+        // explicit fallback when the DB cannot open - never a
+        // silent substitute; the UI shows the state.
+        let projects: ProjectRepository
+        let photos: PhotoRepository
+        let outboxStore: OutboxStore
+        do {
+            let localDB = try Self.openProductionDatabase()
+            projects = SQLiteProjectRepository(db: localDB)
+            photos = SQLitePhotoRepository(db: localDB)
+            outboxStore = SQLiteOutboxStore(db: localDB)
+        } catch {
+            // the honest degradation: capture is never blocked
+            // by a store failure; the outbox runs on memory until
+            // the next successful boot. The UI shows the state.
+            projects = MemoryProjectRepository()
+            photos = MemoryPhotoRepository()
+            outboxStore = InMemoryOutboxStore()
+        }
         registry.register(projects, for: ProjectRepository.self)
         registry.register(photos, for: PhotoRepository.self)
 
         // --- sync: the offline-first engine from the B queue
-        // A14: the UNIFIED store factory. The SQLite adapter runs
-        // the SAME LocalSQL/schema the Windows real-engine tests
-        // executed (RealSQLiteStoreTests 9/9); it becomes the
-        // boot store the moment Xcode compiles this target's
-        // SQLite3 import - the memory store is the explicit
-        // documented fallback, never a silent substitute.
         let clock = MutableClock()
         let outbox = OutboxEngine(
-            store: Self.makeProductionOutboxStore(),
+            store: outboxStore,
             backoff: ExponentialBackoff(baseSeconds: 1,
                                         maxSeconds: 300,
                                         jitterRatio: 0.2),
@@ -69,25 +80,16 @@ final class ProductAssembly: ObservableObject {
         self.transport = nil
     }
 
-    /// A14: one factory, no test/prod fork. Prefer the SQLite
-    /// store (the real-engine-verified LocalSQL surface); fall
-    /// back to memory ONLY when the on-disk database cannot be
-    /// opened (first boot before Documents exists, or a genuine
-    /// storage failure surfaced through LocalDBError).
-    static func makeProductionOutboxStore() -> OutboxStore {
+    /// A14: the one production database file (Documents/
+    /// WorkCam.sqlite3). Every persistent store shares it -
+    /// projects, photos and the outbox live in one transactional
+    /// database.
+    static func openProductionDatabase() throws -> LocalDatabase {
         let docs = FileManager.default.urls(
             for: .documentDirectory, in: .userDomainMask)[0]
         let dbURL = docs.appendingPathComponent(
             "WorkCam.sqlite3")
-        do {
-            let localDB = try LocalDatabase(path: dbURL)
-            return SQLiteOutboxStore(db: localDB)
-        } catch {
-            // the honest degradation: capture is never blocked by
-            // a store failure; the outbox runs on memory until
-            // the next successful boot. The UI shows the state.
-            return InMemoryOutboxStore()
-        }
+        return try LocalDatabase(path: dbURL)
     }
 
     /// Install the real network transport (called once the
