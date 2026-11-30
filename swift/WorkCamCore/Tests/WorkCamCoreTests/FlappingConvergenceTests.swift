@@ -14,7 +14,7 @@
 import XCTest
 @testable import WorkCamSync
 
-enum TransportFailure: Error { case offline }
+enum OfflineFlapFailure: Error { case offline }
 
 /// Batch-indexed flap: batch 1 OK, batch 2 offline, batch 3 OK...
 final class FlappingTransport: SyncTransport, @unchecked Sendable {
@@ -28,7 +28,7 @@ final class FlappingTransport: SyncTransport, @unchecked Sendable {
         batches += 1
         if batches % 2 == 0 {
             offlineHits += 1
-            throw TransportFailure.offline
+            throw OfflineFlapFailure.offline
         }
         return operations.map {
             SyncReceipt(operationID: $0.operationID,
@@ -146,7 +146,7 @@ final class FlappingConvergenceTests: XCTestCase {
                     applied[op.operationID, default: 0] += 1
                 }
                 if applied[operations[0].operationID] == 1 {
-                    throw TransportFailure.offline   // ACK lost
+                    throw OfflineFlapFailure.offline   // ACK lost
                 }
                 // resend: the ledger answers duplicate
                 return operations.map {
