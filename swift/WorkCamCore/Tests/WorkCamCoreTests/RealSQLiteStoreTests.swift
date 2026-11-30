@@ -548,4 +548,112 @@ final class RealSQLiteStoreTests: XCTestCase {
         if rc != OK { XCTFail("prepare on copy failed") }
         return stmt
     }
+
+    // 11. B15: the full cycle against a REAL file - classify,
+    // archive, filter, CLOSE, REOPEN: everything survives the
+    // restart exactly as committed (the B15 integration leg on
+    // the real engine).
+    func test_B15_classify_archive_filter_survives_restart() {
+        // seed + two photos (one later archived)
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        func insertPhoto(_ id: String, category: String,
+                         state: String) {
+            let stmt = prepare(LocalSQL.upsertPhoto)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, "p1", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, "sha-\(id)", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, "\(id).jpg", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, "image/jpeg", -1, SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 6, 5)
+            w_bind_double(stmt, 7, 1000)
+            w_bind_text(stmt, 8, "[]", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 9, category, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 10, "", -1, SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 11, 1)
+            w_bind_int64(stmt, 12, 0)
+            w_bind_double(stmt, 13, 1)
+            w_bind_text(stmt, 14, state, -1, SQLITE_TRANSIENT)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+        insertPhoto("kept", category: "Electrical", state: "active")
+        insertPhoto("boxed", category: "Structural", state: "archived")
+
+        // the filter engine over the stored population (B11/B14)
+        var stmt = prepare(LocalSQL.photosByProjectInState)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "active", -1, SQLITE_TRANSIENT)
+        var active: [PhotoRecord] = []
+        while w_step(stmt!) == ROW {
+            if let r = Self.readPhoto(stmt!) { active.append(r) }
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(PhotoFilterEngine.apply(.all, to: active)
+            .map(\.photoID), ["kept"])
+        XCTAssertEqual(PhotoFilterEngine.apply(.archived,
+                                               to: active).count, 0)
+
+        // the RESTART: close, reopen the same file
+        _ = w_close(db)
+        var handle: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((fileURL.path as NSString).utf8String!, &handle,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        db = handle
+        exec("PRAGMA foreign_keys=ON;")
+
+        // both rows survive with their committed fields intact
+        stmt = prepare(LocalSQL.photosByProject)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        var afterRestart: [PhotoRecord] = []
+        while w_step(stmt!) == ROW {
+            if let r = Self.readPhoto(stmt!) { afterRestart.append(r) }
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(afterRestart.count, 2,
+            "the restart must lose NOTHING")
+        let kept = afterRestart.first { $0.photoID == "kept" }
+        XCTAssertEqual(kept?.category, "Electrical",
+            "the classify write survives the restart")
+        XCTAssertEqual(kept?.state, "active")
+        let boxed = afterRestart.first { $0.photoID == "boxed" }
+        XCTAssertEqual(boxed?.state, "archived",
+            "the archive flip survives the restart")
+        // the filter engine still separates the populations
+        XCTAssertEqual(PhotoFilterEngine.apply(.all, to:
+                afterRestart).map(\.photoID), ["kept"])
+        XCTAssertEqual(PhotoFilterEngine.apply(.archived, to:
+                afterRestart).map(\.photoID), ["boxed"])
+    }
+
+    /// Read one photo row through the SHARED mapper (the same
+    /// columns photosByProject/photosByProjectInState select).
+    static func readPhoto(_ stmt: OpaquePointer?) -> PhotoRecord? {
+        guard let stmt,
+              let pid = w_column_text(stmt, 0),
+              let projID = w_column_text(stmt, 1) else { return nil }
+        return LocalRowMappers.photo(
+            id: String(cString: pid),
+            projectID: String(cString: projID),
+            sha: w_column_text(stmt, 2).map {
+                String(cString: $0) } ?? "",
+            filename: w_column_text(stmt, 3).map {
+                String(cString: $0) } ?? "",
+            mime: w_column_text(stmt, 4).map {
+                String(cString: $0) } ?? "",
+            size: w_column_int64(stmt, 5),
+            captured: w_column_double(stmt, 6),
+            onDisk: w_column_int64(stmt, 10),
+            bound: w_column_int64(stmt, 11),
+            created: w_column_double(stmt, 12),
+            tagsJSON: w_column_text(stmt, 7).map {
+                String(cString: $0) } ?? "[]",
+            category: w_column_text(stmt, 8).map {
+                String(cString: $0) } ?? "",
+            note: w_column_text(stmt, 9).map {
+                String(cString: $0) } ?? "",
+            state: w_column_text(stmt, 13).map {
+                String(cString: $0) } ?? "active")
+    }
 }
