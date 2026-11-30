@@ -175,6 +175,82 @@ final class OutboxRuleTests: XCTestCase {
             engine.store.loadAll().filter { $0.state == .acknowledged }
                 .count, 2)
     }
+
+    // MARK: - F10: the id bridge (applied CREATE receipts write it)
+
+    private final class RecordingIDMapSink: ReceiptIDMapSink,
+            @unchecked Sendable {
+        private let lock = NSLock()
+        private(set) var entries:
+            [(local: String, server: String, entity: String)] = []
+        func map(localID: String, serverID: String,
+                 entityType: String) {
+            lock.lock(); defer { lock.unlock() }
+            entries.append((localID, serverID, entityType))
+        }
+    }
+
+    private final class IDMapReceiptTransport: SyncTransport {
+        let receipts: [SyncReceipt]
+        init(receipts: [SyncReceipt]) { self.receipts = receipts }
+        func sendBatch(_ operations: [OutboxOperation])
+                async throws -> [SyncReceipt] { receipts }
+    }
+
+    func test_F10_applied_create_receipt_writes_the_id_bridge()
+            async throws {
+        let sink = RecordingIDMapSink()
+        let engine = OutboxEngine(
+            store: InMemoryOutboxStore(),
+            backoff: ExponentialBackoff(),
+            clock: FixedClock(),
+            idMapSink: sink)
+        let create = OutboxOperation(
+            operationID: "op-1", op: "project_create",
+            payloadJSON: #"{"local_id":"proj-9"}"#)
+        try engine.enqueue(create)
+        let n = try await engine.drain(transport:
+            IDMapReceiptTransport(receipts: [
+                SyncReceipt(operationID: "op-1", status: "applied",
+                            errorMessage: nil,
+                            result: ["server_project_id": "S-77",
+                                     "revision": "1"])
+            ]))
+        XCTAssertEqual(n, 1)
+        XCTAssertEqual(sink.entries.count, 1,
+            "an applied project_create must bridge the ids")
+        XCTAssertEqual(sink.entries.first?.local, "proj-9")
+        XCTAssertEqual(sink.entries.first?.server, "S-77")
+        XCTAssertEqual(sink.entries.first?.entity, "project")
+    }
+
+    func test_F10_non_create_ops_and_missing_results_never_write()
+            async throws {
+        let sink = RecordingIDMapSink()
+        let engine = OutboxEngine(
+            store: InMemoryOutboxStore(),
+            backoff: ExponentialBackoff(),
+            clock: FixedClock(),
+            idMapSink: sink)
+        // a state op: no minted id in the result (nothing to bridge)
+        try engine.enqueue(OutboxOperation(
+            operationID: "op-a", op: "project_update",
+            payloadJSON: #"{"local_id":"proj-9"}"#))
+        // a create whose receipt forgot the server id (honest nil)
+        try engine.enqueue(OutboxOperation(
+            operationID: "op-b", op: "photo_register",
+            payloadJSON: #"{"local_id":"ph-1"}"#))
+        _ = try await engine.drain(transport:
+            IDMapReceiptTransport(receipts: [
+                SyncReceipt(operationID: "op-a", status: "applied",
+                            errorMessage: nil,
+                            result: ["revision": "4"]),
+                SyncReceipt(operationID: "op-b", status: "applied",
+                            errorMessage: nil, result: [:])
+            ]))
+        XCTAssertTrue(sink.entries.isEmpty,
+            "no server id in the results - no bridge written")
+    }
 }
 
 final class RecoverySMRuleTests: XCTestCase {

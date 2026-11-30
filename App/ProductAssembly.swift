@@ -69,14 +69,26 @@ final class ProductAssembly: ObservableObject {
         registry.register(projects, for: ProjectRepository.self)
         registry.register(photos, for: PhotoRepository.self)
 
-        // --- sync: the offline-first engine from the B queue
+        // --- sync: the offline-first engine from the B queue.
+        // F10: the id bridge - an applied CREATE receipt writes
+        // local<->server into id_map (the edit/archive ops cannot
+        // exist without this binding). The memory fallback has
+        // no id_map (unbound = local-only, the honest absence).
         let clock = MutableClock()
+        let idSink: ReceiptIDMapSink?
+        if let db {
+            let idStore = SQLiteIDMapStore(db: db)
+            idSink = SQLiteIDMapSinkAdapter(store: idStore)
+        } else {
+            idSink = nil
+        }
         let outbox = OutboxEngine(
             store: outboxStore,
             backoff: ExponentialBackoff(baseSeconds: 1,
                                         maxSeconds: 300,
                                         jitterRatio: 0.2),
-            clock: clock)
+            clock: clock,
+            idMapSink: idSink)
 
         // C17: startup recovery - a crash mid-drain leaves 'sending'
         // remants; the engine resets them to 'pending' on boot so
@@ -114,6 +126,20 @@ final class ProductAssembly: ObservableObject {
         guard let db = localDB else { return nil }
         return SQLiteIDMapStore(db: db)
             .serverID(forLocal: localID, entityType: "project")
+    }
+
+    /// F10: the engine stays storage-free; this adapter is the
+    /// app's one concrete sink (the SQLite id_map).
+    private final class SQLiteIDMapSinkAdapter: ReceiptIDMapSink {
+        private let store: SQLiteIDMapStore
+        init(store: SQLiteIDMapStore) {
+            self.store = store
+        }
+        func map(localID: String, serverID: String,
+                 entityType: String) {
+            try? store.mapLocal(localID, toServer: serverID,
+                                entityType: entityType)
+        }
     }
 
     /// C16: the capture-commit transaction. The photo record,

@@ -115,7 +115,9 @@ final class URLSessionTransportCore: SyncTransport {
                     operationID: r.operationID,
                     status: r.status,
                     errorCode: r.error?.code,
-                    errorMessage: r.error?.message)
+                    errorMessage: r.error?.message,
+                    result: (r.result ?? [:])
+                        .compactMapValues { $0.flattened })
             }
         } catch {
             throw TransportFailure.badResponse(
@@ -150,10 +152,58 @@ public struct ReceiptWire: Codable {
     public let operationID: String
     public let status: String
     public let error: WireError?
+    /// F10: the applied result dict (server ids / revision).
+    /// Values decode loosely - string keys, string-or-number
+    /// values flattened to strings (the id vocabulary is the
+    /// server's, never guessed).
+    public let result: [String: LooseJSON]?
 
     enum CodingKeys: String, CodingKey {
         case operationID = "operation_id"
-        case status, error
+        case status, error, result
+    }
+}
+
+/// A JSON value that flattens to a string (the id bridge only
+/// needs scalars - numbers become their string form).
+public enum LooseJSON: Codable, Equatable {
+    case string(String)
+    case number(Double)
+    case bool(Bool)
+    case null
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let s = try? c.decode(String.self) {
+            self = .string(s)
+        } else if let n = try? c.decode(Double.self) {
+            self = .number(n)
+        } else if let b = try? c.decode(Bool.self) {
+            self = .bool(b)
+        } else {
+            self = .null
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let s): try c.encode(s)
+        case .number(let n): try c.encode(n)
+        case .bool(let b): try c.encode(b)
+        case .null: try c.encodeNil()
+        }
+    }
+
+    public var flattened: String? {
+        switch self {
+        case .string(let s): return s
+        case .number(let n):
+            return n == n.rounded()
+                ? String(Int64(n)) : String(n)
+        case .bool(let b): return b ? "true" : "false"
+        case .null: return nil
+        }
     }
 }
 

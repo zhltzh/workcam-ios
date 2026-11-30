@@ -56,14 +56,27 @@ public struct SyncReceipt: Sendable, Equatable {
     public let status: String
     public let errorCode: String?
     public let errorMessage: String?
+    /// F10: the applied result carries the server's ids back
+    /// (server_project_id / server_photo_id / local_id /
+    /// revision). Loose keys - the vocabulary is the server's.
+    public let result: [String: String]
 
     public init(operationID: String, status: String,
-                errorCode: String? = nil, errorMessage: String? = nil) {
+                errorCode: String? = nil,
+                errorMessage: String? = nil,
+                result: [String: String] = [:]) {
         self.operationID = operationID
         self.status = status
         self.errorCode = errorCode
         self.errorMessage = errorMessage
+        self.result = result
     }
+}
+
+/// F10: the id-bridge sink. The engine stays storage-free; the
+/// app injects the SQLiteIDMapStore-backed adapter.
+public protocol ReceiptIDMapSink: Sendable {
+    func map(localID: String, serverID: String, entityType: String)
 }
 
 public protocol SyncTransport: Sendable {
@@ -121,13 +134,16 @@ public final class OutboxEngine: @unchecked Sendable {
     }
     private let backoff: ExponentialBackoff
     private let clock: BackoffClock
+    private let idMapSink: ReceiptIDMapSink?
 
     public init(store: OutboxStore, backoff: ExponentialBackoff =
                     ExponentialBackoff(),
-                clock: BackoffClock) {
+                clock: BackoffClock,
+                idMapSink: ReceiptIDMapSink? = nil) {
         self.store = store
         self.backoff = backoff
         self.clock = clock
+        self.idMapSink = idMapSink
     }
 
     // MARK: - restart recovery
@@ -239,6 +255,14 @@ public final class OutboxEngine: @unchecked Sendable {
                 op.lastErrorCode = nil
                 op.lastErrorMessage = nil
                 acknowledgedCount += 1
+                // F10: the applied result writes the local<->server
+                // id bridge (the edit/archive ops cannot exist
+                // without it). The entity type comes from the op's
+                // own vocabulary; a missing result is honest -
+                // state ops (archive/restore) carry no ids.
+                Self.writeIDMapIfPresent(receipt: r,
+                                         for: op,
+                                         to: idMapSink)
             case "rejected":
                 let code = r.errorCode ?? ""
                 let conflictCodes: Set<String> = [
@@ -313,6 +337,56 @@ public final class OutboxEngine: @unchecked Sendable {
             mergedPayloadJSON: mergedPayloadJSON,
             clock: clock)
         try store.save(resolved)
+    }
+
+    // MARK: - F10: the id bridge (applied receipts write it)
+
+    /// The entity type per op vocabulary - the id_map's primary
+    /// key. Ops that never mint ids (state flips, updates) have
+    /// no entity: their results carry no server id.
+    static func entityType(for op: String) -> String? {
+        switch op {
+        case "project_create": return "project"
+        case "photo_register": return "photo"
+        case "annotation_create": return "annotation"
+        case "issue_create": return "issue"
+        default: return nil
+        }
+    }
+
+    /// An applied CREATE receipt carries the server's id (the
+    /// result dict). The local id comes from the op's payload
+    /// (local_id) - the server echoes it, but the payload is the
+    /// authoritative source the queue owns.
+    static func writeIDMapIfPresent(receipt: SyncReceipt,
+                                    for op: OutboxOperation,
+                                    to sink: ReceiptIDMapSink?) {
+        guard let sink,
+              receipt.status == "applied" || receipt.status == "duplicate",
+              let entityType = entityType(for: op.op)
+        else { return }
+        guard let serverID = Self.serverID(in: receipt.result),
+              let localID = Self.localID(in: op.payloadJSON)
+        else { return }        // nothing to bridge - the honest nil
+        sink.map(localID: localID, serverID: serverID,
+                 entityType: entityType)
+    }
+
+    static func serverID(in result: [String: String]) -> String? {
+        result["server_project_id"]
+            ?? result["server_photo_id"]
+            ?? result["server_annotation_id"]
+            ?? result["server_issue_id"]
+    }
+
+    static func localID(in payloadJSON: String) -> String? {
+        guard let data = payloadJSON.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(
+                  with: data) as? [String: Any],
+              let local = obj["local_id"] as? String,
+              !local.isEmpty
+        else { return nil }
+        return local
     }
 }
 

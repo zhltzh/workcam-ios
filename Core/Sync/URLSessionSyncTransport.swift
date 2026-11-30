@@ -43,10 +43,11 @@ struct ReceiptWire: Codable {
     let operationID: String
     let status: String              // applied|duplicate|rejected
     let error: WireError?
+    let result: [String: LooseJSON]?
 
     enum CodingKeys: String, CodingKey {
         case operationID = "operation_id"
-        case status, error
+        case status, error, result
     }
 }
 
@@ -147,7 +148,8 @@ final class URLSessionSyncTransport: OutboxTransport {
         }
 
         // decode the receipts (the honest vocabulary:
-        // applied/duplicate/rejected - C09's idempotent replay)
+        // applied/duplicate/rejected - C09's idempotent replay;
+        // F10: the result dict carries the server ids back)
         do {
             let decoded = try JSONDecoder().decode(
                 ReceiptListWire.self, from: data)
@@ -156,7 +158,9 @@ final class URLSessionSyncTransport: OutboxTransport {
                     operationID: r.operationID,
                     status: r.status,
                     errorCode: r.error?.code,
-                    errorMessage: r.error?.message)
+                    errorMessage: r.error?.message,
+                    result: (r.result ?? [:])
+                        .compactMapValues { $0.flattened })
             }
         } catch {
             throw TransportFailure.badResponse(
