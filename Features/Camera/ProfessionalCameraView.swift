@@ -56,12 +56,40 @@ struct ProfessionalCameraView: View {
     @State private var captureMessage: String?
     @State private var captureState: CaptureSaveState = .idle
 
+    // C305/C310/C311/C313: the camera tools state
+    @State private var flash: FlashMode = .off
+    @State private var guides = CameraGuides()
+    @State private var watermark = WatermarkContent(
+        projectName: "", locationLine: "")
+    @State private var showWatermarkSheet = false
+    @State private var sessionCaptureIDs: [String] = []
+
     var body: some View {
         VStack(spacing: 0) {
             destinationBanner
-            CameraPreviewSurface(session: session)
-                .accessibilityIdentifier("camera_preview_surface")
+            ZStack(alignment: .bottom) {
+                CameraPreviewSurface(session: session)
+                    .accessibilityIdentifier(
+                        "camera_preview_surface")
+
+                VStack(spacing: 8) {
+                    WatermarkPreviewOverlay(content: watermark)
+                        .padding(.bottom, 120)
+                        .allowsHitTesting(false)
+
+                    LastCaptureStrip(
+                        photoIDs: sessionCaptureIDs)
+                }
+            }
+            CameraToolsBar(flash: $flash,
+                           guides: $guides,
+                           watermark: $watermark,
+                           showWatermarkSheet: $showWatermarkSheet)
+                .accessibilityIdentifier("camera_tools_bar")
             controlBar
+        }
+        .sheet(isPresented: $showWatermarkSheet) {
+            WatermarkConfigSheet(content: $watermark)
         }
         .navigationTitle("Shoot")
         .navigationBarTitleDisplayMode(.inline)
@@ -235,6 +263,7 @@ struct ProfessionalCameraView: View {
         case .saved(let id):
             captureState = .saved(photoID: id)
             lastCaptureID = id
+            sessionCaptureIDs.append(id)
             captureMessage = "Photo \(id) saved to "
                 + "\(project.name). Queued for sync "
                 + "when the network returns."
