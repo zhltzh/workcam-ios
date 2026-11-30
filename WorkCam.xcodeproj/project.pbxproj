@@ -44,6 +44,11 @@ AAAAPROD01000000000002B = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002C
 AAAAPROD01000000000002D = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000002E; };
 AAAAPROD01000000000002F = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000030; };
 AAAAPROD010000000000031 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000032; };
+/* I12 audit fix: the four files Mac inherited-but-never-mounted */
+AAAAPROD010000000000040 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000041; };
+AAAAPROD010000000000042 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000043; };
+AAAAPROD010000000000044 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000045; };
+AAAAPROD010000000000046 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000047; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -88,6 +93,11 @@ AAAAPROD01000000000002C = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000002E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Sync/URLSessionSyncTransport.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000030 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Security/KeychainTokenStore.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteOutboxStore.swift; sourceTree = SOURCE_ROOT; };
+/* I12 audit fix: the four files Mac inherited-but-never-mounted */
+AAAAPROD010000000000041 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Sync/ProtocolDiagnostics.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000043 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Sync/SyncOutbox.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000045 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/TechLab/ClockObservation.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000047 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/UI/WorkCamProductFlowsUITests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +119,10 @@ AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				000000000000000000000064 /* Core/Camera/CameraController.swift */,
 				000000000000000000000065 /* Core/Storage/CaptureStore.swift */,
 				000000000000000000000066 /* Features/Camera/CameraView.swift */,
+				000000000000000000000600 /* Core/Sync/WorkCamAPI.swift */,
+				000000000000000000000300 /* Features/TechLab/LidarLabView.swift */,
+				000000000000000000000302 /* Features/TechLab/DepthGeometry.swift */,
+				000000000000000000000304 /* Features/TechLab/LabArchive.swift */,
 				AAAAPROD01000000000000C /* Features/Camera/CameraSessionController.swift */,
 				AAAAPROD01000000000000E /* Features/Camera/ProfessionalCameraView.swift */,
 				AAAAPROD01000000000001C /* Features/Camera/CaptureDestinationSheet.swift */,
@@ -123,6 +137,10 @@ AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000032 /* Core/Storage/SQLiteOutboxStore.swift */,
 				AAAAPROD010000000000016 /* Core/Security/AppAttestClient.swift */,
 				AAAAPROD010000000000026 /* Features/Camera/AVPhotoProvider.swift */,
+				AAAAPROD010000000000041 /* Core/Sync/ProtocolDiagnostics.swift */,
+				AAAAPROD010000000000043 /* Core/Sync/SyncOutbox.swift */,
+				AAAAPROD010000000000045 /* Core/TechLab/ClockObservation.swift */,
+				AAAAPROD010000000000047 /* Tests/UI/WorkCamProductFlowsUITests.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
@@ -283,6 +301,9 @@ AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD01000000000002D /* URLSessionSyncTransport.swift in Sources */,
 				AAAAPROD01000000000002F /* KeychainTokenStore.swift in Sources */,
 				AAAAPROD010000000000031 /* SQLiteOutboxStore.swift in Sources */,
+				AAAAPROD010000000000040 /* Core/Sync/ProtocolDiagnostics.swift in Sources */,
+				AAAAPROD010000000000042 /* Core/Sync/SyncOutbox.swift in Sources */,
+				AAAAPROD010000000000044 /* Core/TechLab/ClockObservation.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,
@@ -296,7 +317,10 @@ AAAAPROD010000000000032 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-        000000000000000000000504 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000503); runOnlyForDeploymentPostprocessing = 0; };
+        000000000000000000000504 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+            000000000000000000000503,
+            AAAAPROD010000000000046 /* Tests/UI/WorkCamProductFlowsUITests.swift in Sources */,
+        ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCLocalSwiftPackageReference section */
