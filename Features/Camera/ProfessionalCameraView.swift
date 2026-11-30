@@ -63,6 +63,7 @@ struct ProfessionalCameraView: View {
         projectName: "", locationLine: "")
     @State private var showWatermarkSheet = false
     @State private var sessionCaptureIDs: [String] = []
+    @State private var showQuickSwitch = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -157,6 +158,15 @@ struct ProfessionalCameraView: View {
                 area: $selectedArea,
                 floor: $selectedFloor,
                 room: $selectedRoom)
+        }
+        // long-press = quick project switch (the B06 surface)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5)
+                .onEnded { _ in showQuickSwitch = true })
+        .sheet(isPresented: $showQuickSwitch) {
+            ProjectQuickSwitchSheet()
+                .environmentObject(appState)
+                .environmentObject(assembly)
         }
         .accessibilityIdentifier("camera_destination_banner")
     }
