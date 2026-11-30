@@ -1,9 +1,10 @@
 # WORKCAM PRODUCT-MARATHON-02 — Report (interim)
 
-Status at: 2026-12-01 06:35 (session 2 of the marathon, continuing
-the interrupted session 1). Branch `dev/windows-product-marathon-02`,
-pushed through `034dacf`. Baseline inherited: `1d80444`, 74 DV /
-76 IP / 0 NS, Python 2154/0, WorkCamCore Swift 323/0.
+Status at: 2026-12-01 08:10 (session 3 of the marathon; session 1
+built the base through `faf73ae`). Branch
+`dev/windows-product-marathon-02`, pushed through `287465c`.
+Baseline inherited: `1d80444`, 74 DV / 76 IP / 0 NS, Python
+2154/0, WorkCamCore Swift 323/0.
 
 This report follows the 15 mandated sections; sections still in
 flight are marked. The final freeze report supersedes this file.
@@ -125,25 +126,24 @@ never ran; now a Codable-encoded payload through the outbox.
 
 ## 10. Latest test results
 
-- Windows Swift (real toolchain): 343 passed / 0 failed expected
-  (was 323 at baseline; +20: TransportCore 11, PhotoFilterEngine 6,
-  RealSQLite +3 new: backup, archive-state roundtrip, the B15
-  restart cycle with the v3 location column)
-- Python full: 2156 passed / 3 skipped / 0 failed (was 2154)
-- Quality gate: CANDIDATE GATE PASSED (14 checks: tests, evidence
-  schema, OpenAPI 93 ops, migrations v19, dependency lock, vectors,
-  doc links, 3 sensitive scans, prod/experimental isolation, ZIP
-  safety, licenses, Mac handoff manifest)
-- Parse-level static audit: 45/45 app files CLEAN (the first
-  parse gate in the project's history; mount audits never saw
-  syntax)
-- Real defects fixed this session: 10 (the triple duplicate body
-  blocks; two cross-line interpolations; the raw-string collision
-  + dropLeft broken-JSON; the dropped signature DER; the
+- Windows Swift (real toolchain): 361 passed / 0 failed
+  (was 323 at baseline; +38 across the marathon: TransportCore 11,
+  PhotoFilterEngine 6, RealSQLite +3, ChunkedUpload 7, OutboxRule
+  F10 +2, Repository/B01/B07 +2, ConflictResolution F13 +1,
+  ReportLayoutStress 5, and the engine CAS pin)
+- Python full: 2156 passed / 3 skipped / 0 failed at the last
+  full run (the session-3 safety-net run in flight at press time;
+  mirror 9/9 green)
+- Quality gate: CANDIDATE GATE PASSED (14 checks)
+- Parse-level static audit: 48/48 app files CLEAN
+- Real defects fixed across the marathon: 16 (three never-compiled
+  files' syntax breaks; the dropped signature DER; the
   never-called recoverAfterRestart; the hard-coded tags write +
-  mapRow field-drops; the unadopted SQLite repos; the empty-
-  callback batch bar; the hardcoded archived population; the
-  @State-dying location picker)
+  mapRow drops; the unadopted SQLite repos; the empty-callback
+  batch bar; the hardcoded archived population; the @State-dying
+  location picker; the engine CAS rejection; the STATUS stray
+  quotes; the test-double integrity default; the test-side A4
+  hardcode; the SyncReceipt default regression)
 
 ## 11-13. XCODE_PENDING / DEVICE_PENDING / ACCOUNT_PENDING
 
@@ -171,7 +171,7 @@ never ran; now a Codable-encoded payload through the outbox.
 
 ## 15. Fixed SHAs / push / bundle
 
-Session-2 commits (all pushed to origin/
+Session-2/3 commits (all pushed to origin/
 dev/windows-product-marathon-02):
 - `ef27be8` feat(product-F01/F02) transport core
 - `1c1fb7b` feat(product-A14/A08) persistence swap wired + queue
@@ -182,9 +182,44 @@ dev/windows-product-marathon-02):
 - `0393546` feat(product-A01-A03/A05/A07/B15) audit closure
 - `f85d6ad` docs(product-A10) capability registry + blocking list
 - `034dacf` feat(product-B05/D13/C18) the location hierarchy
+- `faf73ae` docs(marathon-02) full-suite confirmation
+- `49026a8` feat(product-B01/B07/B03/F05/F06/F11/F13) — the
+  project ops sync at last; the engine CAS defect fixed; the
+  conflict-decisions UI; the grid pages
+- `47d4def` feat(product-F07/F08/F14) — the BYTES leave the
+  device; the upload state machine's first tests ever (7/7)
+- `13fcc7f` feat(product-F10) — the id bridge WRITES (the sync
+  loop's last missing link)
+- `287465c` feat(product-J19) — the report-layout stress leg
 Frozen tags untouched. No force pushes. main untouched.
-Bundle backup: backups/marathon-02-0393546.bundle (pre-push safety
-at the network outage window).
+Bundle backup: backups/marathon-02-0393546.bundle.
+
+## 2b. Session-3 highlights (the sync loop closes)
+
+- B01/F11: createProject NEVER synced (every project was
+  local-only forever) — the create/update/archive/restore ops
+  now all enqueue with the backend's real four-op vocabulary;
+  editProject carries expected_revision (the CAS base)
+- Defect #12: MemoryProjectRepository REJECTED every revision
+  advance (== instead of >=) while the SQLite twin had NO check
+  at all — both now share the >= contract (pinned by test)
+- B07: the photo grid pages (keyset, no OFFSET); both repository
+  twins implement page(); RealSQLiteStoreTests pins the tiling
+- F13: the conflict decisions have a UI (Keep Mine / Use
+  Server's / Merge) wired to the new public engine entry — the
+  UI never touches the store
+- F07/F08: the BYTES leave the device — URLSessionUploadTransport
+  over the real chunk endpoints + FileChunkSource (1 MiB
+  streaming) + per-photo resume bookkeeping; the 253-line
+  ChunkedUploadClient actor had ZERO tests before (now 7/7 real)
+- F10: the id bridge writes at last — an applied CREATE receipt
+  bridges local_id→server_id into id_map (B01's edit ops read a
+  map that previously stayed empty FOREVER)
+- J19: 100/500/1000-photo layout stress on both page sizes
+  (361/0 suite; 1000 photos = 167 pages in 4.2 ms, reported not
+  asserted)
+- STATUS.json discipline: strict-parse verification after every
+  edit (3 stray quotes from 2821121 caught and fixed; defect #13)
 
 ## Known risks / in-flight
 
