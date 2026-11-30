@@ -61,7 +61,8 @@ final class CaptureCoordinator {
             context: CaptureContext,
             activeProject: ProjectRecord,
             signatureDER: Data?,
-            payloadSHA256: String? = nil) throws
+            payloadSHA256: String? = nil,
+            locationDisplay: String = "") throws
             -> CaptureTransactionResult {
         try context.validateForSigning()
 
@@ -82,6 +83,8 @@ final class CaptureCoordinator {
             capturedAt: context.sampleTime,   // device-claimed
             hasOriginalOnDisk: true,
             isBound: false,
+            state: "active",
+            locationPathDisplay: locationDisplay,
             createdAt: Date())
 
         // the sync operation: queued offline, drains on reconnect
@@ -95,7 +98,8 @@ final class CaptureCoordinator {
          "local_id":"\#(photoID)",
          "server_project_id":"\#(activeProject.projectID)",
          "captured_at":"\#(ISO8601DateFormatter().string(from: context.sampleTime))",
-         "location_state":"\#(locationState)"}
+         "location_state":"\#(locationState)",
+         "location_display":"\#(locationDisplay)"}
         """#
         let operation = OutboxOperation(
             operationID: operationID,

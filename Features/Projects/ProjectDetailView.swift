@@ -159,7 +159,7 @@ struct ProjectDetailView: View {
         }
         .navigationDestination(item: $navigateToPhoto) { photo in
             PhotoDetailView(photo: photo,
-                             locationChain: locationChainText,
+                             locationChain: locationChain(for: photo),
                              onRestored: { reloadPhotos() })
         }
     }
@@ -227,8 +227,22 @@ struct ProjectDetailView: View {
 
     private var locationChainText: String {
         var parts: [String] = []
-        parts.append(appState.activeProject?
-            .siteAddress ?? "")
+        if let site = appState.activeProject?.siteAddress,
+           !site.isEmpty {
+            parts.append(site)
+        }
+        return parts.joined(separator: " / ")
+    }
+
+    private func locationChain(for photo: PhotoRecord) -> String {
+        // B05/D13: the photo's OWN frozen location first (the
+        // shutter-frozen hierarchy), the project site behind it
+        var parts: [String] = []
+        if !photo.locationPathDisplay.isEmpty {
+            parts.append(photo.locationPathDisplay)
+        }
+        let site = locationChainText
+        if !site.isEmpty { parts.append(site) }
         return parts.joined(separator: " / ")
     }
 

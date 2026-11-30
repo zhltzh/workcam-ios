@@ -118,6 +118,12 @@ public enum LocalSchema {
             NOT NULL DEFAULT 'active'
             CHECK (state IN ('active','archived'));
         """,
+        // v3 (MARATHON-02 B05/D13): the engineering location
+        // hierarchy frozen at the shutter rides the photo row.
+        """
+        ALTER TABLE photos ADD COLUMN location_display TEXT
+            NOT NULL DEFAULT '';
+        """,
     ]
 }
 
@@ -146,15 +152,16 @@ public enum LocalSQL {
     INSERT OR REPLACE INTO photos
     (photo_id, project_id, original_sha256, original_filename,
      mime_type, byte_size, captured_at, tags, category, note,
-     has_original_on_disk, is_bound, created_at, state)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+     has_original_on_disk, is_bound, created_at, state,
+     location_display)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
     """
 
     public static let photosByProject = """
     SELECT photo_id, project_id, original_sha256,
            original_filename, mime_type, byte_size, captured_at,
            tags, category, note, has_original_on_disk, is_bound,
-           created_at, state
+           created_at, state, location_display
     FROM photos WHERE project_id = ? ORDER BY created_at;
     """
 
@@ -165,7 +172,7 @@ public enum LocalSQL {
     SELECT photo_id, project_id, original_sha256,
            original_filename, mime_type, byte_size, captured_at,
            tags, category, note, has_original_on_disk, is_bound,
-           created_at, state
+           created_at, state, location_display
     FROM photos WHERE project_id = ? AND state = ?
           ORDER BY created_at;
     """
@@ -261,7 +268,8 @@ public enum LocalRowMappers {
         captured: Double?, onDisk: Int64, bound: Int64,
         created: Double,
         tagsJSON: String = "[]", category: String = "",
-        note: String = "", state: String = "active")
+        note: String = "", state: String = "active",
+        locationDisplay: String = "")
             -> PhotoRecord {
         PhotoRecord(
             photoID: id, projectID: projectID,
@@ -276,6 +284,7 @@ public enum LocalRowMappers {
             hasOriginalOnDisk: onDisk != 0,
             isBound: bound != 0,
             state: state,
+            locationPathDisplay: locationDisplay,
             createdAt: Date(timeIntervalSince1970: created))
     }
 

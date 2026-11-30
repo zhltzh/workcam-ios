@@ -64,6 +64,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
     public var hasOriginalOnDisk: Bool    // F2 fact (TM70)
     public var isBound: Bool               // F3 fact
     public var state: String              // active | archived (B14: the lock, not a delete)
+    public var locationPathDisplay: String // B05/D13: "Area/Floor/Room" frozen at the shutter
     public let createdAt: Date
 
     /// Identifiable (TM-04 fix: declared but never synthesized).
@@ -76,6 +77,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
                 tags: Set<String> = [], category: String = "",
                 note: String = "", hasOriginalOnDisk: Bool = false,
                 isBound: Bool = false, state: String = "active",
+                locationPathDisplay: String = "",
                 createdAt: Date) {
         self.photoID = photoID
         self.projectID = projectID
@@ -90,6 +92,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
         self.hasOriginalOnDisk = hasOriginalOnDisk
         self.isBound = isBound
         self.state = state
+        self.locationPathDisplay = locationPathDisplay
         self.createdAt = createdAt
     }
 
@@ -102,6 +105,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
         case byteSize = "byte_size"
         case capturedAt = "captured_at"
         case tags, category, note, state
+        case locationPathDisplay = "location_display"
         case hasOriginalOnDisk = "has_original_on_disk"
         case isBound = "is_bound"
         case createdAt = "created_at"

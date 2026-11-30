@@ -196,6 +196,9 @@ final class SQLitePhotoRepository: PhotoRepository {
                 record.createdAt.timeIntervalSince1970)
             sqlite3_bind_text(stmt, 14, record.state, -1,
                               SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 15,
+                              record.locationPathDisplay, -1,
+                              SQLITE_TRANSIENT)
         }
     }
 
@@ -258,6 +261,8 @@ final class SQLitePhotoRepository: PhotoRepository {
             .map { String(cString: $0) } ?? ""
         let state = sqlite3_column_text(stmt, 13)
             .map { String(cString: $0) } ?? "active"
+        let locationDisplay = sqlite3_column_text(stmt, 14)
+            .map { String(cString: $0) } ?? ""
         return LocalRowMappers.photo(
             id: String(cString: pid),
             projectID: String(cString: projID),
@@ -272,7 +277,8 @@ final class SQLitePhotoRepository: PhotoRepository {
             tagsJSON: tagsJSON,
             category: category,
             note: note,
-            state: state)
+            state: state,
+            locationDisplay: locationDisplay)
     }
 }
 

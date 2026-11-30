@@ -203,6 +203,8 @@ final class RealSQLiteStoreTests: XCTestCase {
         w_bind_int64(stmt!, 12, 0)
         w_bind_double(stmt!, 13, 1)
         w_bind_text(stmt!, 14, "active", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 15, "Building A / Level 3", -1,
+                    SQLITE_TRANSIENT)
         XCTAssertEqual(w_step(stmt!), DONE)
         _ = w_finalize(stmt!)
 
@@ -287,6 +289,7 @@ final class RealSQLiteStoreTests: XCTestCase {
             w_bind_int64(stmt, 12, 0)
             w_bind_double(stmt, 13, 1)
             w_bind_text(stmt, 14, state, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 15, "", -1, SQLITE_TRANSIENT)
             XCTAssertEqual(w_step(stmt), DONE)
             _ = w_finalize(stmt)
         }
@@ -574,6 +577,8 @@ final class RealSQLiteStoreTests: XCTestCase {
             w_bind_int64(stmt, 12, 0)
             w_bind_double(stmt, 13, 1)
             w_bind_text(stmt, 14, state, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 15, "\(id) spot", -1,
+                        SQLITE_TRANSIENT)
             XCTAssertEqual(w_step(stmt), DONE)
             _ = w_finalize(stmt)
         }
@@ -620,6 +625,8 @@ final class RealSQLiteStoreTests: XCTestCase {
         let boxed = afterRestart.first { $0.photoID == "boxed" }
         XCTAssertEqual(boxed?.state, "archived",
             "the archive flip survives the restart")
+        XCTAssertEqual(boxed?.locationPathDisplay, "boxed spot",
+            "the frozen location hierarchy survives the restart")
         // the filter engine still separates the populations
         XCTAssertEqual(PhotoFilterEngine.apply(.all, to:
                 afterRestart).map(\.photoID), ["kept"])
@@ -654,6 +661,8 @@ final class RealSQLiteStoreTests: XCTestCase {
             note: w_column_text(stmt, 9).map {
                 String(cString: $0) } ?? "",
             state: w_column_text(stmt, 13).map {
-                String(cString: $0) } ?? "active")
+                String(cString: $0) } ?? "active",
+            locationDisplay: w_column_text(stmt, 14).map {
+                String(cString: $0) } ?? "")
     }
 }

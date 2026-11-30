@@ -144,6 +144,15 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (2);")
         conn.commit()
+    # v3 (MARATHON-02 B05/D13): the location hierarchy display
+    # string frozen at the shutter rides the photo row.
+    if current < 3:
+        conn.execute(
+            "ALTER TABLE photos ADD COLUMN location_display TEXT "
+            "NOT NULL DEFAULT '';")
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (3);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -154,12 +163,14 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 2
+        assert version == 3
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
             "PRAGMA table_info(photos)").fetchall()]
         assert "state" in cols
+        # v3: the location hierarchy column (B05/D13)
+        assert "location_display" in cols
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -172,7 +183,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 2
+        assert version == 3
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -193,15 +204,17 @@ class TestSchemaLadder:
             "byte_size, created_at) VALUES "
             "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
         conn.commit()
-        migrate(conn)          # now climbs v1 -> v2
+        migrate(conn)          # now climbs v1 -> v2 -> v3
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 2
+        assert version == 3
         row = conn.execute(
-            "SELECT state FROM photos WHERE photo_id='ph1'"
+            "SELECT state, location_display FROM photos "
+            "WHERE photo_id='ph1'"
         ).fetchone()
         assert row is not None and row[0] == "active"
+        assert row[1] == ""     # v3 default: no location claimed
         # the closed vocabulary refuses voodoo states
         with pytest.raises(sqlite3.IntegrityError):
             conn.execute(

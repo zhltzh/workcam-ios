@@ -139,6 +139,12 @@ final class LocalDatabase {
             NOT NULL DEFAULT 'active'
             CHECK (state IN ('active','archived'));
         """,
+        // v3 (MARATHON-02 B05/D13): the engineering location
+        // hierarchy (area/floor/room) frozen at the shutter.
+        """
+        ALTER TABLE photos ADD COLUMN location_display TEXT
+            NOT NULL DEFAULT '';
+        """,
     ]
 
     init(path: URL) throws {
@@ -327,8 +333,8 @@ final class LocalDatabase {
         (photo_id, project_id, original_sha256,
          original_filename, mime_type, byte_size, captured_at,
          tags, category, note, has_original_on_disk, is_bound,
-         created_at, state)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+         created_at, state, location_display)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
         """, bind: { stmt in
             sqlite3_bind_text(stmt, 1, p.photoID, -1,
                               SQLITE_TRANSIENT)
@@ -357,6 +363,8 @@ final class LocalDatabase {
                 p.createdAt.timeIntervalSince1970)
             sqlite3_bind_text(stmt, 14, p.state, -1,
                               SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 15, p.locationPathDisplay,
+                              -1, SQLITE_TRANSIENT)
         })
     }
 

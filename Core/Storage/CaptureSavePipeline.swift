@@ -42,8 +42,8 @@ final class CaptureSavePipeline {
     func save(photoBytes: Data,
               context: CaptureContext,
               activeProject: ProjectRecord,
-              keyManager: PhotoSigningKeyManager?
-                  = nil) async -> CaptureSaveState {
+              keyManager: PhotoSigningKeyManager? = nil,
+              locationDisplay: String = "") async -> CaptureSaveState {
         // 1. the digest is the identity (the backend's
         //    photo_hash rule; SHA-256 over the ORIGINAL bytes)
         let digest = PhotoSigningKeyManager.sha256Hex(
@@ -82,7 +82,8 @@ final class CaptureSavePipeline {
                 context: context,
                 activeProject: activeProject,
                 signatureDER: signatureDER,
-                payloadSHA256: digest)
+                payloadSHA256: digest,
+                locationDisplay: locationDisplay)
 
             _ = url   // the store path is digest-addressed
             return .saved(photoID: result.photoID)

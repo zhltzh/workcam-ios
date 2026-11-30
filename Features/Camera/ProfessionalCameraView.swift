@@ -48,6 +48,9 @@ struct ProfessionalCameraView: View {
     @State private var selectedArea: String = ""
     @State private var selectedFloor: String = ""
     @State private var selectedRoom: String = ""
+    // D13: the location frozen at the SHUTTER - a later edit to
+    // the picker never rewrites what a committed photo carries
+    @State private var frozenLocationDisplay: String?
     @State private var showDestinationSheet = false
 
     // C10: tag-before/after-the-shot (works either way)
@@ -244,6 +247,9 @@ struct ProfessionalCameraView: View {
         let context = makeCaptureContext(photoID: photoID)
         let request = CaptureRequest(
             id: photoID, context: context, startedAt: Date())
+        // D13: freeze the engineering location NOW (the same
+        // freeze-at-shutter rule as the context itself)
+        frozenLocationDisplay = locationChainText
         captureState = .writing
         captureMessage = nil
 
@@ -264,11 +270,15 @@ struct ProfessionalCameraView: View {
                                       request: CaptureRequest)
             async {
         guard let project = appState.activeProject else { return }
+        let locationAtShutter = frozenLocationDisplay
+            ?? locationChainText     // the committed freeze wins
+        frozenLocationDisplay = nil
         let result = await savePipeline.save(
             photoBytes: photo.data,          // THE REAL BYTES
             context: request.context,
             activeProject: project,
-            keyManager: keyManager)
+            keyManager: keyManager,
+            locationDisplay: locationAtShutter)
         switch result {
         case .saved(let id):
             captureState = .saved(photoID: id)
