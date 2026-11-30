@@ -123,41 +123,141 @@ struct SetupHomeView: View {
     }
 }
 
-// MARK: - I03/I07: the sync status surface (outbox visibility)
+// MARK: - I03/I07 + F07/F08: the sync status surface (outbox
+// visibility + the byte-upload path)
 
 struct SyncStatusView: View {
     @EnvironmentObject var assembly: ProductAssembly
+    @EnvironmentObject var appState: AppState
     @State private var pending = 0
     @State private var message = "Up to date"
 
+    // F07: the byte-upload state (the metadata queue and the
+    // byte queue are two different truths - shown separately)
+    @State private var unboundPhotos: [PhotoRecord] = []
+    @State private var uploading = false
+    @State private var uploadLog: [String] = []
+
     var body: some View {
         List {
-            HStack {
-                Text("Pending operations")
-                Spacer()
-                Text("\(pending)")
-                    .font(.title3.monospacedDigit())
+            Section("Metadata Queue") {
+                HStack {
+                    Text("Pending operations")
+                    Spacer()
+                    Text("\(pending)")
+                        .font(.title3.monospacedDigit())
+                }
+                .accessibilityIdentifier("sync_pending_count")
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .accessibilityIdentifier("sync_pending_count")
-            Text(message)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Section("Original Bytes") {
+                if uploading {
+                    HStack {
+                        ProgressView()
+                        Text("Uploading originals…")
+                            .padding(.leading, 8)
+                    }
+                } else if unbundledIsEmpty {
+                    Label("All originals are on the server.",
+                          systemImage: "checkmark.icloud")
+                        .foregroundStyle(.green)
+                        .font(.callout)
+                } else {
+                    Text("\(unboundPhotos.count) photo"
+                         + "\(unboundPhotos.count == 1 ? "" : "s") "
+                         + "have metadata synced but the bytes are "
+                         + "still only on this device.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button {
+                        uploadAll()
+                    } label: {
+                        Text("Upload Originals")
+                            .frame(maxWidth: .infinity,
+                                   minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(endpoint == nil)
+                    .accessibilityIdentifier("sync_upload_originals")
+                }
+                ForEach(uploadLog.suffix(6), id: \.self) { line in
+                    Text(line)
+                        .font(.system(size: 11,
+                                      design: .monospaced))
+                        .foregroundStyle(
+                            line.contains("confirmed")
+                                ? .green : .orange)
+                }
+            }
         }
         .navigationTitle("Sync")
         .task {
-            // the REAL outbox engine (the J-queue contract: the
-            // UI never fakes 'synced' - pending stays visible
-            // until the server acknowledges)
-            pending = assembly.outbox.pendingCount
-            message = pending == 0
-                ? "All operations confirmed by the server."
-                : "Operations are queued locally. They will "
-                  + "upload when the network is available. "
-                  + "Nothing is lost while offline."
+            reload()
         }
         .refreshable {
             try? await assembly.syncNow()
-            pending = assembly.outbox.pendingCount
+            reload()
+        }
+    }
+
+    private var unbundledIsEmpty: Bool {
+        unboundPhotos.isEmpty
+    }
+
+    private var endpoint: URL? {
+        UserDefaults.standard
+            .string(forKey: "workcam.server.endpoint")
+            .flatMap(URL.init(string:))
+    }
+
+    private func reload() {
+        pending = assembly.outbox.pendingCount
+        message = pending == 0
+            ? "All operations confirmed by the server."
+            : "Operations are queued locally. They will "
+              + "upload when the network is available. "
+              + "Nothing is lost while offline."
+        // the byte truth: on disk, not yet bound server-side
+        var unbound: [PhotoRecord] = []
+        for project in assembly.projects
+                .list(includeDeleted: true) {
+            unbound.append(contentsOf:
+                assembly.photos.list(
+                    projectID: project.projectID,
+                    includeDeleted: true)
+                .filter { $0.hasOriginalOnDisk && !$0.isBound })
+        }
+        unboundPhotos = unbound
+    }
+
+    /// F07/F08: upload each unbound original - resume-aware, one
+    /// photo at a time (bounded; the per-photo result is appended
+    /// to the log verbatim - no blanket Done).
+    private func uploadAll() {
+        guard let endpoint else { return }
+        uploading = true
+        uploadLog = []
+        let photos = unboundPhotos
+        Task {
+            for photo in photos {
+                let outcome = await PhotoByteUploader.upload(
+                    photo: photo, endpoint: endpoint)
+                uploadLog.append(
+                    "\(outcome.photoID): "
+                    + (outcome.uploaded ? "confirmed" : "FAILED - ")
+                    + outcome.detail)
+                if outcome.uploaded {
+                    // the server bound it - the local row follows
+                    // (the honest F3 fact, never a guess)
+                    var bound = photo
+                    bound.isBound = true
+                    try? assembly.photos.save(bound)
+                }
+            }
+            uploading = false
+            reload()
         }
     }
 }
