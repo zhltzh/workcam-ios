@@ -51,6 +51,7 @@ AAAAPROD010000000000044 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000045
 AAAAPROD010000000000046 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000047; };
 AAAAPROD010000000000048 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000049; };
 AAAAPROD01000000000004A = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000004B; };
+AAAAPROD01000000000004C = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000004D; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -102,6 +103,7 @@ AAAAPROD010000000000045 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD010000000000047 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/UI/WorkCamProductFlowsUITests.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000049 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Camera/CameraTools.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000004B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Projects/PhotoManagement.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000004D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Commerce/PlanSettings.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -147,6 +149,7 @@ AAAAPROD01000000000004B = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000047 /* Tests/UI/WorkCamProductFlowsUITests.swift */,
 				AAAAPROD010000000000049 /* Features/Camera/CameraTools.swift */,
 				AAAAPROD01000000000004B /* Features/Projects/PhotoManagement.swift */,
+				AAAAPROD01000000000004D /* Features/Commerce/PlanSettings.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
@@ -312,6 +315,7 @@ AAAAPROD01000000000004B = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000044 /* Core/TechLab/ClockObservation.swift in Sources */,
 				AAAAPROD010000000000048 /* CameraTools.swift in Sources */,
 				AAAAPROD01000000000004A /* PhotoManagement.swift in Sources */,
+				AAAAPROD01000000000004C /* PlanSettings.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,
