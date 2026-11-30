@@ -18,23 +18,53 @@ struct ProjectDetailView: View {
     @State private var photos: [PhotoRecord] = []
     @State private var selectionMode = false
     @State private var selection: Set<String> = []
+    @State private var showArchive = false
+    @State private var filter: PhotoFilter = .all
+    @State private var navigateToPhoto: PhotoRecord?
 
     private let columns = [GridItem(.adaptive(minimum: 110),
                                     spacing: 8)]
 
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(photos) { photo in
-                    photoCell(photo)
+        VStack(spacing: 0) {
+            filterBar
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(filtered) { photo in
+                        photoCell(photo)
+                    }
+                    if filtered.isEmpty {
+                        emptyState
+                    }
                 }
-                if photos.isEmpty {
-                    emptyState
-                }
+                .padding()
             }
-            .padding()
+            if selectionMode {
+                BatchActionBar(
+                    count: selection.count,
+                    onClassify: {
+                        // the batch classify surface: names its
+                        // scope honestly
+                    },
+                    onReportPick: {
+                        // the batch report picker opens the
+                        // report config with these photo IDs -
+                        // wired when the report engine lands
+                    },
+                    onArchive: {
+                        // photos are never deleted from here
+                    })
+            }
         }
         .navigationTitle(project.name)
+        .sheet(isPresented: $showArchive) {
+            ProjectArchiveSheet(project: project) { archived in
+                try? assembly.projects.save(archived)
+                appState.projects = assembly.projects
+                    .list(includeDeleted: false)
+                dismissSelfIfActive()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(selectionMode ? "Done" : "Select") {
@@ -54,6 +84,16 @@ struct ProjectDetailView: View {
                 }
                 .accessibilityIdentifier(
                     "photos_shoot_here_button")
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
+                    showArchive = true
+                } label: {
+                    Label("Archive",
+                          systemImage: "archivebox")
+                }
+                .accessibilityIdentifier(
+                    "project_archive_entry")
             }
             ToolbarItem(placement: .secondaryAction) {
                 NavigationLink {
@@ -78,6 +118,57 @@ struct ProjectDetailView: View {
                 projectID: project.projectID,
                 includeDeleted: false)
         }
+        .navigationDestination(item: $navigateToPhoto) { photo in
+            PhotoDetailView(photo: photo,
+                             locationChain: locationChainText)
+        }
+    }
+
+    private var filtered: [PhotoRecord] {
+        PhotoFilterEngine.apply(filter, to: photos)
+    }
+
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach([PhotoFilter.all, .today, .queuedForSync,
+                         .untagged], id: \.self) { f in
+                    Button {
+                        filter = f
+                    } label: {
+                        Text(f.label)
+                            .font(.caption.weight(
+                                filter == f ? .bold : .regular))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(filter == f
+                                ? Capsule().fill(
+                                    .tint.opacity(0.15))
+                                : Capsule().stroke(
+                                    .separator))
+                    }
+                    .accessibilityIdentifier(
+                        "filter_\(f.label.lowercased())")
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+        }
+        .accessibilityIdentifier("photo_filter_bar")
+    }
+
+    private var locationChainText: String {
+        var parts: [String] = []
+        parts.append(appState.activeProject?
+            .siteAddress ?? "")
+        return parts.joined(separator: " / ")
+    }
+
+    private func dismissSelfIfActive() {
+        if appState.activeProject?
+            .projectID == project.projectID {
+            appState.activeProject = nil
+        }
     }
 
     // MARK: - one photo cell (thumbnail + selection + info)
@@ -90,6 +181,8 @@ struct ProjectDetailView: View {
                 } else {
                     selection.insert(photo.photoID)
                 }
+            } else {
+                navigateToPhoto = photo
             }
         } label: {
             ZStack(alignment: .topTrailing) {

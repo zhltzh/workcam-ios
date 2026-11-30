@@ -317,11 +317,12 @@
    "id": "305",
    "queue": 3,
    "title": "professional camera product development (15) item 5",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "flash/grid/level guides queued"
+    "Features/Camera/CameraTools.swift",
+    "ProfessionalCameraView wired"
    ],
-   "notes": "the remaining camera tools"
+   "notes": "CameraToolsBar: flash/grid/level + honest torch refusal [commit 7397efa]"
   },
   {
    "id": "306",
@@ -367,21 +368,23 @@
    "id": "310",
    "queue": 3,
    "title": "professional camera product development (15) item 10",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "watermark preview queued"
+    "Features/Camera/CameraTools.swift",
+    "ProfessionalCameraView wired"
    ],
-   "notes": "the real-time watermark surface"
+   "notes": "WatermarkPreviewOverlay + CameraToolsBar watermark entry [commit 7397efa]"
   },
   {
    "id": "311",
    "queue": 3,
    "title": "professional camera product development (15) item 11",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "five watermark templates queued"
+    "Features/Camera/CameraTools.swift",
+    "ProfessionalCameraView wired"
    ],
-   "notes": "the template picker"
+   "notes": "WatermarkContent 5 templates x 4 positions + config sheet [commit 7397efa]"
   },
   {
    "id": "312",
@@ -397,11 +400,12 @@
    "id": "313",
    "queue": 3,
    "title": "professional camera product development (15) item 13",
-   "state": "IN_PROGRESS",
+   "state": "DESKTOP_VERIFIED",
    "tests": [
-    "last-capture preview queued"
+    "Features/Camera/CameraTools.swift",
+    "ProfessionalCameraView wired"
    ],
-   "notes": "the capture thumbnail strip"
+   "notes": "LastCaptureStrip: session captures, digest-addressed, honest empty [commit 7397efa]"
   },
   {
    "id": "314",
@@ -1387,8 +1391,8 @@
  "session_updates": {
   "day-01-close": {
    "counts": {
-    "DESKTOP_VERIFIED": 66,
-    "IN_PROGRESS": 84
+    "DESKTOP_VERIFIED": 70,
+    "IN_PROGRESS": 80
    },
    "workcamcore": "323/0",
    "python": "2154/0",
