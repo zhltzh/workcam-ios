@@ -42,8 +42,30 @@ struct ProjectsListView: View {
                 if showArchive, !archived.isEmpty {
                     Section("Archived") {
                         ForEach(archived) { project in
-                            ProjectRow(project: project,
-                                      isActive: false)
+                            NavigationLink {
+                                // B03: the archived project's
+                                // photos/evidence/history remain
+                                // fully readable
+                                ProjectDetailView(project: project)
+                            } label: {
+                                ProjectRow(project: project,
+                                           isActive: false)
+                            }
+                            .swipeActions {
+                                Button("Restore") {
+                                    var active = project
+                                    active.status = "active"
+                                    try? assembly.projects
+                                        .save(active)
+                                    appState.projects =
+                                        assembly.projects
+                                        .list(includeDeleted:
+                                            false)
+                                }
+                                .tint(.green)
+                                .accessibilityIdentifier(
+                                    "projects_restore_\(project.projectID)")
+                            }
                         }
                     }
                 }
@@ -97,11 +119,11 @@ struct ProjectsListView: View {
     }
 
     private var archived: [ProjectRecord] {
-        // archived projects stay readable (D14: a lock, not a
-        // delete); the archive toggle reveals them on demand
-        []
-        // the memory repository lists active only for now; the
-        // archived surface activates with the SQLite store
+        // B03: the REAL archived population - a status flip the
+        // SQLite repository reads back (the hardcoded-empty
+        // placeholder is gone; a lock, not a delete)
+        assembly.projects.list(includeDeleted: true)
+            .filter { $0.status == "archived" }
     }
 
     private var emptyState: some View {

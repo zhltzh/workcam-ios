@@ -93,6 +93,24 @@ struct ReportHomeView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            if let ids = appState.pendingReportPhotoIDs,
+               let projectID = appState.pendingReportProjectID {
+                Section("Batch Selection") {
+                    // B13: the honest pending-selection surface -
+                    // what the next generate() will really include
+                    Text("\(ids.count) photo\(ids.count == 1 ? "" : "s") "
+                         + "selected from \(projectID). The next "
+                         + "report includes exactly these.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Clear Selection") {
+                        appState.pendingReportPhotoIDs = nil
+                        appState.pendingReportProjectID = nil
+                    }
+                    .accessibilityIdentifier(
+                        "report_clear_selection")
+                }
+            }
         }
         .navigationTitle("Report")
         .alert("Report generation failed",
@@ -121,7 +139,20 @@ struct ReportHomeView: View {
         let photos = assembly.photos.list(
             projectID: project.projectID,
             includeDeleted: false)
-        guard !photos.isEmpty else {
+        // B13: the batch pick wins when it exists - the report
+        // includes EXACTLY the photos selected in Jobs
+        let included: [PhotoRecord]
+        if let ids = appState.pendingReportPhotoIDs,
+           appState.pendingReportProjectID
+               == project.projectID {
+            included = photos.filter {
+                ids.contains($0.photoID) }
+            appState.pendingReportPhotoIDs = nil
+            appState.pendingReportProjectID = nil
+        } else {
+            included = photos
+        }
+        guard !included.isEmpty else {
             generating = false
             errorText = "No photos in this project yet. "
                 + "Capture photos first - an empty report is "
@@ -134,7 +165,7 @@ struct ReportHomeView: View {
                 pageKind: pageSize)
             let url = try renderer.render(
                 project: project,
-                photos: photos,
+                photos: included,
                 reportType: reportType,
                 reportNumber: reportNumber)
             previewURL = url

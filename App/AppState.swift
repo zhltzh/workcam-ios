@@ -20,6 +20,16 @@ final class AppState: ObservableObject {
     @Published var locationSelection: LocationPath?
     @Published var offline: OfflineState = .unknown
 
+    // B13: the tab is observed state so batch flows can route the
+    // user (Jobs -> Report) without reaching into the shell.
+    @Published var selectedTab: AppTab = .shoot
+
+    // B13: the batch report pick - the photo IDs chosen in Jobs,
+    // consumed by the Report screen's generate(). nil = generate
+    // uses the whole active project.
+    @Published var pendingReportPhotoIDs: Set<String>?
+    @Published var pendingReportProjectID: String?
+
     private let assembly: ProductAssembly
 
     init(assembly: ProductAssembly) {

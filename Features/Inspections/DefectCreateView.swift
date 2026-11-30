@@ -89,32 +89,61 @@ struct DefectCreateView: View {
     /// issue_create op (offline-first, the same wire vocabulary
     /// the real backend accepts) - the defect exists LOCALLY the
     /// moment the foreman taps Create; sync drains later.
+    ///
+    /// The payload is ENCODED, not hand-assembled: the JSONEncoder
+    /// owns the escaping (the hand-built string had a real
+    /// dropLast() bug that produced broken JSON - it never ran).
+    private struct IssueCreatePayload: Codable {
+        let op = "issue_create"
+        let operationID: String
+        let localID: String
+        let serverProjectID: String
+        let title: String
+        let severity: String
+        var assignee: String?
+        var dueDate: String?
+
+        enum CodingKeys: String, CodingKey {
+            case op, assignee
+            case operationID = "operation_id"
+            case localID = "local_id"
+            case serverProjectID = "server_project_id"
+            case title, severity
+            case dueDate = "due_date"
+        }
+    }
+
     private func create() {
         let opID = assembly.nextID(prefix: "op")
         let issueID = assembly.nextID(prefix: "iss")
-        let iso = ISO8601DateFormatter()
 
-        var payload = #"""
-        {"op":"issue_create","operation_id":"\#(opID)",
-         "local_id":"\#(issueID)",
-         "server_project_id":"\#(project.projectID)",
-         "title":"\#(title.replacingOccurrences(of: "\"", with: "\\\""))",
-         "severity":"\#(severity)"}
-        """#
+        var payload = IssueCreatePayload(
+            operationID: opID,
+            localID: issueID,
+            serverProjectID: project.projectID,
+            title: title,
+            severity: severity,
+            assignee: nil,
+            dueDate: nil)
         if !assignee.isEmpty {
-            payload = payload.dropLast() + #",
-             "assignee":"\#(assignee)"}"#
+            payload.assignee = assignee
         }
         if hasDueDate {
-            payload = payload.dropLast() + #",
-             "due_date":"\#(iso.string(from: dueDate))"}"#
+            payload.dueDate = ISO8601DateFormatter()
+                .string(from: dueDate)
         }
 
         do {
+            let data = try JSONEncoder().encode(payload)
+            guard let json = String(data: data,
+                                    encoding: .utf8) else {
+                errorText = "Encoding failed - nothing queued."
+                return
+            }
             try assembly.outbox.enqueue(
                 OutboxOperation(operationID: opID,
                                 op: "issue_create",
-                                payloadJSON: String(payload),
+                                payloadJSON: json,
                                 dependsOn: []))
             dismiss()
         } catch {

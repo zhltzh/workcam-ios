@@ -177,7 +177,8 @@ final class RealSQLiteStoreTests: XCTestCase {
         XCTAssertNotEqual(w_step(stmt!), DONE)
         _ = w_finalize(stmt!)
 
-        // the real photo
+        // the real photo - ALL 14 columns (the v2 state column
+        // included; the tags carry real content, not "[]")
         stmt = prepare(LocalSQL.upsertPhoto)
         w_bind_text(stmt!, 1, "ph1", -1, SQLITE_TRANSIENT)
         w_bind_text(stmt!, 2, "p1", -1, SQLITE_TRANSIENT)
@@ -185,13 +186,15 @@ final class RealSQLiteStoreTests: XCTestCase {
         w_bind_text(stmt!, 4, "a.jpg", -1, SQLITE_TRANSIENT)
         w_bind_text(stmt!, 5, "image/jpeg", -1, SQLITE_TRANSIENT)
         w_bind_int64(stmt!, 6, 10)
-        w_bind_double(stmt!, 7, 0)
-        w_bind_text(stmt!, 8, "[]", -1, SQLITE_TRANSIENT)
-        w_bind_text(stmt!, 9, "", -1, SQLITE_TRANSIENT)
-        w_bind_text(stmt!, 10, "", -1, SQLITE_TRANSIENT)
+        w_bind_double(stmt!, 7, 500)
+        w_bind_text(stmt!, 8, "[\"wall\",\"crack\"]", -1,
+                   SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 9, "Structural", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 10, "site note", -1, SQLITE_TRANSIENT)
         w_bind_int64(stmt!, 11, 1)
         w_bind_int64(stmt!, 12, 0)
         w_bind_double(stmt!, 13, 1)
+        w_bind_text(stmt!, 14, "active", -1, SQLITE_TRANSIENT)
         XCTAssertEqual(w_step(stmt!), DONE)
         _ = w_finalize(stmt!)
 
@@ -217,6 +220,102 @@ final class RealSQLiteStoreTests: XCTestCase {
             String(cString: w_column_text(stmt!, 1)!),
             "photo_register")
         _ = w_finalize(stmt!)
+
+        // the FULL-FIELD roundtrip: every user-authored column
+        // survives the write->read cycle (the B12/B14 data layer)
+        stmt = prepare(LocalSQL.photosByProject)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        let record = LocalRowMappers.photo(
+            id: String(cString: w_column_text(stmt!, 0)!),
+            projectID: String(cString: w_column_text(stmt!, 1)!),
+            sha: String(cString: w_column_text(stmt!, 2)!),
+            filename: String(cString: w_column_text(stmt!, 3)!),
+            mime: String(cString: w_column_text(stmt!, 4)!),
+            size: w_column_int64(stmt!, 5),
+            captured: w_column_double(stmt!, 6),
+            onDisk: w_column_int64(stmt!, 10),
+            bound: w_column_int64(stmt!, 11),
+            created: w_column_double(stmt!, 12),
+            tagsJSON: String(cString: w_column_text(stmt!, 7)!),
+            category: String(cString: w_column_text(stmt!, 8)!),
+            note: String(cString: w_column_text(stmt!, 9)!),
+            state: String(cString: w_column_text(stmt!, 13)!))
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(record.photoID, "ph1")
+        XCTAssertEqual(record.tags, ["wall", "crack"],
+            "tags must survive the roundtrip - the hard-coded "
+            + "\"[]\" bug never returns")
+        XCTAssertEqual(record.category, "Structural")
+        XCTAssertEqual(record.note, "site note")
+        XCTAssertEqual(record.state, "active")
+        XCTAssertEqual(record.capturedAt,
+                       Date(timeIntervalSince1970: 500))
+    }
+
+    // 3b. B14: the archive state flip on the REAL engine - the
+    // state-filtered read separates the populations, the CHECK
+    // vocabulary refuses voodoo, and an archived row SURVIVES the
+    // upsert (nothing is ever deleted)
+    func test_photo_archive_state_roundtrip() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        func insertPhoto(_ id: String, _ state: String) {
+            let stmt = prepare(LocalSQL.upsertPhoto)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, "p1", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, "sha", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, "\(id).jpg", -1,
+                        SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, "image/jpeg", -1,
+                        SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 6, 1)
+            w_bind_double(stmt, 7, 0)
+            w_bind_text(stmt, 8, "[]", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 9, "", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 10, "", -1, SQLITE_TRANSIENT)
+            w_bind_int64(stmt, 11, 1)
+            w_bind_int64(stmt, 12, 0)
+            w_bind_double(stmt, 13, 1)
+            w_bind_text(stmt, 14, state, -1, SQLITE_TRANSIENT)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+
+        insertPhoto("live", "active")
+        insertPhoto("gone", "archived")
+
+        // the ACTIVE read excludes the archived row
+        var stmt = prepare(LocalSQL.photosByProjectInState)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "active", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "live")
+        XCTAssertEqual(w_step(stmt!), DONE)      // no second row
+        _ = w_finalize(stmt!)
+
+        // the ARCHIVED read finds exactly the archived row
+        stmt = prepare(LocalSQL.photosByProjectInState)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "archived", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "gone")
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        // the CHECK vocabulary refuses a voodoo state
+        let bad = "INSERT INTO photos (photo_id, project_id, " +
+            "original_sha256, original_filename, mime_type, " +
+            "byte_size, created_at, state) VALUES " +
+            "('voodoo','p1','x','v.jpg','image/jpeg',1,1,'halfway');"
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (bad as NSString).utf8String!,
+                   nil, nil, &err), OK,
+            "the state CHECK must refuse unknown vocabulary")
     }
 
     // 4. the B16 contract: mid-transaction failure rolls back

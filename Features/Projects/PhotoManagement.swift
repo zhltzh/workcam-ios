@@ -76,8 +76,10 @@ struct ProjectArchiveSheet: View {
 struct PhotoDetailView: View {
     let photo: PhotoRecord
     let locationChain: String
+    var onRestored: (() -> Void)? = nil
 
     @EnvironmentObject var assembly: ProductAssembly
+    @State private var restoredMessage: String?
 
     var body: some View {
         List {
@@ -101,6 +103,9 @@ struct PhotoDetailView: View {
                     locationChain.isEmpty
                         ? "None recorded"
                         : locationChain)
+                row("Category",
+                    photo.category.isEmpty
+                        ? "Unclassified" : photo.category)
             }
             Section("Trust") {
                 row("Original on device",
@@ -109,6 +114,46 @@ struct PhotoDetailView: View {
                     photo.isBound
                         ? "Server confirmed"
                         : "Queued locally (not yet synced)")
+            }
+            Section {
+                NavigationLink {
+                    // G queue: the annotation editor on the REAL
+                    // photo record (the fabricated-record entry
+                    // was removed - A09)
+                    AnnotationEditorView(photo: photo)
+                } label: {
+                    Label("Annotate",
+                          systemImage: "pencil.and.outline")
+                }
+                .accessibilityIdentifier(
+                    "photo_annotate_entry")
+                if photo.state == "archived" {
+                    Button {
+                        var active = photo
+                        active.state = "active"
+                        do {
+                            try assembly.photos.save(active)
+                            restoredMessage =
+                                "Restored to the main grid."
+                            onRestored?()
+                        } catch {
+                            restoredMessage =
+                                "Restore failed: \(error). "
+                                + "The photo stays archived - "
+                                + "nothing was lost."
+                        }
+                    } label: {
+                        Label("Restore to Main Grid",
+                              systemImage: "arrow.uturn.backward")
+                    }
+                    .accessibilityIdentifier(
+                        "photo_restore_button")
+                }
+                if let msg = restoredMessage {
+                    Text(msg)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle("Photo")
@@ -145,51 +190,9 @@ struct PhotoDetailView: View {
     }
 }
 
-// MARK: - D407: the filter model (date + trust state)
-
-/// The filter vocabulary - honest states only (no fabricated
-/// categories). A filter that matches nothing shows the empty
-/// state, never a fabricated row.
-enum PhotoFilter: Hashable {
-    case all
-    case untagged
-    case queuedForSync        // isBound == false
-    case today               // capturedAt is today (device time)
-    case withLocation
-
-    var label: String {
-        switch self {
-        case .all: return "All"
-        case .untagged: return "Untagged"
-        case .queuedForSync: return "Queued"
-        case .today: return "Today"
-        case .withLocation: return "With Location"
-        }
-    }
-}
-
-enum PhotoFilterEngine {
-    static func apply(_ filter: PhotoFilter,
-                      to photos: [PhotoRecord],
-                      now: Date = Date()) -> [PhotoRecord] {
-        switch filter {
-        case .all:
-            return photos
-        case .untagged:
-            return photos.filter {
-                $0.tags.isEmpty && $0.note.isEmpty }        case .queuedForSync:
-            return photos.filter { !$0.isBound }
-        case .today:
-            let cal = Calendar.current
-            return photos.filter { p in
-                guard let t = p.capturedAt else { return false }
-                return cal.isDate(t, inSameDayAs: now)
-            }
-        case .withLocation:
-            return photos.filter { $0.capturedAt != nil }
-        }
-    }
-}
+// MARK: - the filter engine lives in the package now
+// (WorkCamSync/PhotoFilter.swift): the pure logic the Windows
+// suite executes; this file keeps the SwiftUI surfaces only.
 
 // MARK: - D408: batch operations
 
@@ -242,5 +245,163 @@ struct BatchActionBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - B12: the batch classify sheet (a REAL write per photo)
+
+/// Classify sets the category on every selected photo through
+/// the REAL repository. The result row reports the exact
+/// outcome - partial failures are surfaced, never silent.
+struct BatchClassifySheet: View {
+    let photoIDs: Set<String>
+    let onApply: (String) -> (succeeded: Int, failed: Int)
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var category = ""
+    @State private var result: (succeeded: Int, failed: Int)?
+
+    private let suggestions = [
+        "Structural", "Electrical", "Mechanical",
+        "Safety", "Progress", "Defect"]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text("Set the category for "
+                         + "\(photoIDs.count) selected "
+                         + "photo\(photoIDs.count == 1 ? "" : "s").")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Section("Category") {
+                    TextField("e.g. Structural", text: $category)
+                        .accessibilityIdentifier(
+                            "batch_classify_field")
+                    ScrollView(.horizontal,
+                               showsIndicators: false) {
+                        HStack {
+                            ForEach(suggestions, id: \.self) { s in
+                                Button(s) { category = s }
+                                    .buttonStyle(.bordered)
+                                    .font(.caption)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    Button("Apply to \(photoIDs.count)") {
+                        let trimmed = category
+                            .trimmingCharacters(
+                                in: .whitespaces)
+                        guard !trimmed.isEmpty else { return }
+                        result = onApply(trimmed)
+                    }
+                    .disabled(category
+                        .trimmingCharacters(
+                            in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier(
+                        "batch_classify_apply")
+                    if let r = result {
+                        // the HONEST result: both numbers, never
+                        // a blanket "Done"
+                        Text(r.failed == 0
+                             ? "Updated \(r.succeeded) "
+                               + "photo\(r.succeeded == 1 ? "" : "s")."
+                             : "Updated \(r.succeeded), "
+                               + "FAILED \(r.failed) - the "
+                               + "failures were not applied.")
+                            .font(.callout)
+                            .foregroundStyle(
+                                r.failed == 0 ? .green : .orange)
+                            .accessibilityIdentifier(
+                                "batch_classify_result")
+                        Button("Done") { dismiss() }
+                            .accessibilityIdentifier(
+                                "batch_classify_done")
+                    }
+                }
+            }
+            .navigationTitle("Classify")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .accessibilityIdentifier("batch_classify_sheet")
+    }
+}
+
+// MARK: - B14: the batch archive sheet (the lock, not a delete)
+
+/// Archive flips each selected photo's state to 'archived'.
+/// Nothing is deleted: the bytes stay, the row stays, the
+/// Archived filter restores. The result is per-photo truth.
+struct BatchArchiveSheet: View {
+    let photoIDs: Set<String>
+    let onApply: () -> (succeeded: Int, failed: Int)
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmed = false
+    @State private var result: (succeeded: Int, failed: Int)?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                Image(systemName: "archivebox")
+                    .font(.system(size: 44))
+                    .foregroundStyle(.secondary)
+                Text("Archive \(photoIDs.count) "
+                     + "photo\(photoIDs.count == 1 ? "" : "s")?")
+                    .font(.headline)
+                Text("Archived photos are hidden from the main "
+                     + "grid and stay on this device. Restore "
+                     + "them anytime from the Archived filter. "
+                     + "Nothing is deleted.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+                Toggle("I understand nothing is deleted",
+                       isOn: $confirmed)
+                    .padding(.horizontal)
+                Button(role: .destructive) {
+                    result = onApply()
+                } label: {
+                    Text("Archive \(photoIDs.count) Photo"
+                         + "\(photoIDs.count == 1 ? "" : "s")")
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!confirmed)
+                .padding(.horizontal)
+                if let r = result {
+                    Text(r.failed == 0
+                         ? "Archived \(r.succeeded). "
+                           + "They are in the Archived filter now."
+                         : "Archived \(r.succeeded), "
+                           + "FAILED \(r.failed) - the failures "
+                           + "stay visible in the grid.")
+                        .font(.callout)
+                        .foregroundStyle(
+                            r.failed == 0 ? .green : .orange)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                    Button("Done") { dismiss() }
+                        .buttonStyle(.bordered)
+                        .padding(.horizontal)
+                }
+                Spacer()
+            }
+            .navigationTitle("Archive Photos")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+        .accessibilityIdentifier("batch_archive_sheet")
     }
 }

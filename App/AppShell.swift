@@ -21,13 +21,11 @@ enum AppTab: Hashable {
 }
 
 struct AppShell: View {
-    @State private var tab: AppTab = .shoot
-
     @EnvironmentObject var assembly: ProductAssembly
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: $appState.selectedTab) {
             ShootHomeView()
                 .tabItem { Label("Shoot", systemImage: "camera") }
                 .tag(AppTab.shoot)

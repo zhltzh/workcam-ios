@@ -117,9 +117,12 @@ struct WatermarkContent: Equatable {
         case .field:
             return [projectName, locationLine, time]
         case .inspection:
+            // a single-line interpolation (a string literal's
+            // interpolation can never span lines in Swift)
+            let inspector = operatorName.isEmpty
+                ? "-" : operatorName
             return [projectName, locationLine, time,
-                    "Inspector: \(operatorName.isEmpty
-                        ? "-" : operatorName)"]
+                    "Inspector: \(inspector)"]
         case .mea:
             return [projectName, time, operatorName,
                     "MEA - Verified"]

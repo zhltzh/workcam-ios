@@ -63,6 +63,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
     public var note: String
     public var hasOriginalOnDisk: Bool    // F2 fact (TM70)
     public var isBound: Bool               // F3 fact
+    public var state: String              // active | archived (B14: the lock, not a delete)
     public let createdAt: Date
 
     /// Identifiable (TM-04 fix: declared but never synthesized).
@@ -74,7 +75,8 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
                 byteSize: Int, capturedAt: Date? = nil,
                 tags: Set<String> = [], category: String = "",
                 note: String = "", hasOriginalOnDisk: Bool = false,
-                isBound: Bool = false, createdAt: Date) {
+                isBound: Bool = false, state: String = "active",
+                createdAt: Date) {
         self.photoID = photoID
         self.projectID = projectID
         self.originalSHA256 = originalSHA256
@@ -87,6 +89,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
         self.note = note
         self.hasOriginalOnDisk = hasOriginalOnDisk
         self.isBound = isBound
+        self.state = state
         self.createdAt = createdAt
     }
 
@@ -98,7 +101,7 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
         case mimeType = "mime_type"
         case byteSize = "byte_size"
         case capturedAt = "captured_at"
-        case tags, category, note
+        case tags, category, note, state
         case hasOriginalOnDisk = "has_original_on_disk"
         case isBound = "is_bound"
         case createdAt = "created_at"

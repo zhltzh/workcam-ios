@@ -131,6 +131,14 @@ final class LocalDatabase {
             created_at REAL NOT NULL
         );
         """,
+        // v2 (MARATHON-02 B14): photo archive - the lock, not a
+        // delete. Existing rows are 'active' by the column
+        // default; nothing is rewritten.
+        """
+        ALTER TABLE photos ADD COLUMN state TEXT
+            NOT NULL DEFAULT 'active'
+            CHECK (state IN ('active','archived'));
+        """,
     ]
 
     init(path: URL) throws {
@@ -261,8 +269,8 @@ final class LocalDatabase {
         (photo_id, project_id, original_sha256,
          original_filename, mime_type, byte_size, captured_at,
          tags, category, note, has_original_on_disk, is_bound,
-         created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+         created_at, state)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
         """, bind: { stmt in
             sqlite3_bind_text(stmt, 1, p.photoID, -1,
                               SQLITE_TRANSIENT)
@@ -270,24 +278,27 @@ final class LocalDatabase {
                               SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 3, p.originalSHA256 ?? "",
                               -1, SQLITE_TRANSIENT)
-            sqlite3_bind_text(stmt, 4, p.originalFilename, -1,
-                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 4, p.originalFilename,
+                              -1, SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 5, p.mimeType, -1,
                               SQLITE_TRANSIENT)
             sqlite3_bind_int64(stmt, 6, Int64(p.byteSize))
             sqlite3_bind_double(stmt, 7,
                 p.capturedAt?.timeIntervalSince1970 ?? 0)
-            sqlite3_bind_text(stmt, 8, "[]", -1,
-                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 8,
+                              LocalRowMappers.encodeTags(p.tags),
+                              -1, SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 9, p.category, -1,
                               SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 10, p.note, -1,
                               SQLITE_TRANSIENT)
-            sqlite3_bind_int(stmt, 11,
+            sqlite3_bind_int64(stmt, 11,
                              p.hasOriginalOnDisk ? 1 : 0)
-            sqlite3_bind_int(stmt, 12, p.isBound ? 1 : 0)
+            sqlite3_bind_int64(stmt, 12, p.isBound ? 1 : 0)
             sqlite3_bind_double(stmt, 13,
                 p.createdAt.timeIntervalSince1970)
+            sqlite3_bind_text(stmt, 14, p.state, -1,
+                              SQLITE_TRANSIENT)
         })
     }
 

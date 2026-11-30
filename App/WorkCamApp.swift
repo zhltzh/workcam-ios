@@ -51,17 +51,3 @@ struct WorkCamApp: App {
         }
     }
 }
-
-    var body: some Scene {
-        WindowGroup {
-            switch Self.bootMode {
-            case .product:
-                AppShell()
-                    .environmentObject(assembly)
-                    .environmentObject(appState)
-            case .prototype:
-                ContentView()
-            }
-        }
-    }
-}

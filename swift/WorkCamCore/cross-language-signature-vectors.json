@@ -1,0 +1,70 @@
+{
+ "version": "cross-lang-sig-vectors/1.0",
+ "protocol": "WorkCam-Sig-v2-CANDIDATE",
+ "vectors": [
+  {
+   "name": "v2_present_location",
+   "context": {
+    "protocol": "2.0-candidate",
+    "record_id": "rec-1",
+    "sequence_number": 1,
+    "previous_record_hash": null,
+    "photo_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "capture_session_id": "sess-1",
+    "sample_time": "2026-11-29T00:00:00+00:00",
+    "sample_time_trust": "device_claimed",
+    "location_state": "present",
+    "latitude": 40.5,
+    "longitude": -3.5,
+    "accuracy_m": 7.5,
+    "altitude_m": null,
+    "location_source": "core_location_gnss",
+    "fix_time": "2026-11-28T23:59:55+00:00",
+    "missing_reason": null,
+    "capture_timestamp": "2026-11-29T00:00:00+00:00",
+    "device_reported_time": "2026-11-28T23:59:58+00:00",
+    "device_id": "dev-1"
+   },
+   "payload_b64": "V29ya0NhbS1TaWctdjItQ0FORElEQVRFCnByb3RvY29sPTIuMC1jYW5kaWRhdGUKcmVjb3JkX2lkPXJlYy0xCnNlcXVlbmNlX251bWJlcj0xCnByZXZpb3VzX3JlY29yZF9oYXNoPW5vbmUKcGhvdG9faGFzaD1hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmNhcHR1cmVfc2Vzc2lvbl9pZD1zZXNzLTEKc2FtcGxlX3RpbWU9MjAyNi0xMS0yOVQwMDowMDowMCswMDowMApzYW1wbGVfdGltZV90cnVzdD1kZXZpY2VfY2xhaW1lZApsb2NhdGlvbl9zdGF0ZT1wcmVzZW50CmxhdGl0dWRlPTQwLjUKbG9uZ2l0dWRlPS0zLjUKYWNjdXJhY3lfbT03LjUKYWx0aXR1ZGVfbT1ub25lCmxvY2F0aW9uX3NvdXJjZT1jb3JlX2xvY2F0aW9uX2duc3MKZml4X3RpbWU9MjAyNi0xMS0yOFQyMzo1OTo1NSswMDowMAptaXNzaW5nX3JlYXNvbj1ub25lCmNhcHR1cmVfdGltZXN0YW1wPTIwMjYtMTEtMjlUMDA6MDA6MDArMDA6MDAKZGV2aWNlX3JlcG9ydGVkX3RpbWU9MjAyNi0xMS0yOFQyMzo1OTo1OCswMDowMApkZXZpY2VfaWQ9ZGV2LTEK",
+   "payload_sha256": "120bfd675f3dcbace516cfd56fa38f47168092e4ef7bb8d7d3449afa993b4b0d",
+   "signature_der_b64": "MEUCIQCXcy9yQyU23lJCCL/Cd64Ma8iWpxwSPZebGYULKer3ZwIgDbnf3EJ1S2PSe8bxfVQ/VrkNQgTXiE3KyrFquolK4mI=",
+   "signature_r": "68502755011106190683081460299971887992405725785810037221698641742489939801959",
+   "signature_s": "6208478766188928624065328234070346946480052033801003820173975798909940458082",
+   "public_key_b64": "BFg/pYEuiHRucRu3ASUur3qkn82FJWbUMQS8TqZlXw+ZYwmmE3HhKn402MNuhCGCmJaxERH99HPNsnY5hyxVbW0=",
+   "algorithm": "ECDSA-P256-SHA256",
+   "protocol": "WorkCam-Sig-v2-CANDIDATE"
+  },
+  {
+   "name": "v2_missing_location",
+   "context": {
+    "protocol": "2.0-candidate",
+    "record_id": "rec-1",
+    "sequence_number": 1,
+    "previous_record_hash": null,
+    "photo_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "capture_session_id": "sess-1",
+    "sample_time": "2026-11-29T00:00:00+00:00",
+    "sample_time_trust": "device_claimed",
+    "location_state": "missing",
+    "latitude": null,
+    "longitude": null,
+    "accuracy_m": null,
+    "altitude_m": null,
+    "location_source": null,
+    "fix_time": null,
+    "missing_reason": "no_fix_yet",
+    "capture_timestamp": "2026-11-29T00:00:00+00:00",
+    "device_reported_time": "2026-11-28T23:59:58+00:00",
+    "device_id": "dev-1"
+   },
+   "payload_b64": "V29ya0NhbS1TaWctdjItQ0FORElEQVRFCnByb3RvY29sPTIuMC1jYW5kaWRhdGUKcmVjb3JkX2lkPXJlYy0xCnNlcXVlbmNlX251bWJlcj0xCnByZXZpb3VzX3JlY29yZF9oYXNoPW5vbmUKcGhvdG9faGFzaD1hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhCmNhcHR1cmVfc2Vzc2lvbl9pZD1zZXNzLTEKc2FtcGxlX3RpbWU9MjAyNi0xMS0yOVQwMDowMDowMCswMDowMApzYW1wbGVfdGltZV90cnVzdD1kZXZpY2VfY2xhaW1lZApsb2NhdGlvbl9zdGF0ZT1taXNzaW5nCmxhdGl0dWRlPW5vbmUKbG9uZ2l0dWRlPW5vbmUKYWNjdXJhY3lfbT1ub25lCmFsdGl0dWRlX209bm9uZQpsb2NhdGlvbl9zb3VyY2U9bm9uZQpmaXhfdGltZT1ub25lCm1pc3NpbmdfcmVhc29uPW5vX2ZpeF95ZXQKY2FwdHVyZV90aW1lc3RhbXA9MjAyNi0xMS0yOVQwMDowMDowMCswMDowMApkZXZpY2VfcmVwb3J0ZWRfdGltZT0yMDI2LTExLTI4VDIzOjU5OjU4KzAwOjAwCmRldmljZV9pZD1kZXYtMQo=",
+   "payload_sha256": "1f352a2ad0f0331ae958a0ce176e1db6ef8fa40284ecdd65de62719ffd52361f",
+   "signature_der_b64": "MEUCIHn7m1U+1lT/+6FebqqI75vbr681QRUcu71mxfKMI9JEAiEAjrh8FlFWI2wM2nYwjejmgyrbKvtDIIIATtWi+JawUXU=",
+   "signature_r": "55174405360731359871982914526678536404265689228037372705839495091430273307204",
+   "signature_s": "64554380776974609467088313033997632734932276802318723976380279864471235613045",
+   "public_key_b64": "BM8TZhWExnMYhc8NeL2YnDLzxGS6+Kt5mYBQV8iVkEoZctOdQIYDbk+1lXrwYfT9yWpoKoyCyq/cFFWxtkMAy+g=",
+   "algorithm": "ECDSA-P256-SHA256",
+   "protocol": "WorkCam-Sig-v2-CANDIDATE"
+  }
+ ]
+}

@@ -19,6 +19,8 @@ struct ProjectDetailView: View {
     @State private var selectionMode = false
     @State private var selection: Set<String> = []
     @State private var showArchive = false
+    @State private var showClassify = false
+    @State private var showBatchArchive = false
     @State private var filter: PhotoFilter = .all
     @State private var navigateToPhoto: PhotoRecord?
 
@@ -27,6 +29,18 @@ struct ProjectDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if project.status == "archived" {
+                // B04: the honest frozen banner - read-only browsing
+                Label("Archived project - read only. Restore it "
+                      + "from Jobs to capture or edit.",
+                      systemImage: "lock")
+                    .font(.caption)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(.orange.opacity(0.12))
+                    .accessibilityIdentifier(
+                        "project_archived_banner")
+            }
             filterBar
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 8) {
@@ -42,18 +56,18 @@ struct ProjectDetailView: View {
             if selectionMode {
                 BatchActionBar(
                     count: selection.count,
-                    onClassify: {
-                        // the batch classify surface: names its
-                        // scope honestly
-                    },
+                    onClassify: { showClassify = true },
                     onReportPick: {
-                        // the batch report picker opens the
-                        // report config with these photo IDs -
-                        // wired when the report engine lands
+                        // B13: hand the REAL selection to the
+                        // report engine and route there
+                        appState.pendingReportPhotoIDs = selection
+                        appState.pendingReportProjectID =
+                            project.projectID
+                        appState.selectedTab = .report
+                        selectionMode = false
+                        selection.removeAll()
                     },
-                    onArchive: {
-                        // photos are never deleted from here
-                    })
+                    onArchive: { showBatchArchive = true })
             }
         }
         .navigationTitle(project.name)
@@ -65,12 +79,54 @@ struct ProjectDetailView: View {
                 dismissSelfIfActive()
             }
         }
+        .sheet(isPresented: $showClassify) {
+            // B12: a REAL repository write per selected photo;
+            // partial failures surface, nothing is silent
+            BatchClassifySheet(photoIDs: selection) { newCategory in
+                var ok = 0
+                var failed = 0
+                for var photo in photos
+                        where selection.contains(photo.photoID) {
+                    photo.category = newCategory
+                    do {
+                        try assembly.photos.save(photo)
+                        ok += 1
+                    } catch {
+                        failed += 1
+                    }
+                }
+                reloadPhotos()
+                return (ok, failed)
+            }
+        }
+        .sheet(isPresented: $showBatchArchive) {
+            // B14: state flips only - the bytes and the row stay
+            BatchArchiveSheet(photoIDs: selection) {
+                var ok = 0
+                var failed = 0
+                for var photo in photos
+                        where selection.contains(photo.photoID) {
+                    photo.state = "archived"
+                    do {
+                        try assembly.photos.save(photo)
+                        ok += 1
+                    } catch {
+                        failed += 1
+                    }
+                }
+                reloadPhotos()
+                selectionMode = false
+                selection.removeAll()
+                return (ok, failed)
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(selectionMode ? "Done" : "Select") {
                     selectionMode.toggle()
                     if !selectionMode { selection.removeAll() }
                 }
+                .disabled(project.status == "archived")
                 .accessibilityIdentifier(
                     "photos_toggle_select")
             }
@@ -82,6 +138,7 @@ struct ProjectDetailView: View {
                     Label("Shoot here",
                           systemImage: "camera")
                 }
+                .disabled(project.status == "archived")
                 .accessibilityIdentifier(
                     "photos_shoot_here_button")
             }
@@ -92,47 +149,58 @@ struct ProjectDetailView: View {
                     Label("Archive",
                           systemImage: "archivebox")
                 }
+                .disabled(project.status == "archived")
                 .accessibilityIdentifier(
                     "project_archive_entry")
             }
-            ToolbarItem(placement: .secondaryAction) {
-                NavigationLink {
-                    AnnotationEditorView(photo: PhotoRecord(
-                        photoID: "ph-\(project.projectID)",
-                        projectID: project.projectID,
-                        originalSHA256: nil,
-                        originalFilename: "annotate",
-                        mimeType: "image/jpeg",
-                        byteSize: 0,
-                        createdAt: Date()))
-                } label: {
-                    Label("Annotate",
-                          systemImage: "pencil.and.outline")
-                }
-                .accessibilityIdentifier(
-                    "photos_annotate_entry")
-            }
         }
         .task {
-            photos = assembly.photos.list(
-                projectID: project.projectID,
-                includeDeleted: false)
+            reloadPhotos()
         }
         .navigationDestination(item: $navigateToPhoto) { photo in
             PhotoDetailView(photo: photo,
-                             locationChain: locationChainText)
+                             locationChain: locationChainText,
+                             onRestored: { reloadPhotos() })
         }
     }
 
+    /// The full read (active + archived); the FILTER decides
+    /// which population each chip shows - one source, testable
+    /// branching, no second query to drift.
+    private func reloadPhotos() {
+        photos = assembly.photos.list(
+            projectID: project.projectID,
+            includeDeleted: true)
+    }
+
+    /// B11: photo IDs that have an unconfirmed outbox
+    /// operation - extracted from the REAL queue's payloads.
+    private var pendingSyncIDs: Set<String> {
+        var ids = Set<String>()
+        for op in assembly.outbox.loadAll()
+        where op.op == "photo_register"
+              && op.state != .acknowledged {
+            guard let data = op.payloadJSON
+                    .data(using: .utf8),
+                  let obj = try? JSONSerialization
+                    .jsonObject(with: data) as? [String: Any],
+                  let localID = obj["local_id"] as? String
+            else { continue }
+            ids.insert(localID)
+        }
+        return ids
+    }
+
     private var filtered: [PhotoRecord] {
-        PhotoFilterEngine.apply(filter, to: photos)
+        PhotoFilterEngine.apply(filter, to: photos,
+                                pendingSyncIDs: pendingSyncIDs)
     }
 
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach([PhotoFilter.all, .today, .queuedForSync,
-                         .untagged], id: \.self) { f in
+                         .untagged, .archived], id: \.self) { f in
                     Button {
                         filter = f
                     } label: {

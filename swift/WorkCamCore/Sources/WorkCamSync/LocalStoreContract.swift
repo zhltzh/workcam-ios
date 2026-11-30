@@ -110,6 +110,14 @@ public enum LocalSchema {
             created_at REAL NOT NULL
         );
         """,
+        // v2 (MARATHON-02 B14): photo archive - the lock, not a
+        // delete. Mirrors Core/Storage/LocalDatabase.swift's
+        // MIGRATIONS[1] + the Python mirror suite.
+        """
+        ALTER TABLE photos ADD COLUMN state TEXT
+            NOT NULL DEFAULT 'active'
+            CHECK (state IN ('active','archived'));
+        """,
     ]
 }
 
@@ -138,16 +146,28 @@ public enum LocalSQL {
     INSERT OR REPLACE INTO photos
     (photo_id, project_id, original_sha256, original_filename,
      mime_type, byte_size, captured_at, tags, category, note,
-     has_original_on_disk, is_bound, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?);
+     has_original_on_disk, is_bound, created_at, state)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);
     """
 
     public static let photosByProject = """
     SELECT photo_id, project_id, original_sha256,
            original_filename, mime_type, byte_size, captured_at,
            tags, category, note, has_original_on_disk, is_bound,
-           created_at
+           created_at, state
     FROM photos WHERE project_id = ? ORDER BY created_at;
+    """
+
+    /// B14: the state-filtered read (includeDeleted's real
+    /// implementation - the archived rows stay in the file and
+    /// are only excluded from the ACTIVE grid).
+    public static let photosByProjectInState = """
+    SELECT photo_id, project_id, original_sha256,
+           original_filename, mime_type, byte_size, captured_at,
+           tags, category, note, has_original_on_disk, is_bound,
+           created_at, state
+    FROM photos WHERE project_id = ? AND state = ?
+          ORDER BY created_at;
     """
 
     public static let upsertEvidence = """
@@ -239,7 +259,10 @@ public enum LocalRowMappers {
         id: String, projectID: String, sha: String,
         filename: String, mime: String, size: Int64,
         captured: Double?, onDisk: Int64, bound: Int64,
-        created: Double) -> PhotoRecord {
+        created: Double,
+        tagsJSON: String = "[]", category: String = "",
+        note: String = "", state: String = "active")
+            -> PhotoRecord {
         PhotoRecord(
             photoID: id, projectID: projectID,
             originalSHA256: sha.isEmpty ? nil : sha,
@@ -247,8 +270,30 @@ public enum LocalRowMappers {
             byteSize: Int(size),
             capturedAt: captured.map {
                 Date(timeIntervalSince1970: $0) },
+            tags: Self.decodeTags(tagsJSON),
+            category: category,
+            note: note,
             hasOriginalOnDisk: onDisk != 0,
             isBound: bound != 0,
+            state: state,
             createdAt: Date(timeIntervalSince1970: created))
+    }
+
+    /// The tags column stores a JSON array ("[\"a\",\"b\"]").
+    /// A malformed value decodes to empty - the row is never
+    /// lost over one bad cell (the honest degradation).
+    public static func decodeTags(_ json: String) -> Set<String> {
+        guard let data = json.data(using: .utf8),
+              let list = try? JSONDecoder().decode(
+                  [String].self, from: data) else { return [] }
+        return Set(list)
+    }
+
+    public static func encodeTags(_ tags: Set<String>) -> String {
+        let sorted = Array(tags).sorted()
+        guard let data = try? JSONEncoder().encode(sorted),
+              let json = String(data: data, encoding: .utf8)
+        else { return "[]" }
+        return json
     }
 }

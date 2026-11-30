@@ -103,12 +103,15 @@ final class OfflineReportRenderer {
             at: CGPoint(x: margin, y: margin),
             withAttributes: [.font: titleFont, .color: ink])
 
+        // single-line interpolations only (Swift string
+        // literals can never span lines inside \(...))
+        let dateText = Date().formatted(
+            .dateTime.month().day().year())
         let lines: [String] = [
             "Project: \(project.name)",
             "Site: \(project.siteAddress)",
             "Report No: \(reportNumber)",
-            "Date: \(Date().formatted(Date.FormatStyle()"
-                + ".dateTime.month().day().year()))",
+            "Date: \(dateText)",
             "Photos: included below",
         ]
         var y: CGFloat = margin + 34

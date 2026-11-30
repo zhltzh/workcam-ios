@@ -144,12 +144,59 @@ final class SQLitePhotoRepository: PhotoRepository {
     func list(projectID: String,
               includeDeleted: Bool) -> [PhotoRecord] {
         lock.lock(); defer { lock.unlock() }
+        // B14: includeDeleted's real meaning - 'false' shows the
+        // ACTIVE grid (archived rows stay in the file, excluded
+        // here); 'true' shows everything (the audit view).
+        let sql = includeDeleted
+            ? LocalSQL.photosByProject
+            : LocalSQL.photosByProjectInState
         return db.query(
-            LocalSQL.photosByProject,
+            sql,
             bind: { stmt in
                 sqlite3_bind_text(stmt, 1, projectID, -1,
                                   SQLITE_TRANSIENT)
+                if !includeDeleted {
+                    sqlite3_bind_text(stmt, 2, "active", -1,
+                                      SQLITE_TRANSIENT)
+                }
             }, map: Self.mapRow)
+    }
+
+    func save(_ record: PhotoRecord) throws {
+        lock.lock(); defer { lock.unlock() }
+        try db.execWithBind(LocalSQL.upsertPhoto) { stmt in
+            sqlite3_bind_text(stmt, 1, record.photoID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, record.projectID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3,
+                              record.originalSHA256 ?? "", -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 4, record.originalFilename,
+                              -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 5, record.mimeType, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_int64(stmt, 6,
+                               Int64(record.byteSize))
+            sqlite3_bind_double(stmt, 7,
+                record.capturedAt?
+                    .timeIntervalSince1970 ?? 0)
+            sqlite3_bind_text(stmt, 8,
+                LocalRowMappers.encodeTags(record.tags),
+                -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 9, record.category, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 10, record.note, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_int64(stmt, 11,
+                             record.hasOriginalOnDisk ? 1 : 0)
+            sqlite3_bind_int64(stmt, 12,
+                             record.isBound ? 1 : 0)
+            sqlite3_bind_double(stmt, 13,
+                record.createdAt.timeIntervalSince1970)
+            sqlite3_bind_text(stmt, 14, record.state, -1,
+                              SQLITE_TRANSIENT)
+        }
     }
 
     func save(_ record: PhotoRecord) throws {
@@ -203,6 +250,14 @@ final class SQLitePhotoRepository: PhotoRepository {
         else { return nil }
         let sha = sqlite3_column_text(stmt, 2)
             .map { String(cString: $0) } ?? ""
+        let tagsJSON = sqlite3_column_text(stmt, 7)
+            .map { String(cString: $0) } ?? "[]"
+        let category = sqlite3_column_text(stmt, 8)
+            .map { String(cString: $0) } ?? ""
+        let note = sqlite3_column_text(stmt, 9)
+            .map { String(cString: $0) } ?? ""
+        let state = sqlite3_column_text(stmt, 13)
+            .map { String(cString: $0) } ?? "active"
         return LocalRowMappers.photo(
             id: String(cString: pid),
             projectID: String(cString: projID),
@@ -213,7 +268,11 @@ final class SQLitePhotoRepository: PhotoRepository {
             captured: sqlite3_column_double(stmt, 6),
             onDisk: sqlite3_column_int64(stmt, 10),
             bound: sqlite3_column_int64(stmt, 11),
-            created: sqlite3_column_double(stmt, 12))
+            created: sqlite3_column_double(stmt, 12),
+            tagsJSON: tagsJSON,
+            category: category,
+            note: note,
+            state: state)
     }
 }
 

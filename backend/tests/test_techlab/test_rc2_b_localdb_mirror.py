@@ -134,17 +134,32 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (1);")
         conn.commit()
+    # v2 (MARATHON-02 B14): the photo archive state column.
+    # The Swift MIGRATIONS[1] twin - same ALTER, same vocabulary.
+    if current < 2:
+        conn.execute(
+            "ALTER TABLE photos ADD COLUMN state TEXT "
+            "NOT NULL DEFAULT 'active' "
+            "CHECK (state IN ('active','archived'));")
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (2);")
+        conn.commit()
 
 
 class TestSchemaLadder:
-    def test_fresh_file_migrates_to_v1(self, tmp_path):
+    def test_fresh_file_migrates_to_latest(self, tmp_path):
         f = tmp_path / "workcam.sqlite3"
         conn = open_localdb(f)
         migrate(conn)
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 1
+        assert version == 2
+        # v2: the photo state column exists with the closed
+        # vocabulary (B14: the archive state is schema-enforced)
+        cols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(photos)").fetchall()]
+        assert "state" in cols
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -157,7 +172,41 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 1
+        assert version == 2
+
+    def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
+        """The B14 upgrade path: a v1 file with EXISTING photos
+        migrates in place - every row survives as 'active'."""
+        f = tmp_path / "workcam.sqlite3"
+        conn = open_localdb(f)
+        conn.execute("CREATE TABLE schema_version ("
+                     "version INTEGER NOT NULL);")
+        conn.executescript(IOS_SCHEMA_V1)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (1);")
+        conn.execute(
+            "INSERT INTO projects (project_id, name, "
+            "created_at, updated_at) VALUES ('p1','P',1.0,1.0)")
+        conn.execute(
+            "INSERT INTO photos (photo_id, project_id, "
+            "original_sha256, original_filename, mime_type, "
+            "byte_size, created_at) VALUES "
+            "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
+        conn.commit()
+        migrate(conn)          # now climbs v1 -> v2
+        version = conn.execute(
+            "SELECT MAX(version) FROM schema_version"
+        ).fetchone()[0]
+        assert version == 2
+        row = conn.execute(
+            "SELECT state FROM photos WHERE photo_id='ph1'"
+        ).fetchone()
+        assert row is not None and row[0] == "active"
+        # the closed vocabulary refuses voodoo states
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "UPDATE photos SET state='voodoo' "
+                "WHERE photo_id='ph1'")
 
     def test_the_swift_schema_and_this_mirror_agree(self):
         """The drift check: the Swift file must contain the same
@@ -173,6 +222,10 @@ class TestSchemaLadder:
             assert f"CREATE TABLE IF NOT EXISTS {table} (" \
                 in normalized, \
                 f"table {table} missing from LocalDatabase.swift"
+        # v2 twin: the ALTER must be mirrored on both sides
+        assert "ALTER TABLE photos ADD COLUMN state" in swift, \
+            "the v2 photo-state migration is missing from " \
+            "LocalDatabase.swift"
 
     def test_closed_vocabularies_enforced(self, tmp_path):
         f = tmp_path / "workcam.sqlite3"
