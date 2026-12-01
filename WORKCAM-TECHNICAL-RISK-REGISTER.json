@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "plan_id": "TECHNICAL-BREAKTHROUGH-01",
+ "generated": "2026-12-01",
+ "baseline": "b1c480c",
+ "risks": [
+  {
+   "id": "R-A-01",
+   "area": "cross-resource transactions",
+   "risk": "A crash between the photo file write and the DB commit leaves an unreferenced file indistinguishable from debris",
+   "status": "MITIGATED",
+   "mitigation": "the v7 capture journal (the intent log) + the startup recovery classify every in-flight capture; the four-stage REAL process-kill harness proves every verdict",
+   "residual": "The journal row's own write is SQLite-atomic; a crash BETWEEN shutter and journal.begin leaves NO row (the pre-v7 world) - the bytes-first ordering keeps that window harmless",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-A-02",
+   "area": "orphan data",
+   "risk": "Unreferenced files on disk (crash residue or history)",
+   "status": "ACCEPTED_WITH_AUDIT",
+   "mitigation": "The frontier audit reports orphan candidates with digest re-verification; the RED LINE holds - nothing is ever auto-deleted (proven by the audit test counting files before/after)",
+   "residual": "Human review decides; a cleanup UI is a post-release candidate",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-B-01",
+   "area": "trusted time",
+   "risk": "System-time tampering between anchor and capture goes undetected (the monotonic chain stays unbroken)",
+   "status": "MITIGATED",
+   "mitigation": "The wall-clock guard baselines the wall-vs-monotonic offset; deviations beyond 30s are typed verdicts (back/forward/chain-broken) with the signed deviation as evidence",
+   "residual": "Detects CHANGE, not intent - an NTP correction and a deliberate tamper share the signature (stated in every verdict's limitation note); sub-threshold edits stay invisible",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-B-02",
+   "area": "location spoofing",
+   "risk": "Consumer GNSS remains spoofable",
+   "status": "ACCEPTED_DOCUMENTED",
+   "mitigation": "The simulated-source flag (three honest states), teleport/altitude plausibility, freshness grading - all anomaly PROMPTS, never authentication",
+   "residual": "No all-spoofing claim is made anywhere; the honesty note ships in the report structure",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-C-01",
+   "area": "evidence protocol",
+   "risk": "App-side canonical payload drift from the protocol (defect #27: 13-line vs 10-line V1.1)",
+   "status": "FIXED_AND_PINNED",
+   "mitigation": "The coverage audit test pins the exact 10-line form; the tamper matrix proves every covered field's mutation moves bytes",
+   "residual": "V2's per-field location coverage stays the REVIEW_REQUIRED candidate; the compat gateway ships only with review",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-C-02",
+   "area": "App Attest",
+   "risk": "Overclaiming attestation (an attestation for one key auto-proving another)",
+   "status": "MITIGATED_BY_DESIGN",
+   "mitigation": "L7_app_attestation (the seventh dimension): offline = 'not_verifiable_offline' constant; a recorded attestation is REPORTED, never re-derived; L7 never upgrades L4 (the note in every report)",
+   "residual": "Real Apple-server attestation validation is ACCOUNT_PENDING; no APPLE_ATTESTED claim exists in the codebase",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-D-01",
+   "area": "multi-device sync",
+   "risk": "Client/server wire drift (the D10 legs caught four fixture drifts against the REAL server)",
+   "status": "MITIGATED_WITH_E2E",
+   "mitigation": "Two real Swift clients over live HTTP against the real backend, server-side database assertions; the red line held (HTTP 200 != success - every rejection surfaced as a zero-drain)",
+   "residual": "The chunked-upload byte leg over live HTTP (F07's device half) joins D10's harness at the next session",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-E-01",
+   "area": "ZIP64",
+   "risk": "The placeholder EOCD layout error (defect #28: 32-bit count fields)",
+   "status": "FIXED_AND_PINNED",
+   "mitigation": "The boundary archive (65,537 entries) + the independent Python zipfile reader agree on the exact 22-byte classic EOCD tail",
+   "residual": "The >4GB single-entry payload verification stays at the Mac/device gate (a 4GB fixture is not a Windows CI object); the 64-bit paths are implemented and unit-pinned",
+   "first_release_blocker": false
+  },
+  {
+   "id": "R-X-01",
+   "area": "Xcode/device gates",
+   "risk": "Windows cannot compile the app target or run hardware paths",
+   "status": "ACCEPTED_DOCUMENTED",
+   "mitigation": "The parse-level gate (51/51 files) + the package's real Windows suite (398/0); every app-side file's compile lands at the Mac gate",
+   "residual": "All XCODE_PENDING/DEVICE_PENDING/ACCOUNT_PENDING states are per-item in the queue and the validation matrix",
+   "first_release_blocker": true,
+   "blocker_note": "The only first-release blockers left are ENVIRONMENTAL (the Xcode compile, the device legs, the Apple account) - zero code-level blockers remain on the Windows line"
+  }
+ ],
+ "network_incidents": [
+  "2026-12-01: three push windows failed (proxy down + direct reset); every batch carried a bundle backup in backups/ before retry; no work was lost"
+ ]
+}
