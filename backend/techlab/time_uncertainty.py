@@ -252,3 +252,60 @@ struct TimeUncertainty {
     // 4. extrapolated is NOT server-certified time
 }
 """
+
+
+# --------------------------------------------- B03 wall-clock guard (twin of
+# WorkCamTime/WallClockGuard.swift - BREAKTHROUGH-01). Same formulas,
+# same threshold, same four verdicts; the cross-language vector
+# suite pins agreement.
+
+WALL_CLOCK_JUMP_THRESHOLD_SECONDS = 30.0
+
+
+def check_wall_clock(anchor_wall, anchor_monotonic, anchor_boot_id,
+                     sample_wall, sample_monotonic, sample_boot_id,
+                     threshold_seconds: float =
+                     WALL_CLOCK_JUMP_THRESHOLD_SECONDS):
+    """B03: system-time back-jump / step detection.
+
+    Baseline the wall-vs-monotonic OFFSET at anchor time; at
+    capture time the offset must agree within the threshold - a
+    large deviation means the WALL clock moved while the
+    monotonic clock did not: the system time changed.
+
+    Returns (kind, deviation_seconds, evidence, limitation):
+      kind in {"consistent", "back_jump", "forward_jump",
+               "chain_broken"}
+    HONESTY: detects CHANGE, not intent - an NTP correction and
+    a deliberate tamper share the signature.
+    """
+    if sample_boot_id != anchor_boot_id:
+        return ("chain_broken", None,
+                f"boot_id changed: {anchor_boot_id} -> "
+                f"{sample_boot_id} - the monotonic chain broke",
+                "no comparison basis")
+
+    delta_mono = sample_monotonic - anchor_monotonic
+    if delta_mono != delta_mono or delta_mono < 0:
+        return ("chain_broken", None,
+                f"monotonic elapsed is non-finite/negative "
+                f"({delta_mono})", "no comparison basis")
+
+    expected_wall = anchor_wall + timedelta(seconds=delta_mono)
+    deviation = (sample_wall - expected_wall).total_seconds()
+    if abs(deviation) <= threshold_seconds:
+        return ("consistent", deviation,
+                f"wall agrees with the monotonic-anchored "
+                f"expectation within {threshold_seconds:.0f}s "
+                f"(deviation {deviation:.3f}s)",
+                "consistency is NOT evidence the clock was "
+                "untouched")
+    kind = "back_jump" if deviation < 0 else "forward_jump"
+    return (kind, deviation,
+            f"WALL CLOCK moved "
+            f"{'BACK' if deviation < 0 else 'FORWARD'} by "
+            f"{abs(deviation):.0f}s relative to the monotonic "
+            f"chain (deviation {deviation:.1f}s exceeds "
+            f"{threshold_seconds:.0f}s)",
+            "detects CHANGE, not intent: an NTP correction and "
+            "a deliberate tamper share the signature")

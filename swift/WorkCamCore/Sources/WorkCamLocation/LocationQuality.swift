@@ -21,17 +21,25 @@ public struct LocationSample: Sendable, Equatable {
     public let altitudeM: Double?
     public let timestamp: Date?
     public let source: LocationSource
+    /// BREAKTHROUGH-01 B09: Core Location's source information
+    /// (CLSourceInformation.isSimulatedBySoftware on iOS 14+).
+    /// nil = the platform did not report it (the pre-iOS-14 and
+    /// the injected-test cases) - an ABSENT flag is never
+    /// evidence of genuineness.
+    public let isSimulatedBySoftware: Bool?
 
     public init(latitude: Double, longitude: Double,
                 accuracyM: Double?, altitudeM: Double? = nil,
                 timestamp: Date? = nil,
-                source: LocationSource = .gnss) {
+                source: LocationSource = .gnss,
+                isSimulatedBySoftware: Bool? = nil) {
         self.latitude = latitude
         self.longitude = longitude
         self.accuracyM = accuracyM
         self.altitudeM = altitudeM
         self.timestamp = timestamp
         self.source = source
+        self.isSimulatedBySoftware = isSimulatedBySoftware
     }
 
     public var structuralProblems: [String] {
@@ -128,6 +136,23 @@ public func assessLocation(
             spoofSignals.append(String(format:
                 "very coarse fix (%.0fm) - indoor/cold-start or " +
                 "degraded reception", fix.accuracyM!))
+        }
+        // B09: the simulated-source flag (Core Location's own
+        // isSimulatedBySoftware) - a POSITIVE flag is hard
+        // evidence the fix came from a simulated source; the
+        // ABSENCE is never evidence of genuineness
+        if fix.isSimulatedBySoftware == true {
+            spoofSignals.append(
+                "SIMULATED LOCATION SOURCE: the platform reported " +
+                "this fix as software-simulated (Xcode GPX replay " +
+                "or an external spoof source) - the coordinates " +
+                "are NOT a sensor measurement of the real world")
+        } else if fix.isSimulatedBySoftware == nil {
+            spoofSignals.append(
+                "simulated-source flag not reported by the " +
+                "platform (pre-iOS-14 or injected acquisition) - " +
+                "simulated-source detection UNAVAILABLE, which " +
+                "is not evidence of genuineness")
         }
     }
 
