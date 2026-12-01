@@ -27,13 +27,13 @@ import WorkCamEvidence
 /// Windows (swift-corelibs-foundation + FoundationNetworking)
 /// and Apple. The C17 recovery table + C18 Retry-After/bounded
 /// backoff live here (they are pure logic).
-final class URLSessionTransportCore: SyncTransport {
+public final class URLSessionTransportCore: SyncTransport {
 
-    private let baseURL: URL
+    private var baseURL: URL
     private let session: URLSession
     private let tokenLoader: @Sendable () async -> String?
 
-    init(baseURL: URL,
+    public init(baseURL: URL,
          session: URLSession? = nil,
          tokenLoader: @escaping () async -> String?) {
         self.baseURL = baseURL
@@ -48,7 +48,14 @@ final class URLSessionTransportCore: SyncTransport {
         self.tokenLoader = tokenLoader
     }
 
-    func sendBatch(
+    /// D10: the two-client suite enrolls first (the token arrives
+    /// before the batch URL is meaningful to it) - the transport
+    /// accepts the live endpoint after construction.
+    public func setBaseURL(_ url: URL) {
+        self.baseURL = url
+    }
+
+    public func sendBatch(
         _ operations: [OutboxOperation]) async throws
             -> [SyncReceipt] {
         let token = await tokenLoader()
