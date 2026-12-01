@@ -154,4 +154,11 @@ extension Data {
         append(UInt8((v >> 16) & 0xFF))
         append(UInt8((v >> 24) & 0xFF))
     }
+    /// BREAKTHROUGH-01 E06: the ZIP64 fields (sizes/offsets in
+    /// the extended-information extra, the EOCD64 record) need
+    /// the 64-bit little-endian form.
+    mutating func appendLE(_ v: UInt64) {
+        appendLE(UInt32(truncatingIfNeeded: v))
+        appendLE(UInt32(truncatingIfNeeded: v >> 32))
+    }
 }
