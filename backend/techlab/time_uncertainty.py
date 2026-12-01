@@ -309,3 +309,43 @@ def check_wall_clock(anchor_wall, anchor_monotonic, anchor_boot_id,
             f"{threshold_seconds:.0f}s)",
             "detects CHANGE, not intent: an NTP correction and "
             "a deliberate tamper share the signature")
+
+
+# --------------------------------------------- F01/F02 threshold analysis
+# (BREAKTHROUGH-02 - the twin of WorkCamTime/
+# WallClockThresholdAnalysis.swift). Same quantified model:
+#   - the only unbounded LEGITIMATE deviation source is the
+#     kernel slew (500 ppm max); the false-positive boundary is
+#     threshold / (ppm * 1e-6) seconds of elapsed time
+#   - the honest false-negative bound IS the threshold (a
+#     sub-threshold edit is undetectable by this guard)
+
+WALL_CLOCK_MAX_SLEW_PPM = 500.0
+WALL_CLOCK_NTP_PANIC_STEP_SECONDS = 1.0
+
+
+def wall_threshold_analysis(threshold_seconds: float,
+                            ppm: float = WALL_CLOCK_MAX_SLEW_PPM,
+                            step: float =
+                            WALL_CLOCK_NTP_PANIC_STEP_SECONDS):
+    """One threshold's quantified verdict (the F02 row)."""
+    return {
+        "threshold_seconds": threshold_seconds,
+        "slew_seconds_to_false_positive":
+            threshold_seconds / (ppm * 1e-6),
+        "max_step_correction_seconds": step,
+        "undetectable_edit_span_seconds": threshold_seconds,
+        "note": (
+            f"At a {threshold_seconds:.0f}s threshold: a legit "
+            f"NTP step stays under {step:.0f}s; a full-rate "
+            f"slew ({ppm:.0f}ppm) needs "
+            f"{threshold_seconds / (ppm * 1e-6) / 3600:.0f}h to "
+            f"trip it. THE HONEST BOUND: an edit shorter than "
+            f"{threshold_seconds:.0f}s is UNDETECTABLE."),
+    }
+
+
+def wall_slew_deviation(elapsed_seconds: float,
+                        ppm: float = WALL_CLOCK_MAX_SLEW_PPM):
+    """The slew-induced deviation at the given rate."""
+    return elapsed_seconds * ppm * 1e-6

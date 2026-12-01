@@ -260,13 +260,17 @@ struct ReportHomeView: View {
                         from: photo.capturedAt ?? photo.createdAt)))
         }
         do {
-            let archive = try EvidencePackExporter().export(
-                records: inputs,
-                deviceID: "workcam-device")
+            // G04: the STREAMING export - the archive writes to
+            // the file as it goes (the peak memory is ONE photo,
+            // never the set)
             let url = FileManager.default.temporaryDirectory
                 .appendingPathComponent(
                     "WorkCam-Evidence-\(project.projectID).zip")
-            try archive.write(to: url)
+            try? FileManager.default.removeItem(at: url)
+            try EvidencePackExporter().export(
+                records: inputs,
+                deviceID: "workcam-device",
+                to: url)
             evidenceExportURL = url
         } catch {
             evidenceError = "Export refused: \(error)"

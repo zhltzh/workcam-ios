@@ -131,7 +131,7 @@ final class EvidencePackExporterTests: XCTestCase {
             "below the boundary the classic layer holds")
         // package.json carries the verifier's contract fields
         // (decoded - never string-matched against encoder order)
-        let pkgJSON = try XCTUnwrap(findEntry(archive,
+        let pkgJSON = try XCTUnwrap(Self.findEntry(archive,
             "package.json"))
         let pkg = try JSONDecoder().decode(
             [String: JSONValueX].self, from: pkgJSON)
@@ -148,13 +148,13 @@ final class EvidencePackExporterTests: XCTestCase {
         // the manifest is the REAL signed fixture, verbatim
         let m1 = try JSONDecoder().decode(
             [String: JSONValueX].self, from: XCTUnwrap(
-                findEntry(archive, "manifests/rec-001.json")))
+                Self.findEntry(archive, "manifests/rec-001.json")))
         XCTAssertEqual(m1["record_id"]?.stringValue, "rec-001")
         let sig = m1["signature"]?.stringValue ?? ""
         XCTAssertFalse(sig.isEmpty,
             "the record manifest carries its REAL signature")
         // the photo bytes are in the package verbatim
-        let p2 = try XCTUnwrap(findEntry(archive,
+        let p2 = try XCTUnwrap(Self.findEntry(archive,
             "photos/rec-002.jpg"))
         XCTAssertEqual(p2, Self.fixturePhotoBytes())
     }
@@ -214,9 +214,10 @@ final class EvidencePackExporterTests: XCTestCase {
     }
 
     /// Locate one STORED entry's bytes by name (the minimal
-    /// reader for the test's own assertions; the INDEPENDENT
-    /// verifier is the pytest leg).
-    private func findEntry(_ archive: Data, _ name: String)
+    /// reader for the tests' own assertions; shared with the
+    /// stress suite - the INDEPENDENT verifier is the pytest
+    /// leg).
+    static func findEntry(_ archive: Data, _ name: String)
             -> Data? {
         let nameBytes = Array(name.utf8)
         var i = 0

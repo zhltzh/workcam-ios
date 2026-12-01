@@ -84,18 +84,74 @@ public struct EvidencePackExporter {
     public func export(records: [RecordInput],
                        deviceID: String,
                        now: Date = Date()) throws -> Data {
+        // G04: the in-memory path stays for the SMALL scenarios
+        // (the tests' byte-level assertions, tiny handoffs);
+        // the product's export surface uses the STREAMING path
+        // (below) - the peak memory there is one photo + the
+        // central-directory rows, never the archive's total.
         guard !records.isEmpty else {
             throw EvidencePackError.noRecords
         }
+        try validateAll(records)
+        let manifestData = try buildPackageManifest(
+            records: records, deviceID: deviceID, now: now)
+
+        let totalEntries = 1 + records.count * 2
+        if totalEntries > 0xFFFF {
+            var writer = Zip64Writer()
+            try fill(&writer, records: records,
+                    manifestData: manifestData)
+            return try writer.finalize()
+        } else {
+            var writer = ZipWriter()
+            try fillClassic(&writer, records: records,
+                             manifestData: manifestData)
+            return try writer.finalize()
+        }
+    }
+
+    /// G04 - THE STREAMING EXPORT (the product's path): the
+    /// archive writes to the file AS IT GOES. The peak memory
+    /// is ONE record's photo bytes + the central-directory row
+    /// metadata (a few dozen bytes per entry) - a 1,000-photo
+    /// export holds ~1 photo resident, not 1,000.
+    public func export(records: [RecordInput],
+                       deviceID: String,
+                       to url: URL,
+                       now: Date = Date()) throws {
+        guard !records.isEmpty else {
+            throw EvidencePackError.noRecords
+        }
+        try validateAll(records)
+        let manifestData = try buildPackageManifest(
+            records: records, deviceID: deviceID, now: now)
+
+        let archive = try StreamingZipArchive(fileURL: url)
+        try archive.addEntry(name: "package.json",
+                             data: manifestData)
         for r in records {
-            // L2's contract: every record manifest is a
-            // SignatureManifest; an unsigned capture refuses
-            // (never fabricates)
+            try archive.addEntry(
+                name: "photos/\(r.recordID).jpg",
+                data: r.photoBytes)
+            try archive.addEntry(
+                name: "manifests/\(r.recordID).json",
+                data: r.manifestJSON)
+        }
+        try archive.finalize()
+    }
+
+    private func validateAll(_ records: [RecordInput]) throws {
+        for r in records {
             guard Self.manifestCarriesSignature(r.manifestJSON)
             else {
                 throw ExportProblem.unsignedRecord(r.recordID)
             }
         }
+    }
+
+    private func buildPackageManifest(records: [RecordInput],
+                                      deviceID: String,
+                                      now: Date) throws -> Data {
         let manifest = PackageManifestWire(
             createdAt: ISO8601DateFormatter()
                 .string(from: now),
@@ -107,26 +163,13 @@ public struct EvidencePackExporter {
                     manifestFile: "manifests/\(r.recordID).json",
                     captureTimestamp: r.captureTimestamp)
             })
-        let manifestData = try JSONEncoder().encode(manifest)
-
-        // the ZIP layer by count: 1 package.json + 2 per record
-        let totalEntries = 1 + records.count * 2
-        var zip64 = false
-        var archive: Data
-        if totalEntries > 0xFFFF {
-            var writer = Zip64Writer()
-            try fill(&writer, records: records,
-                    manifestData: manifestData)
-            archive = try writer.finalize()
-            zip64 = true
-        } else {
-            var writer = ZipWriter()
-            try fillClassic(&writer, records: records,
-                             manifestData: manifestData)
-            archive = try writer.finalize()
-        }
-        _ = zip64      // reported by the caller if asked
-        return archive
+        // sortedKeys: the manifest's bytes are DETERMINISTIC
+        // (the runtime's unsorted encoder emits container-order
+        // keys - found by the G04 equivalence leg; a verifiable
+        // package hashes the same every time)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(manifest)
     }
 
     private func fill(_ writer: inout Zip64Writer,
