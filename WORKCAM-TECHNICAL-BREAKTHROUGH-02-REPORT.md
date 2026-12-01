@@ -1,11 +1,12 @@
 # WORKCAM TECHNICAL-BREAKTHROUGH-02 — Report (interim)
 
 Branch `dev/windows-technical-breakthrough-02` (from the fixed
-baseline `1cf2c63`), pushed through `c742f48`. The first-phase
-deliverables hold; this round adds the A-audit, the H10 conflict
-end-to-end, and the I08 product wiring + its independent
-verification. Swift 404/0 (+6 over the baseline), the Python
-full regression in flight at press time.
+baseline `1cf2c63`), pushed through `97aa55f`. The first-phase
+deliverables hold; this round adds the A-audit, the H10+H03
+conflict end-to-end, the I08 product wiring + its independent
+verification, the F01/F02 threshold model, and the G03/G04/G09
+streaming export. Swift 414/0 (+16 over the baseline), the
+Python full regression in flight at press time.
 
 ## A — the independent audit (A01..A10, DONE)
 
@@ -77,12 +78,60 @@ The A09 gap closed end-to-end:
 
 - `a28fcdc` feat(breakthrough-02 A-audit + H01/H02/H10)
 - `c742f48` feat(breakthrough-02 I08)
+- `4f60405` docs(breakthrough-02) the interim report
+- `aa8254f` feat(breakthrough-02 F01/F02 + G03/G04/G09)
+- `97aa55f` feat(breakthrough-02 H03 + defect #37)
 
 Frozen tags unchanged. No main merges, no force pushes.
 
+## The session's additions (beyond the first interim)
+
+### F01/F02 — the wall-clock threshold, quantified
+
+The 30s default's applicability with NUMBERS: the only unbounded
+legitimate deviation source is the kernel slew (500ppm — a
+full-rate slew needs 16.7h to cross 30s, and a clock that far
+adrift was already visible at the anchor); the NTP step stays
+under the 1s panic bound; the leap-second smear is ~11.6ppm
+(~1s/day — the first draft's 500ppm smear arithmetic was wrong
+and the test caught it); DST never touches epoch. THE HONEST
+FALSE-NEGATIVE BOUND SHIPS WITH THE NUMBER at every candidate
+threshold (10/30/60/120s): an edit shorter than the threshold is
+UNDETECTABLE. Cross-language: Swift 5/5 + Python 4/4, the
+arithmetic exact on both.
+
+### G03/G04/G09 — the streaming export
+
+THE REAL DEFECT (found by the I08 work): the in-memory writers
+held the WHOLE archive resident. StreamingZipArchive writes
+each entry to the handle AS IT COMES — the peak memory is ONE
+photo + the central-directory rows; the exporter's product path
+now streams. The stress legs (times REPORTED, invariants
+asserted): 100x512KB / 500x512KB / 1000x1MB — and the
+INDEPENDENT reader opens the 1GB artifact (2001 entries, CRC
+clean, the spot bytes identical, 1.4s). Defect #36: JSONEncoder
+on this runtime emits container-order keys — the package
+manifest is now sortedKeys-deterministic.
+
+### H03 + defect #37 — the photo-role race and the bridge bug it caught
+
+The remediation photo-role CAS race (two photos drafted for the
+same 'before' slot): the fresh link takes it, the stale one is
+refused with the typed photo_role_conflict and parks. THE RACE
+CAUGHT A PRODUCT BUG: the F10 id-bridge read server ids through
+a priority chain — the photo receipt carries BOTH the photo's
+id and its project's, so every photo's id_map row recorded the
+PROJECT id. The bridge now selects the key BY ENTITY TYPE; the
+server's photo_role_conflict joined the engine's conflict
+classifier (the stale link parks as a conflict the user decides,
+never a failed-retry loop). The server semantics found on the
+way: a same-photo re-link is the server's IDEMPOTENT no-op —
+the race needs a DIFFERENT photo fighting the taken slot.
+
 ## Next in line (the queue's order)
 
-F (the wall-guard threshold analysis, the V2 review), G (the
-4GB legs + the PDF render source), B/D/E (LiDAR, registration,
-OCR — the second-phase walls), C (volume experiments), J (the
-final regressions + the RC2 freeze).
+F07/F08 (key rotation, chain truncation), G01/G02 (the >4GB
+legs), G07/G08 (the PDF render source), H04..H09 (the remaining
+fault legs on the same harness), B/D/E (the second-phase walls),
+C (volume experiments), J (the final regressions + the RC2
+freeze).
