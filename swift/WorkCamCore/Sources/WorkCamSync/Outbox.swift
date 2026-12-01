@@ -269,6 +269,10 @@ public final class OutboxEngine: @unchecked Sendable {
                     "revision_conflict", "idempotency_conflict",
                     "annotation_deleted", "batch_id_conflict",
                     "project_archived",
+                    // H03: the remediation photo-role CAS - the
+                    // server's typed verdict for a stale
+                    // expected-previous against a taken slot
+                    "photo_role_conflict",
                 ]
                 if conflictCodes.contains(code) {
                     op.state = .conflict      // surfaced, not retried
@@ -354,10 +358,9 @@ public final class OutboxEngine: @unchecked Sendable {
         }
     }
 
-    /// An applied CREATE receipt carries the server's id (the
-    /// result dict). The local id comes from the op's payload
-    /// (local_id) - the server echoes it, but the payload is the
-    /// authoritative source the queue owns.
+    /// An applied CREATE receipt carries the server's id in the
+    /// result dict (the F10 bridge). The local id comes from the
+    /// op's payload (local_id).
     static func writeIDMapIfPresent(receipt: SyncReceipt,
                                     for op: OutboxOperation,
                                     to sink: ReceiptIDMapSink?) {
@@ -365,18 +368,33 @@ public final class OutboxEngine: @unchecked Sendable {
               receipt.status == "applied" || receipt.status == "duplicate",
               let entityType = entityType(for: op.op)
         else { return }
-        guard let serverID = Self.serverID(in: receipt.result),
+        // DEFECT #37 (found by the H03 live race): the OLD
+        // fallback chain read server_project_id FIRST - the
+        // photo receipt carries BOTH (the photo's own id AND
+        // its owning project's), so the bridge recorded the
+        // PROJECT id as the photo's server id. The key is now
+        // selected BY ENTITY TYPE - the wrong-entity value can
+        // never masquerade again.
+        guard let serverID = Self.serverID(
+                in: receipt.result, for: entityType),
               let localID = Self.localID(in: op.payloadJSON)
         else { return }        // nothing to bridge - the honest nil
         sink.map(localID: localID, serverID: serverID,
                  entityType: entityType)
     }
 
-    static func serverID(in result: [String: String]) -> String? {
-        result["server_project_id"]
-            ?? result["server_photo_id"]
-            ?? result["server_annotation_id"]
-            ?? result["server_issue_id"]
+    /// The server id key BY ENTITY TYPE (defect #37's fix: the
+    /// photo's receipt carries server_photo_id AND
+    /// server_project_id - only the ENTITY'S OWN id bridges).
+    static func serverID(in result: [String: String],
+                         for entityType: String) -> String? {
+        switch entityType {
+        case "project": return result["server_project_id"]
+        case "photo": return result["server_photo_id"]
+        case "annotation": return result["server_annotation_id"]
+        case "issue": return result["server_issue_id"]
+        default: return nil
+        }
     }
 
     static func localID(in payloadJSON: String) -> String? {

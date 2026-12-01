@@ -119,11 +119,10 @@ def test_h10_real_conflicts_over_live_http(live_server):
         assert "The offline edit" not in statuses, (
             "the offline edit NEVER renamed the archived project")
 
-        # the ledger holds BOTH stale submissions as recorded
-        # refusals (never silently dropped): H01's edit as
-        # revision_conflict, H02's as project_archived (both are
-        # typed CAS verdicts - the exact codes the client's
-        # conflict classifier consumes)
+        # the ledger holds ALL stale submissions as recorded
+        # typed CAS refusals (never silently dropped): H01's
+        # revision_conflict, H02's project_archived, and H03's
+        # photo_role_conflict (the role-slot race)
         codes = {}
         for row in conn.execute(
                 "SELECT operation_id, result_json FROM mvp_sync_ops "
@@ -131,14 +130,26 @@ def test_h10_real_conflicts_over_live_http(live_server):
             import json as _json
             result = _json.loads(row["result_json"])
             code = result.get("error", {}).get("code")
-            if code in ("revision_conflict", "project_archived"):
+            if code in ("revision_conflict", "project_archived",
+                        "photo_role_conflict"):
                 codes[row["operation_id"]] = code
-        assert len(codes) == 2, (
-            f"both stale edits recorded server-side as typed "
-            f"CAS refusals, saw {codes}")
+        assert len(codes) == 3, (
+            f"all three stale submissions recorded server-side as "
+            f"typed CAS refusals, saw {codes}")
         assert sorted(codes.values()) == [
-            "project_archived", "revision_conflict"], (
-            f"the two refusals carry their distinct typed codes: "
+            "photo_role_conflict", "project_archived",
+            "revision_conflict"], (
+            f"the three refusals carry their distinct typed codes: "
             f"{codes}")
+
+        # H03's slot outcome: the WINNING link holds the 'before'
+        # role EXACTLY once (the loser never wrote it)
+        link_rows = conn.execute(
+            "SELECT issue_id, photo_id, role FROM mvp_issue_photos"
+        ).fetchall()
+        assert len(link_rows) == 1, (
+            f"the role slot holds exactly one link, saw "
+            f"{len(link_rows)}")
+        assert link_rows[0]["role"] == "before"
     finally:
         conn.close()

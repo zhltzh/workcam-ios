@@ -306,4 +306,216 @@ final class TwoClientConflictE2ETests: XCTestCase {
             + "loss, the user decides (keep local / take server / "
             + "merge)")
     }
+
+    // MARK: - H03: the remediation photo-role CAS race
+
+    func test_H03_photo_role_CAS_race_over_live_http() async
+            throws {
+        let cfg = try requireServer()
+        let tok = try await enroll(cfg,
+            "BHHJIlBXPJ/hu9Lg2w27LmkzZgF5e73Jg4PFr+PmfnvnKgBgkvCR"
+                + "9/m4VxA+OKEjdPsgm2UIu6munj30z5aeYaw=",
+            "dev-h03-\(cfg.label)")
+        let C = ConfClient(name: "role-\(cfg.label)", token: tok,
+                           server: cfg.serverURL)
+
+        struct CreateP: Codable {
+            let op = "project_create"
+            let operationID: String
+            let localID: String
+            let name: String
+            let description: String
+            let siteAddress: String
+            enum CodingKeys: String, CodingKey {
+                case op, name, description
+                case operationID = "operation_id"
+                case localID = "local_id"
+                case siteAddress = "site_address"
+            }
+        }
+        let createOp = "op-\(cfg.label)-role-proj"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: createOp, op: "project_create",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                CreateP(operationID: createOp,
+                        localID: "proj-role-\(cfg.label)",
+                        name: "Role Race Site",
+                        description: "h03",
+                        siteAddress: "30 Role St")),
+                encoding: .utf8)!, dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        guard let projectID = C.sink.entries.first?.server else {
+            throw NSError(domain: "h03", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "the id bridge lost the project id"])
+        }
+
+        struct RegPhoto: Codable {
+            let op = "photo_register"
+            let operationID: String
+            let localID: String
+            let serverProjectID: String
+            let idempotencyKey: String
+            let originalSHA256: String
+            let originalFilename: String
+            let mimeType: String
+            let byteSize: Int
+            let capturedAt: String
+            let deviceID: String
+            enum CodingKeys: String, CodingKey {
+                case op
+                case operationID = "operation_id"
+                case localID = "local_id"
+                case serverProjectID = "server_project_id"
+                case idempotencyKey = "idempotency_key"
+                case originalSHA256 = "original_sha256"
+                case originalFilename = "original_filename"
+                case mimeType = "mime_type"
+                case byteSize = "byte_size"
+                case capturedAt = "captured_at"
+                case deviceID = "device_id"
+            }
+        }
+        let photoOp = "op-\(cfg.label)-role-photo"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: photoOp, op: "photo_register",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                RegPhoto(operationID: photoOp,
+                         localID: "ph-role-\(cfg.label)",
+                         serverProjectID: projectID,
+                         idempotencyKey: "idem-role-\(cfg.label)",
+                         originalSHA256: String(
+                             repeating: "f", count: 64),
+                         originalFilename: "IMG_ROLE.jpg",
+                         mimeType: "image/jpeg",
+                         byteSize: 10,
+                         capturedAt: "2026-12-02T06:00:00+00:00",
+                         deviceID: "dev-role")),
+                encoding: .utf8)!, dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        guard let photoID = C.sink.entries.last(where: {
+                    $0.entity == "photo"
+                })?.server else {
+            throw NSError(domain: "h03", code: 2,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "the id bridge lost the photo id"])
+        }
+
+        struct CreateIssue: Codable {
+            let op = "issue_create"
+            let operationID: String
+            let localID: String
+            let serverProjectID: String
+            let title: String
+            let severity: String
+            enum CodingKeys: String, CodingKey {
+                case op, title, severity
+                case operationID = "operation_id"
+                case localID = "local_id"
+                case serverProjectID = "server_project_id"
+            }
+        }
+        let issueOp = "op-\(cfg.label)-role-issue"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: issueOp, op: "issue_create",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                CreateIssue(operationID: issueOp,
+                            localID: "iss-role-\(cfg.label)",
+                            serverProjectID: projectID,
+                            title: "Role race defect",
+                            severity: "high")),
+                encoding: .utf8)!, dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        guard let issueID = C.sink.entries.last(where: {
+                    $0.entity == "issue"
+                })?.server else {
+            throw NSError(domain: "h03", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "the id bridge lost the issue id"])
+        }
+
+        // THE ROLE RACE: two link ops, both drafted believing the
+        // 'before' slot is empty (the offline backlog's belief)
+        struct LinkOp: Codable {
+            let op = "issue_photo_link"
+            let operationID: String
+            let serverIssueID: String
+            let serverPhotoID: String
+            let role: String
+            let expectedPreviousPhotoID: String?
+            enum CodingKeys: String, CodingKey {
+                case op, role
+                case operationID = "operation_id"
+                case serverIssueID = "server_issue_id"
+                case serverPhotoID = "server_photo_id"
+                case expectedPreviousPhotoID =
+                    "expected_previous_photo_id"
+            }
+        }
+        // THE RACE, the honest shape: TWO DIFFERENT photos both
+        // drafted for the 'before' slot believing it empty (the
+        // same-photo re-link is the server's IDEMPOTENT no-op -
+        // discovered by this very test's first run; the CAS
+        // conflict needs a DIFFERENT photo fighting the taken
+        // slot with a stale expected-previous)
+        let photo2Op = "op-\(cfg.label)-role-photo-2"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: photo2Op, op: "photo_register",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                RegPhoto(operationID: photo2Op,
+                         localID: "ph2-role-\(cfg.label)",
+                         serverProjectID: projectID,
+                         idempotencyKey: "idem-role2-\(cfg.label)",
+                         originalSHA256: String(
+                             repeating: "e", count: 64),
+                         originalFilename: "IMG_ROLE2.jpg",
+                         mimeType: "image/jpeg",
+                         byteSize: 10,
+                         capturedAt: "2026-12-02T06:00:00+00:00",
+                         deviceID: "dev-role")),
+                encoding: .utf8)!, dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        guard let photo2ID = C.sink.entries.last(where: {
+                    $0.entity == "photo"
+                })?.server else {
+            throw NSError(domain: "h03", code: 4,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "the id bridge lost the second photo"])
+        }
+
+        let link1 = "op-\(cfg.label)-link-1"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: link1, op: "issue_photo_link",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                LinkOp(operationID: link1,
+                       serverIssueID: issueID,
+                       serverPhotoID: photoID,
+                       role: "before",
+                       expectedPreviousPhotoID: nil)),
+                encoding: .utf8)!, dependsOn: []))
+        let ack1 = try await C.engine.drain(transport: C.transport)
+        XCTAssertEqual(ack1, 1, "the fresh link takes the slot")
+
+        let link2 = "op-\(cfg.label)-link-2"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: link2, op: "issue_photo_link",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                LinkOp(operationID: link2,
+                       serverIssueID: issueID,
+                       serverPhotoID: photo2ID,
+                       role: "before",
+                       expectedPreviousPhotoID: nil)),
+                encoding: .utf8)!, dependsOn: []))
+        let ack2 = try await C.engine.drain(transport: C.transport)
+        XCTAssertEqual(ack2, 0,
+            "the stale-base link is NOT acknowledged - the "
+            + "role-slot CAS parks it")
+
+        let parked = C.parkedConflicts
+        XCTAssertEqual(parked.count, 1,
+            "the losing link surfaces as a conflict - the user "
+            + "decides, the server's slot assignment is never "
+            + "silently overwritten")
+        XCTAssertEqual(parked.first?.operationID, link2)
+    }
 }
