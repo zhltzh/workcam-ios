@@ -126,24 +126,29 @@ never ran; now a Codable-encoded payload through the outbox.
 
 ## 10. Latest test results
 
-- Windows Swift (real toolchain): 361 passed / 0 failed
-  (was 323 at baseline; +38 across the marathon: TransportCore 11,
-  PhotoFilterEngine 6, RealSQLite +3, ChunkedUpload 7, OutboxRule
-  F10 +2, Repository/B01/B07 +2, ConflictResolution F13 +1,
-  ReportLayoutStress 5, and the engine CAS pin)
+- Windows Swift (real toolchain): 377 passed / 0 failed
+  (was 323 at baseline; +54 across the marathon: TransportCore 11,
+  PhotoFilterEngine 6, RealSQLite +5 (B15 restart, keyset tiling,
+  G15 ledger, I05/I06 confirmed-text, G12 links), ChunkedUpload 7,
+  OutboxRule F10 +2, Repository/B01/B07 +2, ConflictResolution
+  F13 +1, ReportLayoutStress 5, Downsync 5, HundredK 1,
+  ZipArtifactJ16 1, ReportFileCommit 6)
 - Python full: 2156 passed / 3 skipped / 0 failed at the last
-  full run (the session-3 safety-net run in flight at press time;
-  mirror 9/9 green)
+  full run (+ the J16 cross-tool leg: Python's zipfile opens the
+  ACTUAL Swift-produced artifact byte-for-byte; mirror 9/9 at v6)
 - Quality gate: CANDIDATE GATE PASSED (14 checks)
-- Parse-level static audit: 48/48 app files CLEAN
-- Real defects fixed across the marathon: 16 (three never-compiled
-  files' syntax breaks; the dropped signature DER; the
-  never-called recoverAfterRestart; the hard-coded tags write +
-  mapRow drops; the unadopted SQLite repos; the empty-callback
-  batch bar; the hardcoded archived population; the @State-dying
-  location picker; the engine CAS rejection; the STATUS stray
-  quotes; the test-double integrity default; the test-side A4
-  hardcode; the SyncReceipt default regression)
+- Parse-level static audit: 51/51 app files CLEAN
+- Real defects fixed across the marathon: 22 (the never-compiled
+  syntax breaks; the dropped signature DER; the never-called
+  recoverAfterRestart; the hard-coded tags write + mapRow drops;
+  the unadopted SQLite repos; the empty-callback batch bar; the
+  hardcoded archived population; the @State-dying location
+  picker; the engine CAS rejection; the STATUS stray quotes; the
+  test-double integrity default; the test-side A4 hardcode; the
+  SyncReceipt default regression; the EOCD offset; the strict-
+  before arithmetic; replaceItemAt's Windows unimplementation;
+  the integrity-before-budget test ordering; the probe-too-large
+  test slip)
 
 ## 11-13. XCODE_PENDING / DEVICE_PENDING / ACCOUNT_PENDING
 
@@ -191,6 +196,19 @@ dev/windows-product-marathon-02):
 - `13fcc7f` feat(product-F10) — the id bridge WRITES (the sync
   loop's last missing link)
 - `287465c` feat(product-J19) — the report-layout stress leg
+- `9051c19` docs(marathon-02) session-3 report refresh
+- `52abea9` feat(product-G10/G11/G14/G15/C18) — the remediation
+  ledger is REAL (defects land locally, guarded transitions, v4)
+- `d2674f7` feat(product-I05/I06) — the confirmed-text store +
+  the offline search (v5)
+- `dcf5a0a` feat(product-F09) — the paged download engine
+- `b75f337` feat(product-L01) — the 100k-record test (1.1s tx)
+- `9fe45e2` feat(product-J16) — the ZIP artifact's INDEPENDENT
+  verification (actual Swift bytes, Python zipfile agreement)
+- `640b33d` feat(product-G12/G13) — the remediation photo roles
+  (v6 links + the before/after compare)
+- `3c59930` feat(product-J20) — the report file commit
+  (atomic, verified, cleaned up, budgeted)
 Frozen tags untouched. No force pushes. main untouched.
 Bundle backup: backups/marathon-02-0393546.bundle.
 
