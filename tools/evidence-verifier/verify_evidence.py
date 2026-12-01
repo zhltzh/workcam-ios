@@ -373,6 +373,48 @@ def build_record_report(
 
     problems = list(rv.problems) + l6_problems
 
+    # ---- L7: App Attestation (BREAKTHROUGH-01 C10 - the seventh
+    # dimension). THE RED LINES: (a) App Attest's proof is an
+    # ONLINE property (Apple's servers) - an OFFLINE verifier can
+    # never assert it; (b) an attestation for the App Attest key
+    # NEVER auto-proves the photo-signing key's hardware origin -
+    # L4 stays independently 'not_verifiable_offline' even with a
+    # perfect L7; (c) no simulated proof is ever presented as
+    # APPLE_ATTESTED. The offline verdict is therefore constant
+    # and honest, and an attestation.json PRESENT in the package
+    # is surfaced (reported, checked for shape) without ever
+    # upgrading L7 past what an offline verifier can know.
+    attestation_path = pkg_dir / "attestation.json"
+    if attestation_path.is_file():
+        try:
+            attestation = json.loads(
+                attestation_path.read_text(encoding="utf-8"))
+            l7_note = ("attestation.json present - the recorded "
+                       "SERVER-SIDE attestation result is "
+                       "REPORTED but an offline verifier cannot "
+                       "re-derive it; L7 reflects the recorded "
+                       "verdict, never an independent proof")
+            recorded = attestation.get("result",
+                                       attestation.get("status"))
+            l7 = ("recorded:" + str(recorded)
+                  if recorded is not None
+                  else "present_but_unrecorded")
+        except Exception:
+            l7 = "present_but_malformed"
+            l7_note = ("attestation.json failed to parse - "
+                       "reported, never trusted")
+    else:
+        l7 = "not_verifiable_offline"
+        l7_note = ("no attestation.json in the package - App "
+                   "Attest is an ONLINE property (Apple's "
+                   "servers); an offline verifier never claims "
+                   "it")
+    notes.append(l7_note)
+    notes.append(
+        "L7 NEVER upgrades L4: an attestation for the App Attest "
+        "key does not prove the photo-signing key's hardware "
+        "origin (BREAKTHROUGH-01 C06 red line)")
+
     # ---- verdict: strictly derived from the layers above
     if "fail" in (l1, l2, l5) or l6_problems:
         verdict = "fail"
@@ -393,6 +435,7 @@ def build_record_report(
             "L4_hardware_provenance": l4,
             "L5_trusted_time": l5,
             "L6_location_provenance": l6,
+            "L7_app_attestation": l7,
         },
         "problems": problems,
         "notes": notes,

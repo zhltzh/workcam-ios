@@ -144,10 +144,15 @@ final class CaptureSavePipeline {
 
     private func canonicalV11Payload(context: CaptureContext,
                                      digest: String) -> Data {
-        // the backend serialization.py canonical form. This is the
-        // APP-side mirror of the wire format; the cross-language
-        // suites pin byte equality. Fixed field order, the same
-        // float grammar.
+        // The backend serialization's canonical form (the Python
+        // reference + the package's CanonicalPayload.build are the
+        // authorities - BREAKTHROUGH-01 C01 audit found THIS copy
+        // had drifted: it emitted FOUR location lines
+        // (latitude/longitude/accuracy_m/altitude_m) while the
+        // protocol's V1.1 canonical form carries ONE
+        // 'location=none' line. A signature over drifted bytes
+        // fails every real verifier - defect #27, fixed here by
+        // matching the 10-line form exactly).
         let iso = ISO8601DateFormatter()
         let lines = [
             "WorkCam-Sig-v1.1",
@@ -159,10 +164,7 @@ final class CaptureSavePipeline {
             "capture_timestamp=\(iso.string(from: context.sampleTime))",
             "device_reported_time=\(iso.string(from: context.sampleTime))",
             "device_id=\(context.deviceModel ?? "iphone")",
-            "latitude=none",
-            "longitude=none",
-            "accuracy_m=none",
-            "altitude_m=none",
+            "location=none",
         ]
         return lines.joined(separator: "\n")
             .appending("\n").data(using: .utf8) ?? Data()

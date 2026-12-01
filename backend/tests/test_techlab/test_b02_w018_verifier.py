@@ -273,6 +273,54 @@ class TestValidPackages:
         assert rec["layers"]["L6_location_provenance"] == "signed_in_payload"
         assert any("coordinate source" in n for n in rec["notes"])
 
+    # ---- BREAKTHROUGH-01 C10: the SEVENTH dimension (L7) ----
+    def test_L7_offline_default_is_not_verifiable(self, tmp_path):
+        """Without attestation.json the seventh layer is the
+        constant honest offline verdict - never a claim."""
+        pkg, _ = _build_pkg(tmp_path)
+        out = _run_cli(pkg, "--json", str(tmp_path / "r.json"))
+        assert out.returncode == 0, out.stdout + out.stderr
+        rec = _first_record(tmp_path / "r.json")
+        layers = rec["layers"]
+        assert "L7_app_attestation" in layers
+        assert layers["L7_app_attestation"] == \
+            "not_verifiable_offline"
+        assert any("ONLINE property" in n for n in rec["notes"])
+
+    def test_L7_with_recorded_attestation_is_reported_never_proven(
+            self, tmp_path):
+        """An attestation.json PRESENT in the package is REPORTED
+        (the recorded server verdict) - the offline verifier
+        never re-derives it and never upgrades L4 with it (the
+        C06 red line: an attestation for the App Attest key
+        never auto-proves the photo-signing key's origin)."""
+        pkg, _ = _build_pkg(tmp_path)
+        (pkg / "attestation.json").write_text(
+            json.dumps({"result": "valid",
+                         "key_id": "app-attest-key-1"}),
+            encoding="utf-8")
+        out = _run_cli(pkg, "--json", str(tmp_path / "r.json"))
+        assert out.returncode == 0, out.stdout + out.stderr
+        rec = _first_record(tmp_path / "r.json")
+        layers = rec["layers"]
+        assert layers["L7_app_attestation"] == "recorded:valid"
+        # L4 stays independent - the red line in the output
+        assert layers["L4_hardware_provenance"] == \
+            "not_verifiable_offline"
+        assert any("L7 NEVER upgrades L4" in n for n in rec["notes"])
+
+    def test_L7_malformed_attestation_is_reported_not_trusted(
+            self, tmp_path):
+        pkg, _ = _build_pkg(tmp_path)
+        (pkg / "attestation.json").write_text(
+            "{not json", encoding="utf-8")
+        out = _run_cli(pkg, "--json", str(tmp_path / "r.json"))
+        assert out.returncode == 0, out.stdout + out.stderr
+        rec = _first_record(tmp_path / "r.json")
+        assert rec["layers"]["L7_app_attestation"] == \
+            "present_but_malformed"
+        assert any("failed to parse" in n for n in rec["notes"])
+
     def test_public_fixed_vectors_package_passes(self, tmp_path):
         """The PUBLIC test vectors (test-vectors/fixed-vectors.json)
         assembled into a package must verify end-to-end."""

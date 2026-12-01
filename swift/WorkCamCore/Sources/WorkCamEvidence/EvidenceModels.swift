@@ -72,6 +72,37 @@ public struct EvidenceRecord: Codable, Sendable, Equatable {
         }
         return .failure(UnknownProtocolVersion(raw: protocolVersion))
     }
+
+    /// The memberwise constructor (BREAKTHROUGH-01 C01: the
+    /// coverage audit and the tamper suite construct records
+    /// field-by-field; production code paths use the same one).
+    public init(protocolVersion: String,
+                recordId: String,
+                sequenceNumber: Int,
+                previousRecordHash: String?,
+                photoHash: String,
+                captureTimestamp: String,
+                deviceReportedTime: String,
+                deviceId: String,
+                location: EvidenceLocation?,
+                signature: String?,
+                publicKeyB64: String?,
+                derivativeRefs: [String]?,
+                extensions: [String: JSONValue]?) {
+        self.protocolVersion = protocolVersion
+        self.recordId = recordId
+        self.sequenceNumber = sequenceNumber
+        self.previousRecordHash = previousRecordHash
+        self.photoHash = photoHash
+        self.captureTimestamp = captureTimestamp
+        self.deviceReportedTime = deviceReportedTime
+        self.deviceId = deviceId
+        self.location = location
+        self.signature = signature
+        self.publicKeyB64 = publicKeyB64
+        self.derivativeRefs = derivativeRefs
+        self.extensions = extensions
+    }
 }
 
 /// Minimal JSON value wrapper (Codable-friendly) for the open
