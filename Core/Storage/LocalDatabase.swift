@@ -154,6 +154,27 @@ final class LocalDatabase {
         ALTER TABLE issues ADD COLUMN revision INTEGER
             NOT NULL DEFAULT 1;
         """,
+        // v5 (MARATHON-02 I05/I06): the human-CONFIRMED text
+        // store - OCR text becomes searchable ONLY after the
+        // explicit confirmation (the OCRContract rules); the
+        // normalized column is the search key (casefold +
+        // whitespace collapse).
+        """
+        CREATE TABLE IF NOT EXISTS confirmed_text (
+            photo_id     TEXT NOT NULL
+                         REFERENCES photos(photo_id),
+            field_kind   TEXT NOT NULL
+                         CHECK (field_kind IN
+                         ('serial_number','model_plate',
+                          'measurement_reading','location_label',
+                          'date_code','barcode_text','other')),
+            text         TEXT NOT NULL,
+            normalized   TEXT NOT NULL,
+            confirmed_by TEXT NOT NULL,
+            confirmed_at REAL NOT NULL,
+            PRIMARY KEY (photo_id, field_kind)
+        );
+        """,
     ]
 
     init(path: URL) throws {

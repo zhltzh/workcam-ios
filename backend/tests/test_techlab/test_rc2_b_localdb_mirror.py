@@ -162,9 +162,61 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (4);")
         conn.commit()
+    # v5 (MARATHON-02 I05/I06): the human-confirmed text store -
+    # searchable ONLY after explicit confirmation (OCRContract).
+    if current < 5:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS confirmed_text (
+                photo_id     TEXT NOT NULL
+                             REFERENCES photos(photo_id),
+                field_kind   TEXT NOT NULL
+                             CHECK (field_kind IN
+                             ('serial_number','model_plate',
+                              'measurement_reading',
+                              'location_label','date_code',
+                              'barcode_text','other')),
+                text         TEXT NOT NULL,
+                normalized   TEXT NOT NULL,
+                confirmed_by TEXT NOT NULL,
+                confirmed_at REAL NOT NULL,
+                PRIMARY KEY (photo_id, field_kind)
+            );
+        """)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (5);")
+        conn.commit()
 
 
 class TestSchemaLadder:
+    def _assert_confirmed_text_table(self, conn):
+        """v5 (I05/I06): the confirmed-text store exists with
+        the closed field-kind vocabulary + the normalized
+        search key."""
+        cols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(confirmed_text)").fetchall()]
+        for expected in ("photo_id", "field_kind", "text",
+                         "normalized", "confirmed_by",
+                         "confirmed_at"):
+            assert expected in cols, \
+                f"confirmed_text.{expected} missing"
+        # the CHECK refuses a voodoo kind
+        conn.execute(
+            "INSERT INTO projects (project_id, name, "
+            "created_at, updated_at) VALUES "
+            "('pc1','P',1.1,1.1)")
+        conn.execute(
+            "INSERT INTO photos (photo_id, project_id, "
+            "original_sha256, original_filename, mime_type, "
+            "byte_size, created_at) VALUES "
+            "('pcph1','pc1','aa','a.jpg','image/jpeg',1,1.0)")
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO confirmed_text (photo_id, "
+                "field_kind, text, normalized, confirmed_by, "
+                "confirmed_at) VALUES "
+                "('pcph1','voodoo','x','x','y',1.0)")
+        conn.rollback()
+
     def test_fresh_file_migrates_to_latest(self, tmp_path):
         f = tmp_path / "workcam.sqlite3"
         conn = open_localdb(f)
@@ -172,7 +224,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 4
+        assert version == 5
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -184,6 +236,8 @@ class TestSchemaLadder:
         icols = [r[1] for r in conn.execute(
             "PRAGMA table_info(issues)").fetchall()]
         assert "revision" in icols
+        # v5: the confirmed-text table (I05/I06)
+        self._assert_confirmed_text_table(conn)
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -196,7 +250,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 4
+        assert version == 5
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -217,11 +271,11 @@ class TestSchemaLadder:
             "byte_size, created_at) VALUES "
             "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
         conn.commit()
-        migrate(conn)          # now climbs v1 -> v2 -> v3 -> v4
+        migrate(conn)          # now climbs v1 -> v2 -> v3 -> v4 -> v5
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 4
+        assert version == 5
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

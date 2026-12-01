@@ -127,6 +127,17 @@ struct PhotoDetailView: View {
                 }
                 .accessibilityIdentifier(
                     "photo_annotate_entry")
+                NavigationLink {
+                    // I04/I05: the human confirmation - the only
+                    // path into the searchable text store
+                    OCRConfirmSheet(photo: photo, candidates: [])
+                        .environmentObject(assembly)
+                } label: {
+                    Label("Confirm Text",
+                          systemImage: "text.magnifyingglass")
+                }
+                .accessibilityIdentifier(
+                    "photo_confirm_text_entry")
                 if photo.state == "archived" {
                     Button {
                         var active = photo

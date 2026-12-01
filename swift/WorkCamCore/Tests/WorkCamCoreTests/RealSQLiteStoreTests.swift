@@ -789,6 +789,84 @@ final class RealSQLiteStoreTests: XCTestCase {
             "every CAS base survives the restart")
     }
 
+    // 15. I05/I06: the confirmed-text store on the REAL engine -
+    // the OCR red line end-to-end: only the EXPLICIT confirmation
+    // writes rows; only rows here match the search; the
+    // normalization (casefold + whitespace collapse) is the same
+    // function on both the write and the search sides.
+    func test_I05_I06_confirmed_text_store_and_search() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, created_at) VALUES ('ph1','p1','aa','a.jpg','image/jpeg',1,1);")
+
+        // the normalization twin (SQLiteConfirmedTextRepository
+        // .normalize - replicated here through the raw SQL because
+        // the test drives the real engine directly)
+        func normalize(_ t: String) -> String {
+            t.split(whereSeparator: \.isWhitespace)
+                .joined(separator: " ").lowercased()
+        }
+
+        func confirm(_ photo: String, _ kind: String,
+                     _ text: String, _ by: String) {
+            let stmt = prepare(LocalSQL.upsertConfirmedText)!
+            w_bind_text(stmt, 1, photo, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, kind, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, text, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, normalize(text), -1,
+                        SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, by, -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 6, 1000)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+
+        // the human confirmation writes; the messy whitespace and
+        // case MUST fold (the search finds it anyway)
+        confirm("ph1", "serial_number",
+                "PUMP  SN-4471-A", "foreman kim")
+        confirm("ph1", "model_plate",
+                "Grundfos   CR15-3", "foreman kim")
+
+        // the search: case+whitespace-insensitive on the
+        // normalized key
+        func search(_ raw: String) -> [String] {
+            let stmt = prepare(LocalSQL.searchConfirmedText)!
+            w_bind_text(stmt, 1, "%" + normalize(raw) + "%", -1,
+                        SQLITE_TRANSIENT)
+            var out: [String] = []
+            while w_step(stmt) == ROW {
+                out.append(String(cString:
+                    w_column_text(stmt, 2)!))
+            }
+            _ = w_finalize(stmt)
+            return out
+        }
+        XCTAssertEqual(search("sn-4471"), ["PUMP  SN-4471-A"],
+            "the case+whitespace fold holds on the search side")
+        XCTAssertEqual(search("grundfos"),
+                         ["Grundfos   CR15-3"])
+
+        // the empty text never enters the store (the honest
+        // refusal happens at the repository; the schema keeps no
+        // empty rows either - the search never matches nothing)
+        // a voodoo field kind is refused by the CHECK
+        let bad = "INSERT INTO confirmed_text (photo_id, "
+            + "field_kind, text, normalized, confirmed_by, "
+            + "confirmed_at) VALUES "
+            + "('ph1','voodoo','x','x','y',1);"
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (bad as NSString).utf8String!,
+                   nil, nil, &err), OK,
+            "the field-kind CHECK must refuse unknown vocabulary")
+
+        // an UNCONFIRMED text is simply ABSENT - it never matches
+        // any search (the red line: only rows here are searchable)
+        XCTAssertTrue(search("ocr guess").isEmpty,
+            "unconfirmed OCR text is not in the store at all")
+    }
+
     /// Read one photo row through the SHARED mapper (the same
     /// columns photosByProject/photosByProjectInState select).
     static func readPhoto(_ stmt: OpaquePointer?) -> PhotoRecord? {

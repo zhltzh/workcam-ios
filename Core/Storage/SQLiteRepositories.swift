@@ -501,9 +501,110 @@ final class SQLiteIssueRepository: @unchecked Sendable {
     }
 }
 
+// MARK: - the SQLite confirmed-text repository (I05/I06)
+
+/// The human-confirmed OCR text store. THE RED LINE (the
+/// OCRContract 9-test suite): unconfirmed OCR text NEVER enters
+/// this table - only the explicit human confirmation writes here,
+/// and only rows here are searchable. The normalization is the
+/// search key: casefold + whitespace collapse (the same function
+/// the OCRContract's normalization test pins).
+final class SQLiteConfirmedTextRepository: @unchecked Sendable {
+    private let db: LocalDatabase
+    private let lock = NSLock()
+
+    init(db: LocalDatabase) {
+        self.db = db
+    }
+
+    /// The normalization both the WRITE and the SEARCH use - one
+    /// function, two call sites, zero drift.
+    static func normalize(_ text: String) -> String {
+        text.split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+            .lowercased()
+    }
+
+    func confirm(photoID: String, kind: String, text: String,
+                 confirmedBy: String, at: Date) throws {
+        lock.lock(); defer { lock.unlock() }
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else {
+            throw RepositoryError.notFound(id:
+                "empty confirmed text for \(photoID)")
+        }
+        try db.execWithBind(LocalSQL.upsertConfirmedText) {
+            stmt in
+            sqlite3_bind_text(stmt, 1, photoID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, kind, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, trimmed, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 4, Self.normalize(trimmed),
+                              -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 5, confirmedBy, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_double(stmt, 6,
+                at.timeIntervalSince1970)
+        }
+    }
+
+    /// The offline search (I06): every confirmed row matching the
+    /// normalized query. Unconfirmed OCR never matches - it is
+    /// not in this table at all.
+    func search(_ raw: String) -> [ConfirmedTextRow] {
+        lock.lock(); defer { lock.unlock() }
+        let key = "%" + Self.normalize(raw) + "%"
+        return db.query(
+            LocalSQL.searchConfirmedText,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, key, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: Self.mapRow)
+    }
+
+    func rows(forPhoto photoID: String) -> [ConfirmedTextRow] {
+        lock.lock(); defer { lock.unlock() }
+        return db.query(
+            LocalSQL.confirmedTextByPhoto,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, photoID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: Self.mapRow)
+    }
+
+    static func mapRow(_ stmt: OpaquePointer)
+            -> ConfirmedTextRow? {
+        guard let pid = sqlite3_column_text(stmt, 0),
+              let kind = sqlite3_column_text(stmt, 1),
+              let text = sqlite3_column_text(stmt, 2),
+              let by = sqlite3_column_text(stmt, 3)
+        else { return nil }
+        return ConfirmedTextRow(
+            photoID: String(cString: pid),
+            fieldKind: String(cString: kind),
+            text: String(cString: text),
+            confirmedBy: String(cString: by),
+            confirmedAt: Date(timeIntervalSince1970:
+                sqlite3_column_double(stmt, 4)))
+    }
+}
+
+/// One confirmed row (the search result shape - verified text,
+/// never an OCR guess).
+struct ConfirmedTextRow: Equatable, Sendable {
+    let photoID: String
+    let fieldKind: String
+    let text: String
+    let confirmedBy: String
+    let confirmedAt: Date
+}
+
 // MARK: - the SQLite ID map (C15)
 
-final class SQLiteIDMapStore {    private let db: LocalDatabase
+final class SQLiteIDMapStore {
+    private let db: LocalDatabase
     private let lock = NSLock()
 
     init(db: LocalDatabase) {

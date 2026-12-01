@@ -106,6 +106,8 @@ final class ProductAssembly: ObservableObject {
         self.uuids = SystemUUIDProvider()
         self.transport = nil
         self.issues = db.map { SQLiteIssueRepository(db: $0) }
+        self.confirmedText = db.map {
+            SQLiteConfirmedTextRepository(db: $0) }
     }
 
     /// A14: the one production database file (Documents/
@@ -140,6 +142,11 @@ final class ProductAssembly: ObservableObject {
     /// The defects' local store (nil on the memory fallback -
     /// issues stay outbox-only there, never claimed as rows).
     private(set) var issues: SQLiteIssueRepository?
+
+    /// I05/I06: the human-confirmed OCR text store + the
+    /// offline search over it (nil on the memory fallback -
+    /// unconfirmed text NEVER becomes searchable anywhere).
+    private(set) var confirmedText: SQLiteConfirmedTextRepository?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16

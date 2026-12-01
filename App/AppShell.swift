@@ -117,6 +117,16 @@ struct SetupHomeView: View {
                     }
                 }
                 .accessibilityIdentifier("setup_conflicts_entry")
+                // I06: the offline confirmed-text search
+                NavigationLink {
+                    TextSearchView()
+                        .environmentObject(assembly)
+                } label: {
+                    Label("Text Search",
+                          systemImage: "text.magnifyingglass")
+                }
+                .accessibilityIdentifier(
+                    "setup_text_search_entry")
             }
             .navigationTitle("Setup")
         }

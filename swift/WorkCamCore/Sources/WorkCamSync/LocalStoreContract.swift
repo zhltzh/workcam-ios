@@ -131,6 +131,25 @@ public enum LocalSchema {
         ALTER TABLE issues ADD COLUMN revision INTEGER
             NOT NULL DEFAULT 1;
         """,
+        // v5 (MARATHON-02 I05/I06): the human-confirmed text
+        // store (the OCRContract twin: searchable ONLY after the
+        // explicit confirmation).
+        """
+        CREATE TABLE IF NOT EXISTS confirmed_text (
+            photo_id     TEXT NOT NULL
+                         REFERENCES photos(photo_id),
+            field_kind   TEXT NOT NULL
+                         CHECK (field_kind IN
+                         ('serial_number','model_plate',
+                          'measurement_reading','location_label',
+                          'date_code','barcode_text','other')),
+            text         TEXT NOT NULL,
+            normalized   TEXT NOT NULL,
+            confirmed_by TEXT NOT NULL,
+            confirmed_at REAL NOT NULL,
+            PRIMARY KEY (photo_id, field_kind)
+        );
+        """,
     ]
 }
 
@@ -269,6 +288,31 @@ public enum LocalSQL {
     SELECT issue_id, project_id, title, severity, assignee,
            due_date, note, state, created_at, revision
     FROM issues WHERE issue_id = ?;
+    """
+
+    // MARK: I05/I06 - the confirmed-text store
+
+    public static let upsertConfirmedText = """
+    INSERT OR REPLACE INTO confirmed_text
+    (photo_id, field_kind, text, normalized, confirmed_by,
+     confirmed_at)
+    VALUES (?,?,?,?,?,?);
+    """
+
+    /// The offline search: normalized LIKE (the search key is
+    /// pre-normalized at write time - casefold + whitespace
+    /// collapse; the query normalizes the SAME way, so the match
+    /// is deterministic across both ladders).
+    public static let searchConfirmedText = """
+    SELECT photo_id, field_kind, text, confirmed_by, confirmed_at
+    FROM confirmed_text WHERE normalized LIKE ?
+    ORDER BY photo_id, field_kind;
+    """
+
+    public static let confirmedTextByPhoto = """
+    SELECT photo_id, field_kind, text, confirmed_by, confirmed_at
+    FROM confirmed_text WHERE photo_id = ?
+    ORDER BY field_kind;
     """
 }
 
