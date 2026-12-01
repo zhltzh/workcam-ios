@@ -601,6 +601,83 @@ struct ConfirmedTextRow: Equatable, Sendable {
     let confirmedAt: Date
 }
 
+// MARK: - the SQLite capture journal (BREAKTHROUGH-01 A03, v7)
+
+/// The cross-resource transaction journal over the real engine.
+/// begin() is its own committed transaction (crash-durable by
+/// SQLite); delete() is called INSIDE CaptureCoordinator's
+/// capture transaction so the row dies atomically with the
+/// photo/evidence/outbox commit.
+final class SQLiteCaptureJournal: CaptureJournalStore,
+        @unchecked Sendable {
+    private let db: LocalDatabase
+
+    init(db: LocalDatabase) {
+        self.db = db
+    }
+
+    /// Single-statement auto-commit: crash-durable by SQLite's
+    /// own per-statement atomicity (no explicit transaction - a
+    /// nested BEGIN here would invert the lock order against
+    /// delete()'s IN-TRANSACTION path; the capture pipeline is
+    /// serial, and SQLite's single-statement atomicity is the
+    /// whole durability argument).
+    func begin(photoID: String, digest: String,
+               at: Date) throws {
+        try db.exec("""
+        INSERT OR REPLACE INTO capture_journal
+        (photo_id, digest, state, started_at)
+        VALUES (?,?,'pending',?);
+        """, bind: { stmt in
+            sqlite3_bind_text(stmt, 1, photoID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, digest, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_double(stmt, 3,
+                at.timeIntervalSince1970)
+        })
+    }
+
+    /// Called INSIDE the capture transaction (the row dies with
+    /// the commit, atomically). Single statement - no lock held
+    /// across the caller's transaction.
+    func delete(photoID: String) throws {
+        try db.exec("""
+        DELETE FROM capture_journal WHERE photo_id = ?;
+        """, bind: { stmt in
+            sqlite3_bind_text(stmt, 1, photoID, -1,
+                              SQLITE_TRANSIENT)
+        })
+    }
+
+    func loadAll() -> [CaptureJournalEntry] {
+        db.query("""
+        SELECT photo_id, digest, state, started_at
+        FROM capture_journal ORDER BY started_at;
+        """, bind: { _ in }, map: { stmt in
+            CaptureJournalEntry(
+                photoID: String(cString:
+                    sqlite3_column_text(stmt, 0)!),
+                digest: String(cString:
+                    sqlite3_column_text(stmt, 1)!),
+                state: String(cString:
+                    sqlite3_column_text(stmt, 2)!),
+                startedAt: Date(timeIntervalSince1970:
+                    sqlite3_column_double(stmt, 3)))
+        })
+    }
+
+    func markInterrupted(photoID: String) throws {
+        try db.exec("""
+        UPDATE capture_journal SET state = 'interrupted'
+        WHERE photo_id = ?;
+        """, bind: { stmt in
+            sqlite3_bind_text(stmt, 1, photoID, -1,
+                              SQLITE_TRANSIENT)
+        })
+    }
+}
+
 // MARK: - the SQLite issue-photo-link repository (G12/G13)
 
 /// The remediation roles (before/progress/after) on the local

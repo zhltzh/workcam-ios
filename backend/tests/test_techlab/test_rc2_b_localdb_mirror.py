@@ -205,6 +205,23 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (6);")
         conn.commit()
+    # v7 (BREAKTHROUGH-01 A02/A03): the cross-resource
+    # transaction journal - the intent log spanning the file
+    # write and the DB commit.
+    if current < 7:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS capture_journal (
+                photo_id   TEXT PRIMARY KEY,
+                digest     TEXT NOT NULL,
+                state      TEXT NOT NULL DEFAULT 'pending'
+                           CHECK (state IN
+                           ('pending','interrupted')),
+                started_at REAL NOT NULL
+            );
+        """)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (7);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -244,7 +261,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 6
+        assert version == 7
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -265,6 +282,19 @@ class TestSchemaLadder:
                          "linked_at"):
             assert expected in lcols, \
                 f"issue_photo_links.{expected} missing"
+        # v7: the cross-resource journal (A02/A03)
+        jcols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(capture_journal)").fetchall()]
+        for expected in ("photo_id", "digest", "state",
+                         "started_at"):
+            assert expected in jcols, \
+                f"capture_journal.{expected} missing"
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                "INSERT INTO capture_journal (photo_id, digest, "
+                "state, started_at) VALUES "
+                "('j1','d','voodoo',1.0)")
+        conn.rollback()
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -277,7 +307,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 6
+        assert version == 7
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -302,7 +332,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 6
+        assert version == 7
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

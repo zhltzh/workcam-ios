@@ -50,6 +50,19 @@ final class CaptureSavePipeline {
             of: photoBytes)
 
         do {
+            // 1.5 BREAKTHROUGH-01 A02/A03: the INTENT LOG. The
+            // journal row spans the file write and the DB
+            // commit - a crash between them now leaves a RECORD
+            // that recovery classifies (interrupted vs
+            // committed), instead of an unreferenced file only
+            // directional reasoning could excuse. Its own
+            // committed statement: durable the moment it
+            // returns.
+            if let journal = assembly.captureJournal {
+                try journal.begin(photoID: context.photoID,
+                                  digest: digest, at: Date())
+            }
+
             // 2. atomic store (content-addressed:
             //    <prefix>/<digest2>/<digest>.jpg - the backend's
             //    object-store layout)

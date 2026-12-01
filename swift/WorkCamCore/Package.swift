@@ -74,6 +74,14 @@ let package = Package(
                 "WorkCamTime", "WorkCamLocation", "WorkCamSync",
                 "WorkCamEnterprise",
             ],
+            // BREAKTHROUGH-01 A09: CrashHarness.swift is a
+            // STANDALONE executable source (top-level statements,
+            // its own @main-by-file-position) - the tests compile
+            // it SEPARATELY with swiftc and kill the real process.
+            // It must never enter the test target's compilation.
+            exclude: [
+                "Resources/CrashHarness.swift",
+            ],
             resources: [
                 // copied verbatim from
                 // test-vectors/geometry/geometry-golden-vectors.json

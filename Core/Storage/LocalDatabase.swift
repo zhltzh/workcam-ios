@@ -191,6 +191,23 @@ final class LocalDatabase {
             PRIMARY KEY (issue_id, photo_id, role)
         );
         """,
+        // v7 (BREAKTHROUGH-01 A02/A03): the cross-resource
+        // transaction journal - the INTENT LOG that spans the
+        // file write and the DB commit. A row here means "a
+        // capture was in flight when the process died"; the
+        // startup recovery reads it to tell an INTERRUPTED
+        // capture from committed history (the A01 audit found
+        // nothing recorded this before - recovery was pure
+        // directional reasoning).
+        """
+        CREATE TABLE IF NOT EXISTS capture_journal (
+            photo_id   TEXT PRIMARY KEY,
+            digest     TEXT NOT NULL,
+            state      TEXT NOT NULL DEFAULT 'pending'
+                       CHECK (state IN ('pending','interrupted')),
+            started_at REAL NOT NULL
+        );
+        """,
     ]
 
     init(path: URL) throws {

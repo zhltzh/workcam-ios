@@ -164,6 +164,17 @@ public enum LocalSchema {
             PRIMARY KEY (issue_id, photo_id, role)
         );
         """,
+        // v7 (BREAKTHROUGH-01 A02/A03): the cross-resource
+        // transaction journal (the intent log).
+        """
+        CREATE TABLE IF NOT EXISTS capture_journal (
+            photo_id   TEXT PRIMARY KEY,
+            digest     TEXT NOT NULL,
+            state      TEXT NOT NULL DEFAULT 'pending'
+                       CHECK (state IN ('pending','interrupted')),
+            started_at REAL NOT NULL
+        );
+        """,
     ]
 }
 

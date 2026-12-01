@@ -125,7 +125,8 @@ final class CaptureCoordinator {
         try assembly.commitCapture(
             photo: record,
             operation: operation,
-            evidence: evidence)
+            evidence: evidence,
+            journalDeletePhotoID: context.photoID)
 
         return CaptureTransactionResult(
             photoID: photoID,

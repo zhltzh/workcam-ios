@@ -110,6 +110,40 @@ final class ProductAssembly: ObservableObject {
             SQLiteConfirmedTextRepository(db: $0) }
         self.issuePhotoLinks = db.map {
             SQLiteIssuePhotoLinkRepository(db: $0) }
+        self.captureJournal = db.map {
+            SQLiteCaptureJournal(db: $0) }
+
+        // BREAKTHROUGH-01 A04: the idempotent startup recovery -
+        // classify every in-flight capture journal row BEFORE
+        // any UI claims a state (the committed ones resolve;
+        // the interrupted ones are marked + reported, never
+        // silently cleaned).
+        if let journal = captureJournal {
+            _ = try? CaptureRecovery(
+                journal: journal,
+                referencedDigests: { [projects, photos] in
+                    // every photo row's digest claim (A06's input
+                    // set) - the archived rows count too (the
+                    // archive is a lock, not a delete)
+                    var digests = Set<String>()
+                    for project in projects.list(
+                            includeDeleted: true) {
+                        for photo in photos.list(
+                                projectID: project.projectID,
+                                includeDeleted: true) {
+                            if let d = photo.originalSHA256 {
+                                digests.insert(d)
+                            }
+                        }
+                    }
+                    return digests
+                },
+                photoRowExists: { [photos] id in
+                    photos.get(id) != nil
+                },
+                forEachStoredFile: { _ in 0 })
+                .recoverJournal()
+        }
     }
 
     /// A14: the one production database file (Documents/
@@ -153,6 +187,11 @@ final class ProductAssembly: ObservableObject {
     /// G12/G13: the remediation photo links (before/progress/
     /// after) - nil on the memory fallback.
     private(set) var issuePhotoLinks: SQLiteIssuePhotoLinkRepository?
+
+    /// BREAKTHROUGH-01 A03: the cross-resource transaction
+    /// journal (nil on the memory fallback - without the DB
+    /// there is nothing to journal across).
+    private(set) var captureJournal: SQLiteCaptureJournal?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16
@@ -198,7 +237,8 @@ final class ProductAssembly: ObservableObject {
                       evidence: (payloadSHA256: String,
                                  signatureDER: Data?,
                                  format: String,
-                                 signedAt: Date)?) throws {
+                                 signedAt: Date)?,
+                      journalDeletePhotoID: String? = nil) throws {
         if let db = localDB {
             let outboxStore = SQLiteOutboxStore(db: db)
             try db.transaction {
@@ -212,6 +252,14 @@ final class ProductAssembly: ObservableObject {
                         signedAt: evidence.signedAt)
                 }
                 try outboxStore.save(operation)
+                // BREAKTHROUGH-01 A02: the journal row dies IN
+                // the commit - the transition PENDING->COMMITTED
+                // is the transaction itself (a crash before it
+                // leaves the row; after it, the row is gone).
+                if let journalDeletePhotoID {
+                    try SQLiteCaptureJournal(db: db)
+                        .delete(photoID: journalDeletePhotoID)
+                }
             }
         } else {
             // the memory fallback: sequential, each honest about
