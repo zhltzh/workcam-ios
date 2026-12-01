@@ -183,7 +183,7 @@
   {"id":"K13","title":"report preview & export progress","state":"NOT_STARTED"},
   {"id":"K14","title":"EN, dark/light, dynamic type, a11y","state":"NOT_STARTED"},
   {"id":"K15","title":"empty/loading/error/offline/permission states","state":"NOT_STARTED"},
-  {"id":"L01","title":"100k-record DB test","state":"NOT_STARTED","inherit_from":"G01 seed dataset (TM-04)"},
+  {"id":"L01","title":"100k-record DB test","state":"DESKTOP_VERIFIED","tests":["HundredKRecordTests REAL Windows run: 100,000 photo rows in ONE transaction (1.1s write), the count lands complete, the keyset page-at-depth (created_at<99990, DESC, LIMIT 100) is drift-free (1ms), the 11MB file REOPENS with every row + the newest created_at intact","one test-side arithmetic slip caught by the run itself (the strict-before boundary is 99989, not 99889 - the assertion now pins the true cursor semantics)"],"notes":"the numbers are REPORTED (wall-clock discipline); the functional invariants are asserted. The L02 10k-photo index/paging leg and the L03 search-at-scale leg ride the same engine","evidence":"HundredKRecordTests.swift"},
   {"id":"L02","title":"10k-photo index & paging","state":"NOT_STARTED"},
   {"id":"L03","title":"large-scale project search & filter","state":"NOT_STARTED"},
   {"id":"L04","title":"thumbnail cache","state":"NOT_STARTED","inherit_from":"PhotoAssetCache + LRU"},
