@@ -185,6 +185,26 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (5);")
         conn.commit()
+    # v6 (MARATHON-02 G12/G13): the remediation photo links -
+    # the before/progress/after roles (the server's
+    # mvp_issue_photos twin).
+    if current < 6:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS issue_photo_links (
+                issue_id   TEXT NOT NULL
+                           REFERENCES issues(issue_id),
+                photo_id   TEXT NOT NULL
+                           REFERENCES photos(photo_id),
+                role       TEXT NOT NULL
+                           CHECK (role IN
+                           ('before','progress','after')),
+                linked_at  REAL NOT NULL,
+                PRIMARY KEY (issue_id, photo_id, role)
+            );
+        """)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (6);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -224,7 +244,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 5
+        assert version == 6
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -238,6 +258,13 @@ class TestSchemaLadder:
         assert "revision" in icols
         # v5: the confirmed-text table (I05/I06)
         self._assert_confirmed_text_table(conn)
+        # v6: the remediation photo links (G12/G13)
+        lcols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(issue_photo_links)").fetchall()]
+        for expected in ("issue_id", "photo_id", "role",
+                         "linked_at"):
+            assert expected in lcols, \
+                f"issue_photo_links.{expected} missing"
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -250,7 +277,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 5
+        assert version == 6
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -271,11 +298,11 @@ class TestSchemaLadder:
             "byte_size, created_at) VALUES "
             "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
         conn.commit()
-        migrate(conn)          # now climbs v1 -> v2 -> v3 -> v4 -> v5
+        migrate(conn)          # now climbs v1 -> ... -> v6
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 5
+        assert version == 6
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

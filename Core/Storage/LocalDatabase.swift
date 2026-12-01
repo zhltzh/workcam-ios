@@ -175,6 +175,22 @@ final class LocalDatabase {
             PRIMARY KEY (photo_id, field_kind)
         );
         """,
+        // v6 (MARATHON-02 G12/G13): the remediation photo links -
+        // the before/progress/after roles ride the issue ledger
+        // (the local twin of the server's mvp_issue_photos; the
+        // photo_role_conflict CAS gate's offline half).
+        """
+        CREATE TABLE IF NOT EXISTS issue_photo_links (
+            issue_id   TEXT NOT NULL
+                       REFERENCES issues(issue_id),
+            photo_id   TEXT NOT NULL
+                       REFERENCES photos(photo_id),
+            role       TEXT NOT NULL
+                       CHECK (role IN ('before','progress','after')),
+            linked_at  REAL NOT NULL,
+            PRIMARY KEY (issue_id, photo_id, role)
+        );
+        """,
     ]
 
     init(path: URL) throws {

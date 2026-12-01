@@ -108,6 +108,8 @@ final class ProductAssembly: ObservableObject {
         self.issues = db.map { SQLiteIssueRepository(db: $0) }
         self.confirmedText = db.map {
             SQLiteConfirmedTextRepository(db: $0) }
+        self.issuePhotoLinks = db.map {
+            SQLiteIssuePhotoLinkRepository(db: $0) }
     }
 
     /// A14: the one production database file (Documents/
@@ -147,6 +149,10 @@ final class ProductAssembly: ObservableObject {
     /// offline search over it (nil on the memory fallback -
     /// unconfirmed text NEVER becomes searchable anywhere).
     private(set) var confirmedText: SQLiteConfirmedTextRepository?
+
+    /// G12/G13: the remediation photo links (before/progress/
+    /// after) - nil on the memory fallback.
+    private(set) var issuePhotoLinks: SQLiteIssuePhotoLinkRepository?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16

@@ -150,6 +150,20 @@ public enum LocalSchema {
             PRIMARY KEY (photo_id, field_kind)
         );
         """,
+        // v6 (MARATHON-02 G12/G13): the remediation photo links
+        // (the local twin of the server's mvp_issue_photos).
+        """
+        CREATE TABLE IF NOT EXISTS issue_photo_links (
+            issue_id   TEXT NOT NULL
+                       REFERENCES issues(issue_id),
+            photo_id   TEXT NOT NULL
+                       REFERENCES photos(photo_id),
+            role       TEXT NOT NULL
+                       CHECK (role IN ('before','progress','after')),
+            linked_at  REAL NOT NULL,
+            PRIMARY KEY (issue_id, photo_id, role)
+        );
+        """,
     ]
 }
 
@@ -313,6 +327,25 @@ public enum LocalSQL {
     SELECT photo_id, field_kind, text, confirmed_by, confirmed_at
     FROM confirmed_text WHERE photo_id = ?
     ORDER BY field_kind;
+    """
+
+    // MARK: G12/G13 - the remediation photo links
+
+    public static let linkIssuePhoto = """
+    INSERT OR IGNORE INTO issue_photo_links
+    (issue_id, photo_id, role, linked_at)
+    VALUES (?,?,?,?);
+    """
+
+    public static let unlinkIssuePhoto = """
+    DELETE FROM issue_photo_links
+    WHERE issue_id = ? AND photo_id = ? AND role = ?;
+    """
+
+    public static let photoLinksByIssue = """
+    SELECT issue_id, photo_id, role, linked_at
+    FROM issue_photo_links WHERE issue_id = ?
+    ORDER BY role, linked_at;
     """
 }
 

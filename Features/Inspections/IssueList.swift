@@ -156,9 +156,10 @@ struct IssueRow: View {
 }
 
 /// One defect: the facts, the remediation note, the GUARDED
-/// transitions. Only the state machine's allowed next states
-/// render - closed offers nothing (terminal), the reopen path is
-/// the explicit resolved -> open move.
+/// transitions, the before/progress/after photo links (G12) and
+/// the compare surface (G13). Only the state machine's allowed
+/// next states render - closed offers nothing (terminal), the
+/// reopen path is the explicit resolved -> open move.
 struct IssueDetailView: View {
     let project: ProjectRecord
     let issue: IssueRecord
@@ -168,6 +169,12 @@ struct IssueDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var note = ""
     @State private var errorText: String?
+    @State private var links: [IssuePhotoLinkRow] = []
+    @State private var photos: [PhotoRecord] = []
+    @State private var linkRole = "before"
+    @State private var linkPhotoID = ""
+
+    private let roles = ["before", "progress", "after"]
 
     var body: some View {
         List {
@@ -202,6 +209,74 @@ struct IssueDetailView: View {
                     .accessibilityIdentifier(
                         "issue_note_editor")
             }
+            Section("Remediation Photos (G12)") {
+                ForEach(links, id: \.self) { link in
+                    HStack {
+                        Text(link.role.capitalized)
+                            .font(.caption.weight(.bold))
+                        Spacer()
+                        Text(linkPhoto(link)?.originalFilename
+                            ?? link.photoID)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            unlink(link)
+                        } label: {
+                            Image(systemName: "minus.circle")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier(
+                            "issue_unlink_\(link.role)_\(link.photoID)")
+                    }
+                }
+                if let compare = beforeAfterPair {
+                    // G13: the before/after compare - both REAL
+                    // linked photos, side by side
+                    HStack(spacing: 8) {
+                        PhotoThumbView(photo: compare.before)
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(
+                                cornerRadius: 8))
+                        PhotoThumbView(photo: compare.after)
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(
+                                cornerRadius: 8))
+                    }
+                    .frame(height: 150)
+                    .accessibilityIdentifier(
+                        "issue_before_after_compare")
+                    Text("Before and after, as linked on site. "
+                         + "Both photos stay untouched - the "
+                         + "compare never edits pixels.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if !photos.isEmpty {
+                    Picker("Link photo as", selection: $linkRole) {
+                        ForEach(roles, id: \.self) {
+                            Text($0.capitalized)
+                        }
+                    }
+                    Picker("Photo", selection: $linkPhotoID) {
+                        Text("Choose…").tag("")
+                        ForEach(photos) { p in
+                            Text(p.originalFilename)
+                                .tag(p.photoID)
+                        }
+                    }
+                    Button("Link Photo") {
+                        linkSelected()
+                    }
+                    .disabled(linkPhotoID.isEmpty
+                        || issue.status == .closed)
+                    .accessibilityIdentifier("issue_link_button")
+                } else {
+                    Text("No photos in this project yet - "
+                         + "capture first, then link.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Section("Move State") {
                 ForEach(legalNextStates, id: \.rawValue) { next in
                     Button {
@@ -232,8 +307,64 @@ struct IssueDetailView: View {
         .navigationTitle("Defect")
         .onAppear {
             note = issue.remediationNote
+            reloadLinks()
         }
         .accessibilityIdentifier("issue_detail_screen")
+    }
+
+    private func reloadLinks() {
+        links = assembly.issuePhotoLinks?
+            .links(issueID: issue.issueID) ?? []
+        photos = assembly.photos.list(
+            projectID: project.projectID, includeDeleted: false)
+    }
+
+    private func linkPhoto(_ link: IssuePhotoLinkRow)
+            -> PhotoRecord? {
+        photos.first { $0.photoID == link.photoID }
+    }
+
+    /// G13: the newest before + the newest after, when both exist.
+    private var beforeAfterPair: (before: PhotoRecord,
+                                  after: PhotoRecord)? {
+        guard let before = links.last(where: {
+                $0.role == "before" }),
+              let after = links.last(where: {
+                $0.role == "after" }),
+              let b = linkPhoto(before),
+              let a = linkPhoto(after)
+        else { return nil }
+        return (b, a)
+    }
+
+    private func linkSelected() {
+        guard let store = assembly.issuePhotoLinks else {
+            errorText = "The local database is unavailable - "
+                + "the link was NOT saved."
+            return
+        }
+        do {
+            try store.link(issueID: issue.issueID,
+                           photoID: linkPhotoID,
+                           role: linkRole, at: Date())
+            linkPhotoID = ""
+            reloadLinks()
+            errorText = nil
+        } catch {
+            errorText = "Not linked: \(error)."
+        }
+    }
+
+    private func unlink(_ link: IssuePhotoLinkRow) {
+        guard let store = assembly.issuePhotoLinks else { return }
+        do {
+            try store.unlink(issueID: link.issueID,
+                             photoID: link.photoID,
+                             role: link.role)
+            reloadLinks()
+        } catch {
+            errorText = "Not unlinked: \(error)."
+        }
     }
 
     /// The state machine decides the menu (IssueLifecycle.allowed -

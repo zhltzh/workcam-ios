@@ -867,6 +867,82 @@ final class RealSQLiteStoreTests: XCTestCase {
             "unconfirmed OCR text is not in the store at all")
     }
 
+    // 16. G12/G13: the remediation photo links on the REAL
+    // engine - the roles roundtrip, the schema CHECK refuses
+    // voodoo roles, the (issue, photo, role) triple is the PK
+    // (a re-link is the idempotent no-op the INSERT OR IGNORE
+    // promises), and the links survive the restart.
+    func test_G12_issue_photo_links_roundtrip_and_restart() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        exec("INSERT INTO issues (issue_id, project_id, title, severity, note, state, created_at, revision) VALUES ('is1','p1','t','high','','open',1,1);")
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, created_at) VALUES ('ph1','p1','aa','a.jpg','image/jpeg',1,1);")
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, created_at) VALUES ('ph2','p1','bb','b.jpg','image/jpeg',1,2);")
+
+        func link(_ issue: String, _ photo: String, _ role: String,
+                  _ at: Double) {
+            let stmt = prepare(LocalSQL.linkIssuePhoto)!
+            w_bind_text(stmt, 1, issue, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, photo, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, role, -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 4, at)
+            XCTAssertEqual(w_step(stmt), 101)
+            _ = w_finalize(stmt)
+        }
+
+        link("is1", "ph1", "before", 100)
+        link("is1", "ph2", "after", 200)
+        link("is1", "ph1", "before", 300)   // idempotent re-link
+
+        var stmt = prepare(LocalSQL.photoLinksByIssue)
+        w_bind_text(stmt!, 1, "is1", -1, SQLITE_TRANSIENT)
+        var rows: [(photo: String, role: String)] = []
+        while w_step(stmt!) == ROW {
+            rows.append((String(cString:
+                w_column_text(stmt!, 1)!),
+                String(cString: w_column_text(stmt!, 2)!)))
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(rows.count, 2,
+            "the re-link is the idempotent no-op (PK triple)")
+        // ORDER BY role: 'after' sorts before 'before' lexically
+        XCTAssertEqual(rows.first?.role, "after")
+        XCTAssertEqual(rows.last?.role, "before")
+
+        // the unlink removes exactly the named triple
+        stmt = prepare(LocalSQL.unlinkIssuePhoto)
+        w_bind_text(stmt!, 1, "is1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 2, "ph1", -1, SQLITE_TRANSIENT)
+        w_bind_text(stmt!, 3, "before", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), 101)
+        _ = w_finalize(stmt!)
+
+        // a voodoo role is refused by the CHECK
+        let bad = "INSERT INTO issue_photo_links (issue_id, "
+            + "photo_id, role, linked_at) VALUES "
+            + "('is1','ph2','midway',1);"
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (bad as NSString).utf8String!,
+                   nil, nil, &err), OK,
+            "the role CHECK must refuse unknown vocabulary")
+
+        // the restart: the surviving link reopens intact
+        _ = w_close(db)
+        var handle: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((fileURL.path as NSString).utf8String!, &handle,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        db = handle
+        stmt = prepare(LocalSQL.photoLinksByIssue)
+        w_bind_text(stmt!, 1, "is1", -1, SQLITE_TRANSIENT)
+        var afterRestart = 0
+        while w_step(stmt!) == ROW { afterRestart += 1 }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(afterRestart, 1,
+            "the remaining link survives the restart")
+    }
+
     /// Read one photo row through the SHARED mapper (the same
     /// columns photosByProject/photosByProjectInState select).
     static func readPhoto(_ stmt: OpaquePointer?) -> PhotoRecord? {

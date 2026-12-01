@@ -601,6 +601,80 @@ struct ConfirmedTextRow: Equatable, Sendable {
     let confirmedAt: Date
 }
 
+// MARK: - the SQLite issue-photo-link repository (G12/G13)
+
+/// The remediation roles (before/progress/after) on the local
+/// ledger - the offline half of the server's issue_photo_link /
+/// unlink ops (the photo_role_conflict CAS gate).
+final class SQLiteIssuePhotoLinkRepository: @unchecked Sendable {
+    private let db: LocalDatabase
+    private let lock = NSLock()
+
+    init(db: LocalDatabase) {
+        self.db = db
+    }
+
+    func link(issueID: String, photoID: String, role: String,
+              at: Date) throws {
+        lock.lock(); defer { lock.unlock() }
+        try db.execWithBind(LocalSQL.linkIssuePhoto) { stmt in
+            sqlite3_bind_text(stmt, 1, issueID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, photoID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, role, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_double(stmt, 4,
+                at.timeIntervalSince1970)
+        }
+    }
+
+    func unlink(issueID: String, photoID: String, role: String)
+            throws {
+        lock.lock(); defer { lock.unlock() }
+        try db.execWithBind(LocalSQL.unlinkIssuePhoto) { stmt in
+            sqlite3_bind_text(stmt, 1, issueID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, photoID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, role, -1,
+                              SQLITE_TRANSIENT)
+        }
+    }
+
+    func links(issueID: String) -> [IssuePhotoLinkRow] {
+        lock.lock(); defer { lock.unlock() }
+        return db.query(
+            LocalSQL.photoLinksByIssue,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, issueID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: Self.mapRow)
+    }
+
+    static func mapRow(_ stmt: OpaquePointer)
+            -> IssuePhotoLinkRow? {
+        guard let iid = sqlite3_column_text(stmt, 0),
+              let pid = sqlite3_column_text(stmt, 1),
+              let role = sqlite3_column_text(stmt, 2)
+        else { return nil }
+        return IssuePhotoLinkRow(
+            issueID: String(cString: iid),
+            photoID: String(cString: pid),
+            role: String(cString: role),
+            linkedAt: Date(timeIntervalSince1970:
+                sqlite3_column_double(stmt, 3)))
+    }
+}
+
+/// One role link (the before/after compare's data shape).
+struct IssuePhotoLinkRow: Equatable, Sendable {
+    let issueID: String
+    let photoID: String
+    let role: String            // before | progress | after
+    let linkedAt: Date
+}
+
 // MARK: - the SQLite ID map (C15)
 
 final class SQLiteIDMapStore {
