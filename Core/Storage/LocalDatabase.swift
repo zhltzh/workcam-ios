@@ -145,6 +145,15 @@ final class LocalDatabase {
         ALTER TABLE photos ADD COLUMN location_display TEXT
             NOT NULL DEFAULT '';
         """,
+        // v4 (MARATHON-02 G10/G11): the issues' revision - the
+        // local half of the server's issue_update CAS gate
+        // (expected_revision). Without the column every local
+        // issue stays revision 1 forever and can never produce
+        // a legal update op.
+        """
+        ALTER TABLE issues ADD COLUMN revision INTEGER
+            NOT NULL DEFAULT 1;
+        """,
     ]
 
     init(path: URL) throws {

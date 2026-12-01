@@ -58,6 +58,7 @@ AAAAPROD010000000000052 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000053
 AAAAPROD010000000000054 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000055; };
 AAAAPROD010000000000056 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000057; };
 AAAAPROD010000000000058 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000059; };
+AAAAPROD01000000000005A = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005B; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -116,6 +117,7 @@ AAAAPROD010000000000053 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD010000000000055 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Projects/ProjectEdit.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000057 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Setup/ConflictQueue.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000059 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Sync/PhotoByteUploader.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD01000000000005B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Inspections/IssueList.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -168,6 +170,7 @@ AAAAPROD010000000000059 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000055 /* Features/Projects/ProjectEdit.swift */,
 				AAAAPROD010000000000057 /* Features/Setup/ConflictQueue.swift */,
 				AAAAPROD010000000000059 /* Features/Sync/PhotoByteUploader.swift */,
+				AAAAPROD01000000000005B /* Features/Inspections/IssueList.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
@@ -340,6 +343,7 @@ AAAAPROD010000000000059 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000054 /* ProjectEdit.swift in Sources */,
 				AAAAPROD010000000000056 /* ConflictQueue.swift in Sources */,
 				AAAAPROD010000000000058 /* PhotoByteUploader.swift in Sources */,
+				AAAAPROD01000000000005A /* IssueList.swift in Sources */,
 				000000000000000000000301,
                 000000000000000000000601,
                 000000000000000000000303,

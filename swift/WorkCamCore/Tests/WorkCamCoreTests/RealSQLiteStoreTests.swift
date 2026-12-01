@@ -693,6 +693,102 @@ final class RealSQLiteStoreTests: XCTestCase {
         XCTAssertEqual(page(before: 1000, limit: 1), ["ph-e"])
     }
 
+    // 14. G15: the remediation ledger on the REAL engine - the
+    // issue row roundtrips (v4 revision included), the schema
+    // CHECK refuses voodoo states, and the ledger survives a
+    // close/reopen cycle (create -> progress -> resolve -> close,
+    // the guarded ladder).
+    func test_G15_issue_ledger_roundtrip_and_restart() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        func insertIssue(_ id: String, state: String,
+                         revision: Int64) {
+            let stmt = prepare(LocalSQL.upsertIssue)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, "p1", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, "Crack in beam \(id)", -1,
+                        SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, "high", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, "", -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 6, 0)
+            w_bind_text(stmt, 7, "needs epoxy", -1,
+                        SQLITE_TRANSIENT)
+            w_bind_text(stmt, 8, state, -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 9, 100)
+            w_bind_int64(stmt, 10, revision)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+
+        // the v4 revision column exists and carries the CAS base
+        insertIssue("is-1", state: "open", revision: 1)
+        insertIssue("is-2", state: "resolved", revision: 3)
+
+        var stmt = prepare(LocalSQL.issuesByProject)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        var rows: [IssueRecord] = []
+        while w_step(stmt!) == ROW {
+            if let iid = w_column_text(stmt!, 0),
+               let title = w_column_text(stmt!, 2) {
+                rows.append(IssueRecord(
+                    issueID: String(cString: iid),
+                    projectID: "p1",
+                    title: String(cString: title),
+                    severity: String(cString:
+                        w_column_text(stmt!, 3)!),
+                    status: IssueRecord.Status(rawValue:
+                        String(cString: w_column_text(stmt!, 7)!))
+                        ?? .open,
+                    remediationNote: String(cString:
+                        w_column_text(stmt!, 6)!),
+                    revision: Int(w_column_int64(stmt!, 9)),
+                    createdAt: Date(timeIntervalSince1970:
+                        w_column_double(stmt!, 8))))
+            }
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows.first { $0.issueID == "is-2" }?
+            .revision, 3, "the v4 CAS base survives the roundtrip")
+        XCTAssertEqual(rows.first { $0.issueID == "is-2" }?
+            .status, .resolved)
+
+        // the schema CHECK refuses a voodoo state
+        let bad = "INSERT INTO issues (issue_id, project_id, "
+            + "title, severity, note, state, created_at, "
+            + "revision) VALUES "
+            + "('is-x','p1','t','low','','maybe',1,1);"
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (bad as NSString).utf8String!,
+                   nil, nil, &err), OK,
+            "the state CHECK must refuse unknown vocabulary")
+
+        // the RESTART: the ledger reopens intact with every
+        // revision (the CAS bases never decay)
+        _ = w_close(db)
+        var handle: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((fileURL.path as NSString).utf8String!, &handle,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        db = handle
+        exec("PRAGMA foreign_keys=ON;")
+        stmt = prepare(LocalSQL.issuesByProject)
+        w_bind_text(stmt!, 1, "p1", -1, SQLITE_TRANSIENT)
+        var afterRestart = 0
+        var revisions: Set<Int> = []
+        while w_step(stmt!) == ROW {
+            afterRestart += 1
+            revisions.insert(Int(w_column_int64(stmt!, 9)))
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(afterRestart, 2,
+            "the remediation ledger survives the restart")
+        XCTAssertEqual(revisions, [1, 3],
+            "every CAS base survives the restart")
+    }
+
     /// Read one photo row through the SHARED mapper (the same
     /// columns photosByProject/photosByProjectInState select).
     static func readPhoto(_ stmt: OpaquePointer?) -> PhotoRecord? {

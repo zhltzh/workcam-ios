@@ -419,10 +419,91 @@ final class SQLiteCursorStore {
     }
 }
 
+// MARK: - the SQLite issue repository (G10/G11)
+
+/// The defects' local store. The issues table IS the remediation
+/// ledger: create lands here FIRST (offline-first), the outbox op
+/// syncs later; state moves through the schema-checked vocabulary
+/// (open/in_progress/resolved/closed - closed is terminal).
+final class SQLiteIssueRepository: @unchecked Sendable {
+    private let db: LocalDatabase
+    private let lock = NSLock()
+
+    init(db: LocalDatabase) {
+        self.db = db
+    }
+
+    func save(_ record: IssueRecord) throws {
+        lock.lock(); defer { lock.unlock() }
+        try db.execWithBind(LocalSQL.upsertIssue) { stmt in
+            sqlite3_bind_text(stmt, 1, record.issueID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 2, record.projectID, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 3, record.title, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 4, record.severity, -1,
+                              SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 5, "", -1, SQLITE_TRANSIENT)
+            sqlite3_bind_double(stmt, 6, 0)
+            sqlite3_bind_text(stmt, 7, record.remediationNote,
+                              -1, SQLITE_TRANSIENT)
+            sqlite3_bind_text(stmt, 8, record.status.rawValue,
+                              -1, SQLITE_TRANSIENT)
+            sqlite3_bind_double(stmt, 9,
+                record.createdAt.timeIntervalSince1970)
+            sqlite3_bind_int64(stmt, 10, Int64(record.revision))
+        }
+    }
+
+    func list(projectID: String) -> [IssueRecord] {
+        lock.lock(); defer { lock.unlock() }
+        return db.query(
+            LocalSQL.issuesByProject,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, projectID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: Self.mapRow)
+    }
+
+    func get(_ issueID: String) -> IssueRecord? {
+        lock.lock(); defer { lock.unlock() }
+        return db.query(
+            LocalSQL.issueByID,
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, issueID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: Self.mapRow).first
+    }
+
+    static func mapRow(_ stmt: OpaquePointer) -> IssueRecord? {
+        guard let iid = sqlite3_column_text(stmt, 0),
+              let projID = sqlite3_column_text(stmt, 1),
+              let title = sqlite3_column_text(stmt, 2)
+        else { return nil }
+        let severity = sqlite3_column_text(stmt, 3)
+            .map { String(cString: $0) } ?? "medium"
+        let note = sqlite3_column_text(stmt, 6)
+            .map { String(cString: $0) } ?? ""
+        let stateRaw = sqlite3_column_text(stmt, 7)
+            .map { String(cString: $0) } ?? "open"
+        return IssueRecord(
+            issueID: String(cString: iid),
+            projectID: String(cString: projID),
+            title: String(cString: title),
+            severity: severity,
+            status: IssueRecord.Status(rawValue: stateRaw)
+                ?? .open,
+            remediationNote: note,
+            revision: Int(sqlite3_column_int64(stmt, 9)),
+            createdAt: Date(timeIntervalSince1970:
+                sqlite3_column_double(stmt, 8)))
+    }
+}
+
 // MARK: - the SQLite ID map (C15)
 
-final class SQLiteIDMapStore {
-    private let db: LocalDatabase
+final class SQLiteIDMapStore {    private let db: LocalDatabase
     private let lock = NSLock()
 
     init(db: LocalDatabase) {

@@ -105,6 +105,7 @@ final class ProductAssembly: ObservableObject {
         self.clock = clock
         self.uuids = SystemUUIDProvider()
         self.transport = nil
+        self.issues = db.map { SQLiteIssueRepository(db: $0) }
     }
 
     /// A14: the one production database file (Documents/
@@ -126,6 +127,36 @@ final class ProductAssembly: ObservableObject {
         guard let db = localDB else { return nil }
         return SQLiteIDMapStore(db: db)
             .serverID(forLocal: localID, entityType: "project")
+    }
+
+    /// G10/F10: the issue id bridge (the issue_update ops need
+    /// the server's issue id, exactly like the project twin).
+    func serverIssueID(for localID: String) -> String? {
+        guard let db = localDB else { return nil }
+        return SQLiteIDMapStore(db: db)
+            .serverID(forLocal: localID, entityType: "issue")
+    }
+
+    /// The defects' local store (nil on the memory fallback -
+    /// issues stay outbox-only there, never claimed as rows).
+    private(set) var issues: SQLiteIssueRepository?
+
+    /// G10: the defect-creation commit - the issue row AND the
+    /// issue_create op land in ONE database transaction (the C16
+    /// pattern; the creation is visible offline the moment it
+    /// commits, the sync drains later). The memory fallback is
+    /// honest: the op queues, no local row is claimed.
+    func commitIssue(record: IssueRecord,
+                     operation: OutboxOperation) throws {
+        if let db = localDB {
+            let outboxStore = SQLiteOutboxStore(db: db)
+            try db.transaction {
+                try SQLiteIssueRepository(db: db).save(record)
+                try outboxStore.save(operation)
+            }
+        } else {
+            try outbox.enqueue(operation)
+        }
     }
 
     /// F10: the engine stays storage-free; this adapter is the

@@ -173,6 +173,18 @@ struct ProjectDetailView: View {
                     "photos_shoot_here_button")
             }
             ToolbarItem(placement: .secondaryAction) {
+                NavigationLink {
+                    // G11: the remediation ledger for this project
+                    IssueListView(project: project)
+                        .environmentObject(assembly)
+                } label: {
+                    Label("Defects",
+                          systemImage: "exclamationmark.bubble")
+                }
+                .accessibilityIdentifier(
+                    "project_defects_entry")
+            }
+            ToolbarItem(placement: .secondaryAction) {
                 Button {
                     showEdit = true
                 } label: {

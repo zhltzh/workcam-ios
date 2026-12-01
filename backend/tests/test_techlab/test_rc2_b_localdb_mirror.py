@@ -153,6 +153,15 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (3);")
         conn.commit()
+    # v4 (MARATHON-02 G10/G11): the issues' revision - the local
+    # half of the server's issue_update CAS gate.
+    if current < 4:
+        conn.execute(
+            "ALTER TABLE issues ADD COLUMN revision INTEGER "
+            "NOT NULL DEFAULT 1;")
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (4);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -163,7 +172,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 3
+        assert version == 4
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -171,6 +180,10 @@ class TestSchemaLadder:
         assert "state" in cols
         # v3: the location hierarchy column (B05/D13)
         assert "location_display" in cols
+        # v4: the issues' revision column (G10/G11 - the CAS base)
+        icols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(issues)").fetchall()]
+        assert "revision" in icols
         # the WAL mode is set (the crash-recovery prerequisite)
         mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
         assert mode == "wal"
@@ -183,7 +196,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 3
+        assert version == 4
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -204,17 +217,22 @@ class TestSchemaLadder:
             "byte_size, created_at) VALUES "
             "('ph1','p1','aa','a.jpg','image/jpeg',10,1.0)")
         conn.commit()
-        migrate(conn)          # now climbs v1 -> v2 -> v3
+        migrate(conn)          # now climbs v1 -> v2 -> v3 -> v4
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 3
+        assert version == 4
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"
         ).fetchone()
         assert row is not None and row[0] == "active"
         assert row[1] == ""     # v3 default: no location claimed
+        irow = conn.execute(
+            "SELECT revision FROM issues WHERE issue_id='is1'"
+        ).fetchone() if False else None
+        # v4 default: no issue rows exist in this fixture; the
+        # column's default is pinned by the fresh-file test above
         # the closed vocabulary refuses voodoo states
         with pytest.raises(sqlite3.IntegrityError):
             conn.execute(

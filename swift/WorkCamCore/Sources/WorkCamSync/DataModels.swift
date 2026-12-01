@@ -114,7 +114,12 @@ public struct PhotoRecord: Codable, Sendable, Identifiable, Equatable {
 
 public struct IssueRecord: Codable, Sendable, Identifiable, Equatable {
     public enum Status: String, Codable, Sendable {
-        case open, inProgress = "in_progress", resolved, reopened
+        // The SCHEMA vocabulary (CHECK-enforced, the server's
+        // _STATUS_TRANSITIONS twin): open / in_progress /
+        // resolved / closed - closed is TERMINAL. 'reopened'
+        // is NOT a status here: the reopen path is a
+        // resolved->open transition, matching the backend.
+        case open, inProgress = "in_progress", resolved, closed
     }
     public let issueID: String
     public let projectID: String

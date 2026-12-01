@@ -102,50 +102,92 @@ struct DefectCreateView: View {
         let severity: String
         var assignee: String?
         var dueDate: String?
+        var remediationNote: String?
 
         enum CodingKeys: String, CodingKey {
-            case op, assignee
+            case op, assignee, title, severity
             case operationID = "operation_id"
             case localID = "local_id"
             case serverProjectID = "server_project_id"
-            case title, severity
             case dueDate = "due_date"
+            case remediationNote = "remediation_note"
         }
     }
 
     private func create() {
         let opID = assembly.nextID(prefix: "op")
         let issueID = assembly.nextID(prefix: "iss")
+        let trimmedTitle = title.trimmingCharacters(
+            in: .whitespaces)
 
-        var payload = IssueCreatePayload(
-            operationID: opID,
-            localID: issueID,
-            serverProjectID: project.projectID,
-            title: title,
+        // the local row FIRST (offline-first: the defect exists
+        // on site the moment the foreman taps Create - G10)
+        let record = IssueRecord(
+            issueID: issueID,
+            projectID: project.projectID,
+            title: trimmedTitle,
             severity: severity,
-            assignee: nil,
-            dueDate: nil)
-        if !assignee.isEmpty {
-            payload.assignee = assignee
-        }
-        if hasDueDate {
-            payload.dueDate = ISO8601DateFormatter()
-                .string(from: dueDate)
-        }
+            status: .open,
+            remediationNote: note,
+            revision: 1,
+            createdAt: Date())
 
         do {
-            let data = try JSONEncoder().encode(payload)
-            guard let json = String(data: data,
-                                    encoding: .utf8) else {
-                errorText = "Encoding failed - nothing queued."
-                return
+            // the sync op: ONLY when the project's server binding
+            // exists (the backend's IssueCreateOp demands a real
+            // server_project_id; an unbound project has nothing
+            // honest to send - the row stays local until the
+            // project_create receipt writes the id_map)
+            if let serverProject = assembly.serverProjectID(
+                    for: project.projectID) {
+                var payload = IssueCreatePayload(
+                    operationID: opID,
+                    localID: issueID,
+                    serverProjectID: serverProject,
+                    title: trimmedTitle,
+                    severity: severity,
+                    assignee: nil,
+                    dueDate: nil)
+                if !assignee.isEmpty {
+                    payload.assignee = assignee
+                }
+                if hasDueDate {
+                    payload.dueDate = ISO8601DateFormatter()
+                        .string(from: dueDate)
+                }
+                if !note.isEmpty {
+                    payload.remediationNote = note
+                }
+                let data = try JSONEncoder().encode(payload)
+                guard let json = String(data: data,
+                                        encoding: .utf8) else {
+                    errorText = "Encoding failed - nothing queued."
+                    return
+                }
+                // G10: the row AND the op commit in ONE
+                // transaction (the C16 discipline)
+                try assembly.commitIssue(
+                    record: record,
+                    operation: OutboxOperation(
+                        operationID: opID,
+                        op: "issue_create",
+                        payloadJSON: json,
+                        dependsOn: []))
+            } else {
+                // unbound project: the local row still commits -
+                // the sync op follows when the server binding
+                // exists (never a fabricated server id)
+                guard let issueStore = assembly.issues else {
+                    errorText = "The local database is "
+                        + "unavailable - the defect was NOT "
+                        + "saved."
+                    return
+                }
+                try issueStore.save(record)
             }
-            try assembly.outbox.enqueue(
-                OutboxOperation(operationID: opID,
-                                op: "issue_create",
-                                payloadJSON: json,
-                                dependsOn: []))
-            dismiss()
+            if errorText == nil {
+                dismiss()
+            }
         } catch {
             errorText = String(describing: error)
         }

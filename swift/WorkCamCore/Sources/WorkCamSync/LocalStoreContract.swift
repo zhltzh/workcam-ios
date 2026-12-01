@@ -124,6 +124,13 @@ public enum LocalSchema {
         ALTER TABLE photos ADD COLUMN location_display TEXT
             NOT NULL DEFAULT '';
         """,
+        // v4 (MARATHON-02 G10/G11): the issues' revision column -
+        // the CAS base for issue_update ops (the server twin:
+        // _require_revision on expected_revision).
+        """
+        ALTER TABLE issues ADD COLUMN revision INTEGER
+            NOT NULL DEFAULT 1;
+        """,
     ]
 }
 
@@ -246,14 +253,22 @@ public enum LocalSQL {
     public static let upsertIssue = """
     INSERT OR REPLACE INTO issues
     (issue_id, project_id, title, severity, assignee, due_date,
-     note, state, created_at)
-    VALUES (?,?,?,?,?,?,?,?,?);
+     note, state, created_at, revision)
+    VALUES (?,?,?,?,?,?,?,?,?,?);
     """
 
     public static let issuesByProject = """
     SELECT issue_id, project_id, title, severity, assignee,
-           due_date, note, state, created_at
+           due_date, note, state, created_at, revision
     FROM issues WHERE project_id = ? ORDER BY created_at;
+    """
+
+    /// The exact-row read by PRIMARY KEY (the state machine's
+    /// load path - one issue, one honest row).
+    public static let issueByID = """
+    SELECT issue_id, project_id, title, severity, assignee,
+           due_date, note, state, created_at, revision
+    FROM issues WHERE issue_id = ?;
     """
 }
 
