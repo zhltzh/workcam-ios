@@ -175,6 +175,87 @@ final class ProductAssembly: ObservableObject {
             .serverID(forLocal: localID, entityType: "issue")
     }
 
+    /// I08: build one record's SignatureManifest JSON from the
+    /// evidence_meta row + the device's public key. The W018
+    /// contract: the manifest the verifier re-builds byte-for-
+    /// byte (the V1.1 10-line canonical form is what the DER
+    /// signature covers). nil = the row or the key is absent -
+    /// the caller refuses the export honestly (never fabricated).
+    func evidenceManifest(photoID: String) throws -> Data? {
+        guard let db = localDB else { return nil }
+        // the row (the DER signature + the payload hash)
+        guard let row = db.query(
+            "SELECT payload_sha256, signature_der, format, "
+            + "signed_at FROM evidence_meta "
+            + "WHERE photo_id = ?;",
+            bind: { stmt in
+                sqlite3_bind_text(stmt, 1, photoID, -1,
+                                  SQLITE_TRANSIENT)
+            }, map: { stmt -> (sha: String, der: Data?,
+                               format: String, at: Double)? in
+                guard let sha = sqlite3_column_text(stmt, 0)
+                        .map({ String(cString: $0) }),
+                      let fmt = sqlite3_column_text(stmt, 2)
+                        .map({ String(cString: $0) })
+                else { return nil }
+                let der = sqlite3_column_blob(stmt, 1).map {
+                    Data(bytes: $0,
+                         count: Int(sqlite3_column_bytes(stmt, 1)))
+                }
+                return (sha, der, fmt,
+                        sqlite3_column_double(stmt, 3))
+            }).first,
+              let der = row.der
+        else { return nil }
+
+        // the device's public key (the enrollment identity's
+        // material; absent without the SE -> the honest nil)
+        let keyManager = PhotoSigningKeyManager()
+        guard case .available(let pubB64) = keyManager.state
+        else { return nil }
+
+        // the W018 SignatureManifest: every field the verifier
+        // re-derives + the signature + the public key
+        struct Manifest: Codable {
+            let version = "1.1"
+            let recordID: String
+            let sequenceNumber = 1
+            let previousRecordHash: String? = nil
+            let photoHash: String
+            let captureTimestamp: String
+            let deviceReportedTime: String
+            let deviceID: String
+            let location: String? = nil
+            let signature: String     // base64 DER
+            let publicKey: String      // base64 X9.63
+            enum CodingKeys: String, CodingKey {
+                case version = "version"
+                case recordID = "record_id"
+                case sequenceNumber = "sequence_number"
+                case previousRecordHash = "previous_record_hash"
+                case photoHash = "photo_hash"
+                case captureTimestamp = "capture_timestamp"
+                case deviceReportedTime = "device_reported_time"
+                case deviceID = "device_id"
+                case location
+                case signature = "signature"
+                case publicKey = "public_key"
+            }
+        }
+        let iso = ISO8601DateFormatter()
+        let manifest = Manifest(
+            recordID: photoID,
+            photoHash: row.sha,
+            captureTimestamp: iso.string(
+                from: Date(timeIntervalSince1970: row.at)),
+            deviceReportedTime: iso.string(
+                from: Date(timeIntervalSince1970: row.at)),
+            deviceID: "workcam-device",
+            signature: der.base64EncodedString(),
+            publicKey: pubB64)
+        return try JSONEncoder().encode(manifest)
+    }
+
     /// The defects' local store (nil on the memory fallback -
     /// issues stay outbox-only there, never claimed as rows).
     private(set) var issues: SQLiteIssueRepository?

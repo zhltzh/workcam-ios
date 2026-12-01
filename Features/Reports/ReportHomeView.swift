@@ -25,6 +25,10 @@ struct ReportHomeView: View {
     @State private var previewData: Data?
     @State private var previewURL: URL?
     @State private var errorText: String?
+    // I08: the evidence-package export surface
+    @State private var exportingEvidence = false
+    @State private var evidenceExportURL: URL?
+    @State private var evidenceError: String?
 
     // the backend's REAL report vocabulary (the six-type engine,
     // TM-03 D06 + the IS26 samples)
@@ -72,6 +76,37 @@ struct ReportHomeView: View {
                     Text("Select a project in Jobs first.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+            }
+            Section("Evidence Export (I08)") {
+                Button {
+                    exportEvidence()
+                } label: {
+                    Label("Export Evidence Package",
+                          systemImage: "shippingbox")
+                }
+                .disabled(appState.activeProject == nil
+                          || exportingEvidence)
+                .accessibilityIdentifier(
+                    "report_export_evidence_button")
+                if exportingEvidence {
+                    ProgressView()
+                }
+                if let url = evidenceExportURL {
+                    ShareLink(item: url,
+                              preview: SharePreview(
+                                "WorkCam Evidence Package"))
+                    Text("The W018-verifiable package: the "
+                         + "signed records + their originals. "
+                         + "Opens with the public evidence "
+                         + "verifier.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let e = evidenceError {
+                    Text(e)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
             }
             Section("Preview") {
@@ -175,6 +210,97 @@ struct ReportHomeView: View {
                 + "Nothing was exported."
         }
         generating = false
+    }
+
+    /// I08: the evidence-package export - the W018 layout (the
+    /// signed records + their originals). The digest store owns
+    /// the reads; unsigned captures are REFUSED (the export
+    /// never fabricates evidence - the record without a
+    /// signature tells the user, it does not enter the box).
+    private func exportEvidence() {
+        guard let project = appState.activeProject else {
+            return
+        }
+        exportingEvidence = true
+        evidenceError = nil
+        let records = assembly.photos.list(
+            projectID: project.projectID,
+            includeDeleted: true)
+            .filter { $0.hasOriginalOnDisk && $0.isBound }
+
+        guard !records.isEmpty else {
+            exportingEvidence = false
+            evidenceError = "No server-bound photos in this "
+                + "project yet. Evidence export carries signed "
+                + "records - capture and sync first."
+            return
+        }
+
+        var inputs: [EvidencePackExporter.RecordInput] = []
+        for photo in records {
+            guard let digest = photo.originalSHA256,
+                  let bytes = readOriginal(digest: digest),
+                  let manifest = readManifest(photoID:
+                        photo.photoID) else {
+                evidenceError = "Photo \(photo.photoID) is "
+                    + "missing its original bytes or its signed "
+                    + "manifest on this device - it is NOT "
+                    + "exported (never fabricated)."
+                exportingEvidence = false
+                return
+            }
+            let iso = ISO8601DateFormatter()
+            inputs.append(
+                EvidencePackExporter.RecordInput(
+                    recordID: photo.photoID,
+                    photoDigest: digest,
+                    photoBytes: bytes,
+                    manifestJSON: manifest,
+                    captureTimestamp: iso.string(
+                        from: photo.capturedAt ?? photo.createdAt)))
+        }
+        do {
+            let archive = try EvidencePackExporter().export(
+                records: inputs,
+                deviceID: "workcam-device")
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(
+                    "WorkCam-Evidence-\(project.projectID).zip")
+            try archive.write(to: url)
+            evidenceExportURL = url
+        } catch {
+            evidenceError = "Export refused: \(error)"
+        }
+        exportingEvidence = false
+    }
+
+    /// The digest store read (the same layout FileChunkSource
+    /// uses - Documents/Originals/<p2>/<digest>.jpg).
+    private func readOriginal(digest: String) -> Data? {
+        guard let docs = try? FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask,
+                appropriateFor: nil, create: false) else {
+            return nil
+        }
+        let url = docs
+            .appendingPathComponent("Originals")
+            .appendingPathComponent(String(digest.prefix(2)))
+            .appendingPathComponent("\(digest).jpg")
+        return try? Data(contentsOf: url)
+    }
+
+    /// The evidence_meta signature row -> the SignatureManifest
+    /// JSON. The W018 record-manifest contract: every field the
+    /// verifier re-builds, the signature over the canonical form.
+    /// XCODE_PENDING: the REAL SE signature path feeds this row
+    /// on device; without it the export honestly refuses.
+    private func readManifest(photoID: String) -> Data? {
+        guard let db = assembly.localDB,
+              let row = try? assembly.evidenceManifest(
+                    photoID: photoID) else {
+            return nil
+        }
+        return row
     }
 }
 
