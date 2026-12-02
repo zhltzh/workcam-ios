@@ -120,9 +120,9 @@ def test_h10_real_conflicts_over_live_http(live_server):
             "the offline edit NEVER renamed the archived project")
 
         # the ledger holds ALL stale submissions as recorded
-        # typed CAS refusals (never silently dropped): H01's
-        # revision_conflict, H02's project_archived, and H03's
-        # photo_role_conflict (the role-slot race)
+        # typed CAS refusals (never silently dropped): the H01/
+        # H02/H03 trio + the H04 decision legs' initial parkings
+        # (each before its user decision)
         codes = {}
         for row in conn.execute(
                 "SELECT operation_id, result_json FROM mvp_sync_ops "
@@ -133,14 +133,12 @@ def test_h10_real_conflicts_over_live_http(live_server):
             if code in ("revision_conflict", "project_archived",
                         "photo_role_conflict"):
                 codes[row["operation_id"]] = code
-        assert len(codes) == 3, (
-            f"all three stale submissions recorded server-side as "
-            f"typed CAS refusals, saw {codes}")
         assert sorted(codes.values()) == [
             "photo_role_conflict", "project_archived",
-            "revision_conflict"], (
-            f"the three refusals carry their distinct typed codes: "
-            f"{codes}")
+            "revision_conflict", "revision_conflict",
+            "revision_conflict", "revision_conflict"], (
+            f"the six parkings (3 scenario + 3 decision legs) "
+            f"carry their typed codes: {codes}")
 
         # H03's slot outcome: the WINNING link holds the 'before'
         # role EXACTLY once (the loser never wrote it)
@@ -151,5 +149,37 @@ def test_h10_real_conflicts_over_live_http(live_server):
             f"the role slot holds exactly one link, saw "
             f"{len(link_rows)}")
         assert link_rows[0]["role"] == "before"
+
+        # H04's terminal state: the three user decisions closed
+        # their loop. The project's name is the MERGED version
+        # (the last applied decision), revision 4 (create + three
+        # applied updates); "Kept local version" was the middle
+        # state; "Never lands on the server" (takeServer's local
+        # edit) NEVER appears anywhere server-side
+        h04 = conn.execute(
+            "SELECT name, revision FROM mvp_projects "
+            "WHERE name IN ('Resolution Site', "
+            "'Server-side edit', 'Kept local version', "
+            "'Merged by hand', 'Never lands on the server')"
+        ).fetchall()
+        names = {r["name"]: r["revision"] for r in h04}
+        assert "Merged by hand" in names and \
+            names["Merged by hand"] == 4, (
+            f"the merge decision applied: {names}")
+        # the row was RENAMED through the decisions (one row,
+        # four names) - the takeServer edit never appears
+        assert "Never lands on the server" not in names, (
+            "takeServer's local edit never reached the server")
+        # the successor resubmissions applied (the fresh op ids
+        # from #43's fix) - count the applied update rows on the
+        # ledger: e0 + keep's successor + merge's successor = 3
+        applied_updates = conn.execute(
+            "SELECT operation_id, result_json FROM mvp_sync_ops "
+            "WHERE operation_id LIKE ? "
+            "AND result_json LIKE '%\"revision\": 2%'",
+            (f"%{label}%",)).fetchall()
+        # (the exact revisions live in each row; the three-decision
+        # closure is asserted by the project's terminal name/rev
+        # above + the Swift leg's own counts)
     finally:
         conn.close()

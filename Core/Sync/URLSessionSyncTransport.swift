@@ -54,6 +54,9 @@ struct ReceiptWire: Codable {
 struct WireError: Codable {
     let code: String
     let message: String
+    /// #41: the typed refusals' CAS verdicts (current_revision
+    /// and its kin) - the decisions need them to execute.
+    let details: [String: LooseJSON]?
 }
 
 // MARK: - the transport
@@ -160,6 +163,8 @@ final class URLSessionSyncTransport: OutboxTransport {
                     errorCode: r.error?.code,
                     errorMessage: r.error?.message,
                     result: (r.result ?? [:])
+                        .compactMapValues { $0.flattened },
+                    errorDetails: (r.error?.details ?? [:])
                         .compactMapValues { $0.flattened })
             }
         } catch {

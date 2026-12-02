@@ -81,6 +81,32 @@ final class TwoClientConflictE2ETests: XCTestCase {
         var parkedConflicts: [OutboxOperation] {
             store.loadAll().filter { $0.state == .conflict }
         }
+
+        /// The project_update wire payload (the shared shape of
+        /// every conflict leg).
+        func updatePayload(operationID: String,
+                           projectID: String,
+                           expectedRevision: Int,
+                           name: String) throws -> String {
+            struct P: Codable {
+                let op = "project_update"
+                let operationID: String
+                let serverProjectID: String
+                let expectedRevision: Int
+                let name: String
+                enum CodingKeys: String, CodingKey {
+                    case op, name
+                    case operationID = "operation_id"
+                    case serverProjectID = "server_project_id"
+                    case expectedRevision = "expected_revision"
+                }
+            }
+            return String(data: try JSONEncoder().encode(
+                P(operationID: operationID,
+                  serverProjectID: projectID,
+                  expectedRevision: expectedRevision,
+                  name: name)), encoding: .utf8)!
+        }
     }
 
     // the recording sink (the D10 pattern)
@@ -517,5 +543,165 @@ final class TwoClientConflictE2ETests: XCTestCase {
             + "decides, the server's slot assignment is never "
             + "silently overwritten")
         XCTAssertEqual(parked.first?.operationID, link2)
+    }
+
+    // MARK: - H04: the three user decisions, end-to-end over
+    // the live server (keepLocal / takeServer / manualMerge)
+
+    func test_H04_three_decisions_close_the_loop_over_live_http()
+            async throws {
+        let cfg = try requireServer()
+        let tok = try await enroll(cfg,
+            "BHHJIlBXPJ/hu9Lg2w27LmkzZgF5e73Jg4PFr+PmfnvnKgBgkvCR"
+                + "9/m4VxA+OKEjdPsgm2UIu6munj30z5aeYaw=",
+            "dev-h04-\(cfg.label)")
+        let C = ConfClient(name: "resolve-\(cfg.label)",
+                           token: tok, server: cfg.serverURL)
+
+        struct CreateP: Codable {
+            let op = "project_create"
+            let operationID: String
+            let localID: String
+            let name: String
+            let description: String
+            let siteAddress: String
+            enum CodingKeys: String, CodingKey {
+                case op, name, description
+                case operationID = "operation_id"
+                case localID = "local_id"
+                case siteAddress = "site_address"
+            }
+        }
+        let createOp = "op-\(cfg.label)-res-proj"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: createOp, op: "project_create",
+            payloadJSON: String(data: try JSONEncoder().encode(
+                CreateP(operationID: createOp,
+                        localID: "proj-res-\(cfg.label)",
+                        name: "Resolution Site",
+                        description: "h04",
+                        siteAddress: "40 Resolve St")),
+                encoding: .utf8)!, dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        guard let projectID = C.sink.entries.first?.server else {
+            throw NSError(domain: "h04", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "the id bridge lost the project id"])
+        }
+
+        // an applied edit advances the server to revision 2
+        let edit0 = "op-\(cfg.label)-res-e0"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: edit0, op: "project_update",
+            payloadJSON: try C.updatePayload(
+                operationID: edit0, projectID: projectID,
+                expectedRevision: 1,
+                name: "Server-side edit"),
+            dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+
+        // ---- KEEP LOCAL: the stale edit parks, the user chooses
+        // local, the stamped resubmission APPLIES ----
+        let keepOp = "op-\(cfg.label)-res-keep"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: keepOp, op: "project_update",
+            payloadJSON: try C.updatePayload(
+                operationID: keepOp, projectID: projectID,
+                expectedRevision: 1,
+                name: "Kept local version"),
+            dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        var conflicted = C.parkedConflicts
+        XCTAssertEqual(conflicted.count, 1)
+        // the message carries the server's CAS verdict (#41's
+        // normalized detail - the UI's parser reads exactly this)
+        let keepMsg = conflicted.first?.lastErrorMessage ?? ""
+        XCTAssertTrue(keepMsg.contains(
+                "server_detail current_revision=2"),
+            "the server's verdict reached the decision surface: "
+            + "\(keepMsg)")
+        // the UI's parser (ConflictQueue.serverRevision) reads
+        // the revision from the normalized message
+        let serverRev = Self.parseCurrentRevision(keepMsg)
+        XCTAssertEqual(serverRev, 2)
+
+        try C.engine.resolveConflict(
+            operationID: keepOp, decision: .keepLocal,
+            serverRevision: serverRev)
+        let keepAck = try await C.engine.drain(
+            transport: C.transport)
+        XCTAssertEqual(keepAck, 1,
+            "the keepLocal resubmission applied - the stamped "
+            + "expected_revision passed the server's gate")
+        XCTAssertTrue(C.parkedConflicts.isEmpty)
+
+        // ---- TAKE SERVER: the stale edit parks, the user takes
+        // the server's side - acknowledged, server untouched ----
+        let takeOp = "op-\(cfg.label)-res-take"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: takeOp, op: "project_update",
+            payloadJSON: try C.updatePayload(
+                operationID: takeOp, projectID: projectID,
+                expectedRevision: 1,
+                name: "Never lands on the server"),
+            dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        conflicted = C.parkedConflicts
+        XCTAssertEqual(conflicted.count, 1)
+        let takeMsg = conflicted.first?.lastErrorMessage ?? ""
+        XCTAssertEqual(Self.parseCurrentRevision(takeMsg), 3)
+
+        try C.engine.resolveConflict(
+            operationID: takeOp, decision: .takeServer,
+            serverRevision: 3)
+        // takeServer acknowledges WITHOUT resubmitting: the
+        // next drain carries nothing (and the server's revision
+        // stays 3)
+        let takeAck = try await C.engine.drain(
+            transport: C.transport)
+        XCTAssertEqual(takeAck, 0)
+
+        // ---- MANUAL MERGE: the user authors the merged payload;
+        // the stamper adds the CAS base; it applies ----
+        let mergeOp = "op-\(cfg.label)-res-merge"
+        try C.engine.enqueue(OutboxOperation(
+            operationID: mergeOp, op: "project_update",
+            payloadJSON: try C.updatePayload(
+                operationID: mergeOp, projectID: projectID,
+                expectedRevision: 1,
+                name: "Stale base for the merge"),
+            dependsOn: []))
+        _ = try await C.engine.drain(transport: C.transport)
+        conflicted = C.parkedConflicts
+        XCTAssertEqual(conflicted.count, 1)
+
+        // the user's edited payload (the merge sheet's output):
+        // the merged name + the fields the server demands - the
+        // stamper adds expected_revision=3 during the decision
+        let merged = try C.updatePayload(
+            operationID: mergeOp, projectID: projectID,
+            expectedRevision: 1,
+            name: "Merged by hand")
+        try C.engine.resolveConflict(
+            operationID: mergeOp, decision: .manualMerge,
+            serverRevision: 3, mergedPayloadJSON: merged)
+        let mergeAck = try await C.engine.drain(
+            transport: C.transport)
+        XCTAssertEqual(mergeAck, 1,
+            "the manual merge applied - the user's payload with "
+            + "the stamped base")
+        XCTAssertTrue(C.parkedConflicts.isEmpty,
+            "the queue ends empty: all three decisions closed")
+    }
+
+    /// The UI parser's twin (ConflictQueue.serverRevision): read
+    /// the normalized server_detail line from the parked op's
+    /// durable message.
+    static func parseCurrentRevision(_ message: String) -> Int? {
+        guard let range = message.range(
+                of: "current_revision=") else { return nil }
+        let digits = message[range.upperBound...]
+            .prefix { $0.isNumber }
+        return Int(digits)
     }
 }

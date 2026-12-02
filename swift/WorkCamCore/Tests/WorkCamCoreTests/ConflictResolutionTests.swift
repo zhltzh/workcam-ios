@@ -121,25 +121,45 @@ final class ConflictResolutionTests: XCTestCase {
         let engine = OutboxEngine(
             store: store,
             backoff: ExponentialBackoff(),
-            clock: FixedClock(date: Date(timeIntervalSince1970: 0)))
+            clock: FixedClock(date: Date(timeIntervalSince1970: 0)),
+            idMapSink: nil)
         var conflicted = conflictedOp()
         conflicted.state = .conflict
         conflicted.lastErrorMessage =
             "revision_conflict: current_revision=7"
         try store.save(conflicted)
 
-        // keepLocal through the engine: the stored op flips to
-        // pending with the stamped base
+        // keepLocal through the engine: the ORIGINAL op closes
+        // acknowledged with the supersede note (#43), and the
+        // RESUBMISSION - a FRESH operation id - carries the
+        // stamped payload (the server's ledger keys on op ids:
+        // the same id with a changed payload is op_id_conflict)
         try engine.resolveConflict(
             operationID: "op-1", decision: .keepLocal,
             serverRevision: 7)
-        let after = store.loadAll().first {
+        let all = store.loadAll()
+        XCTAssertEqual(all.count, 2,
+            "the original + the resubmission both live")
+        let original = all.first {
             $0.operationID == "op-1" }
-        XCTAssertEqual(after?.state, .pending)
-        let data = after!.payloadJSON.data(using: .utf8)!
+        XCTAssertEqual(original?.state, .acknowledged)
+        XCTAssertEqual(original?.lastErrorCode, "superseded")
+        XCTAssertTrue(original?.lastErrorMessage?
+            .contains("resubmitted as") == true,
+            "the audit chain names the successor")
+        let resubmission = all.first {
+            $0.operationID != "op-1" }
+        XCTAssertEqual(resubmission?.state, .pending)
+        XCTAssertNotEqual(resubmission?.operationID, "op-1")
+        let resubmissionID = resubmission?.operationID ?? ""
+        XCTAssertTrue(resubmissionID.contains("keep_local"))
+        let data = resubmission!.payloadJSON.data(using: .utf8)!
         let obj = try JSONDecoder().decode(
             [String: JSONValue].self, from: data)
         XCTAssertEqual(obj["base_revision"], .number(7))
+        XCTAssertEqual(obj["expected_revision"], .number(7),
+            "the server's CAS vocabulary field is stamped too "
+            + "(#42) - without it the gate never saw the base")
 
         // an unknown id is the typed refusal, never a crash
         XCTAssertThrowsError(

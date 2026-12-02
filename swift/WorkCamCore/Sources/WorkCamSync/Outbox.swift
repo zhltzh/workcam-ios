@@ -13,7 +13,12 @@ public enum OutboxState: String, Codable, Sendable {
 }
 
 public struct OutboxOperation: Codable, Sendable, Equatable {
-    public let operationID: String
+    /// DEFECT #43: a conflict RESUBMISSION (keepLocal /
+    /// manualMerge) is a NEW submission event - the server's
+    /// idempotency ledger keys on this id, so the resubmission
+    /// carries a fresh one (mutable via
+    /// OutboxEngine.resolveConflict only).
+    public var operationID: String
     public let op: String                     // sync op vocabulary
     /// Mutable ONLY via OutboxEngine.resolveConflict (rebase flow:
     /// same operation id, corrected payload). TM-04 fix: was `let`,
@@ -60,16 +65,25 @@ public struct SyncReceipt: Sendable, Equatable {
     /// (server_project_id / server_photo_id / local_id /
     /// revision). Loose keys - the vocabulary is the server's.
     public let result: [String: String]
+    /// #41: the typed refusal's details (the CAS verdicts -
+    /// current_revision and its kin) flattened to strings. The
+    /// drain normalizes them into the op's lastErrorMessage so
+    /// the decision surfaces (the UI's parser and the engine's
+    /// resolvers read them from there; zero schema change - the
+    /// message IS the durable evidence).
+    public let errorDetails: [String: String]
 
     public init(operationID: String, status: String,
                 errorCode: String? = nil,
                 errorMessage: String? = nil,
-                result: [String: String] = [:]) {
+                result: [String: String] = [:],
+                errorDetails: [String: String] = [:]) {
         self.operationID = operationID
         self.status = status
         self.errorCode = errorCode
         self.errorMessage = errorMessage
         self.result = result
+        self.errorDetails = errorDetails
     }
 }
 
@@ -282,7 +296,16 @@ public final class OutboxEngine: @unchecked Sendable {
                         after: op.attempts, clock: clock)
                 }
                 op.lastErrorCode = code
-                op.lastErrorMessage = r.errorMessage
+                // #41: the CAS verdicts ride the details; the
+                // drain normalizes them INTO the durable message
+                // (the resolvers - the UI's parser and the engine
+                // - read them from here; zero schema change)
+                var msg = r.errorMessage ?? ""
+                for (k, v) in r.errorDetails.sorted(by: {
+                    $0.key < $1.key }) {
+                    msg += " server_detail \(k)=\(v)"
+                }
+                op.lastErrorMessage = msg
             default:
                 op.state = .failed
                 op.lastErrorCode = "unknown_receipt_status"
@@ -324,6 +347,15 @@ public final class OutboxEngine: @unchecked Sendable {
     /// touches the store directly - this is the one public entry.
     /// The semantics live in ConflictResolution (the 7-test suite);
     /// every path re-enters the server's CAS gate.
+    ///
+    /// DEFECT #43's fix (found over the live server): keepLocal and
+    /// manualMerge are NEW SUBMISSION EVENTS - the server's
+    /// idempotency ledger keys on operation_id, so resubmitting the
+    /// SAME id with a changed payload is the typed op_id_conflict
+    /// (the resubmission could never execute). The resubmission now
+    /// carries a FRESH operation id; the original op stays in the
+    /// store, acknowledged, its message naming the successor - the
+    /// audit chain survives (what was decided, what superseded it).
     public func resolveConflict(
             operationID: String,
             decision: ConflictDecision,
@@ -340,7 +372,28 @@ public final class OutboxEngine: @unchecked Sendable {
             serverRevision: serverRevision,
             mergedPayloadJSON: mergedPayloadJSON,
             clock: clock)
-        try store.save(resolved)
+
+        switch decision {
+        case .keepLocal, .manualMerge:
+            // the fresh id for the resubmission event
+            let successor = UUID().uuidString
+                + "-\(decision.rawValue)"
+            var resubmission = resolved
+            resubmission.operationID = successor
+            // the original op closes as acknowledged, its message
+            // naming the successor (the audit chain)
+            var original = op
+            original.state = .acknowledged
+            original.lastErrorCode = "superseded"
+            original.lastErrorMessage =
+                "decision \(decision.rawValue) -> resubmitted as "
+                + successor
+            original.nextAttemptAt = nil
+            try store.save(original)
+            try store.save(resubmission)
+        case .takeServer, .deferred:
+            try store.save(resolved)
+        }
     }
 
     // MARK: - F10: the id bridge (applied receipts write it)

@@ -100,9 +100,15 @@ public enum ConflictResolution {
         return resolved
     }
 
-    /// Stamp `base_revision` into a JSON-object payload so the
-    /// resubmission tells the server which version it was based on.
-    /// Non-object payloads are rejected (sync ops are objects).
+    /// Stamp the resubmission's revision basis into a JSON-object
+    /// payload. DEFECT #42's fix: the server's CAS field is
+    /// `expected_revision` (ProjectUpdateOp and every _require_revision
+    /// consumer) - stamping only an audit-side `base_revision` made
+    /// every keepLocal/manualMerge resubmission die as
+    /// invalid_payload. BOTH are stamped now: the server's
+    /// vocabulary field carries the gate's truth, the audit field
+    /// keeps the decision's trace. Non-object payloads are rejected
+    /// (sync ops are objects).
     static func stampBaseRevision(
         _ payloadJSON: String, serverRevision: Int) throws -> String {
         guard let data = payloadJSON.data(using: .utf8),
@@ -110,6 +116,7 @@ public enum ConflictResolution {
                   [String: JSONValue].self, from: data) else {
             throw ConflictResolutionError.missingServerRevision
         }
+        obj["expected_revision"] = .number(Double(serverRevision))
         obj["base_revision"] = .number(Double(serverRevision))
         let out = try JSONEncoder()
             .encode(obj)

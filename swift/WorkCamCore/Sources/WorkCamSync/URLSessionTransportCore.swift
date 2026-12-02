@@ -124,6 +124,8 @@ public final class URLSessionTransportCore: SyncTransport {
                     errorCode: r.error?.code,
                     errorMessage: r.error?.message,
                     result: (r.result ?? [:])
+                        .compactMapValues { $0.flattened },
+                    errorDetails: (r.error?.details ?? [:])
                         .compactMapValues { $0.flattened })
             }
         } catch {
@@ -217,6 +219,12 @@ public enum LooseJSON: Codable, Equatable {
 public struct WireError: Codable {
     public let code: String
     public let message: String
+    /// DEFECT #41's fix: the typed refusals carry their CAS
+    /// verdicts in details (the revision_conflict's
+    /// current_revision, the photo_role_conflict's current
+    /// photo id) - without them the user decisions could never
+    /// execute on a real server.
+    public let details: [String: LooseJSON]?
 }
 
 public struct ReceiptListWire: Codable {
