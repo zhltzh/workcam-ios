@@ -175,6 +175,32 @@ public enum LocalSchema {
             started_at REAL NOT NULL
         );
         """,
+        // v8 (FINAL-MARATHON-03 C11): the annotations table
+        // (the editor's REAL persistence - the points carry
+        // the normalized (u,v) JSON pairs; the kind is the
+        // closed 9-word vocabulary; the version column is the
+        // editor history chain's optimistic base).
+        """
+        CREATE TABLE IF NOT EXISTS annotations (
+            annotation_id TEXT PRIMARY KEY,
+            photo_id     TEXT NOT NULL
+                         REFERENCES photos(photo_id),
+            kind         TEXT NOT NULL
+                         CHECK (kind IN ('point','arrow',
+                               'rectangle','ellipse','freehand',
+                               'text','polygon',
+                               'measurement_line',
+                               'number_marker')),
+            points_json  TEXT NOT NULL,
+            color_hex    TEXT NOT NULL DEFAULT '#FF6600',
+            stroke_width REAL NOT NULL DEFAULT 3.0,
+            text_content TEXT,
+            marker_number INTEGER,
+            z_order      INTEGER NOT NULL DEFAULT 0,
+            version      INTEGER NOT NULL DEFAULT 1,
+            updated_at   REAL NOT NULL
+        );
+        """,
     ]
 }
 
@@ -357,6 +383,31 @@ public enum LocalSQL {
     SELECT issue_id, photo_id, role, linked_at
     FROM issue_photo_links WHERE issue_id = ?
     ORDER BY role, linked_at;
+    """
+
+    // MARK: C11 (FINAL-MARATHON-03) - the annotations
+
+    public static let upsertAnnotation = """
+    INSERT OR REPLACE INTO annotations
+    (annotation_id, photo_id, kind, points_json, color_hex,
+     stroke_width, text_content, marker_number, z_order,
+     version, updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?);
+    """
+
+    public static let annotationsByPhoto = """
+    SELECT annotation_id, photo_id, kind, points_json,
+           color_hex, stroke_width, text_content,
+           marker_number, z_order, version, updated_at
+    FROM annotations WHERE photo_id = ? ORDER BY z_order;
+    """
+
+    public static let deleteAnnotation = """
+    DELETE FROM annotations WHERE annotation_id = ?;
+    """
+
+    public static let deleteAnnotationsByPhoto = """
+    DELETE FROM annotations WHERE photo_id = ?;
     """
 }
 

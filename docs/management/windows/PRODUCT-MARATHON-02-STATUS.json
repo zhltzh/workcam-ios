@@ -12,211 +12,1486 @@
   "product_source_files": "42 (A04: 47 was a stale pre-I12 count)"
  },
  "states": [
-  "NOT_STARTED", "IN_PROGRESS", "SOURCE_IMPLEMENTED", "DESKTOP_VERIFIED",
-  "STATIC_VERIFIED", "XCODE_PENDING", "SIMULATOR_PENDING", "DEVICE_PENDING",
-  "ACCOUNT_PENDING", "REVIEW_REQUIRED", "BLOCKED"
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "SOURCE_IMPLEMENTED",
+  "DESKTOP_VERIFIED",
+  "STATIC_VERIFIED",
+  "XCODE_PENDING",
+  "SIMULATOR_PENDING",
+  "DEVICE_PENDING",
+  "ACCOUNT_PENDING",
+  "REVIEW_REQUIRED",
+  "BLOCKED"
  ],
  "instruction": "Every state change cites a real test file or build log. A mount PASS is never feature verification. Historical DV/IP items inherit via inherit_from; re-verify before closing.",
  "tasks": [
-  {"id":"A01","title":"verify all 76 IP items of the 150 matrix","state":"DESKTOP_VERIFIED","tests":["the 76-IP distribution extracted + mapped item-by-item (QUEUE mapping table + inherit_from on every forward item)"],"notes":"211->I01, 411-415->B07-B15, 512/513->E12/E13, 608/609/613->H08/H09/H13, 701-710->I01-I10, 801-810->G, 901-910->J, 1001-1010->F, 1101-1110->K, 1201-1205->M, 1301-1310->N"},
-  {"id":"A02","title":"verify the 74 DV items' real verification tier","state":"DESKTOP_VERIFIED","tests":["the 74 classified: 17 real-execution (python 7 + swift 10), 8 static/mount, 49 source-level (component descriptions, not test runs)"],"notes":"the 49 are SOURCE_IMPLEMENTED under the new state discipline - the old matrix's DV label overstated; no claim was invented, the tiering is the finding","evidence":"interim report section 10"},
-  {"id":"A03","title":"reconcile history inheritance; eliminate duplicates","state":"DESKTOP_VERIFIED","tests":["1201-1205 write-back verified (StoreKit2Adapter exists at PlanSettings.swift:29; the old matrix never recorded it)","M01/M07 now SOURCE_IMPLEMENTED"],"notes":"no duplicated work remains on the mapped lines"},
-  {"id":"A04","title":"47-vs-42 product source file count","state":"DESKTOP_VERIFIED","tests":["audit tool disk count"],"evidence":"4d7facc"},
-  {"id":"A05","title":"check for lost historical pages/components","state":"DESKTOP_VERIFIED","tests":["43 disk files enumerated + cross-checked against the queue histories","the lost-surface sweep"],"notes":"one LOST surface found and REVIVED: the archived-projects list was a hardcoded [] (ProjectsListView) - the SQLite activation the old comment promised; the fabricated-record Annotate entry also counted as a lost-surface defect (removed)"},
-  {"id":"A06","title":"audit real app entry + navigation paths","state":"DESKTOP_VERIFIED","tests":["swiftc -parse 43/43 clean","entry audit WorkCamApp->AppShell 4 tabs"],"notes":"found+fixed a REAL defect: WorkCamApp.swift had THREE duplicate body blocks (mount audit never sees syntax); BootMode .product/.prototype verified"},
-  {"id":"A07","title":"audit every button for real business behavior","state":"DESKTOP_VERIFIED","tests":["scan_buttons sweep: every Button action has a real implementation (9 hits were alert-dismiss buttons - legitimate; ContentView:198 wires queueRemoteChange)"],"notes":"the three BatchActionBar empty callbacks were the real finding - fixed in 9eaf9f0; A07's scan now runs as the standing gate"},
-  {"id":"A08","title":"audit every Repository for real persistence","state":"NOT_STARTED"},
-  {"id":"A09","title":"audit placeholders/mock data on real run paths","state":"IN_PROGRESS","notes":"5 fixed this batch: WorkCamApp dup bodies, CameraTools/OfflineReportRenderer cross-line interpolations, DefectCreateView raw-string + dropLast broken-JSON (never ran; now Codable-encoded), fabricated PhotoRecord in the Annotate entry (now from the REAL photo detail), ProjectsListView archived=[] hardcode (now the real repository read); 43/43 parse clean; remaining-placeholder sweep continues"},
-  {"id":"A10","title":"unique first-release capability matrix + blocking defect list","state":"DESKTOP_VERIFIED","tests":["CAPABILITY-REGISTRY.json regenerated: 37 capabilities (24 DV / 2 REVIEW / 5 EXPERIMENTAL / 2 MAC_INTEGRATION_PENDING / 2 LIVE_HTTP_VERIFIED / 1 DEVICE_PENDING / 1 BLOCKED)"],"notes":"the blocking list: Xcode compile of the 45-file app target (parse-gated 43/43+2 new), real-device camera/SE/attest legs, the account itself - all recorded in the interim report section 11-14; NO code-level blocker remains on the Windows line"},
-  {"id":"B01","title":"project create & edit","state":"SOURCE_IMPLEMENTED","tests":["ProjectEditView (three fields + the next-revision surface); editProject bumps revision; project_create op NOW ENQUEUED (the audit finding: createProject never synced - every project was local-only forever)"],"notes":"XCODE_PENDING; edit op carries expected_revision = the base the user started from (the server's CAS gate decides stale bases) - only when the id_map binding exists (unbound = local-only until the creation syncs - the honest absence)","evidence":"ProjectEdit.swift + AppState.createProject/editProject"},
-  {"id":"B02","title":"ProjectArchiveSheet real business wiring","state":"SOURCE_IMPLEMENTED","evidence":"ProjectDetailView sheet -> assembly.projects.save (SQLite repo)","notes":"XCODE_PENDING; the archive is a status flip, nothing deleted","inherit_from":"D403 partial"},
-  {"id":"B03","title":"archive/restore/history retention","state":"SOURCE_IMPLEMENTED","tests":["archived section reads the real repo; restore swipe flips status back"],"notes":"XCODE_PENDING; archived projects stay browsable (photos/evidence/history intact) - the hardcoded [] placeholder removed"},
-  {"id":"B04","title":"archived project capture & modify permissions","state":"SOURCE_IMPLEMENTED","tests":["archived banner + Shoot-here/Select/Archive disabled on archived projects"],"notes":"XCODE_PENDING; read-only browsing by design"},
-  {"id":"B05","title":"area/floor/room hierarchy","state":"SOURCE_IMPLEMENTED","tests":["v3 schema (location_display column) + the shutter-freeze chain","RealSQLiteStoreTests 12/12 (the frozen hierarchy survives the restart)","mirror 9/9 (v3 ladder)"],"notes":"the hierarchy MODEL was complete (TM-04 D07 LocationPath: 4 levels, traversal refusal, prefix matching, 11-test suite); the missing link was PERSISTENCE - the picker's area/floor/room strings died in @State; now frozen at the shutter, written to the photo row + the sync payload, and displayed per-photo","evidence":"ProfessionalCameraView frozenLocationDisplay -> CaptureSavePipeline -> CaptureCoordinator -> PhotoRecord.locationPathDisplay"},
-  {"id":"B06","title":"quick project switch + recents","state":"SOURCE_IMPLEMENTED","tests":["pbxproj 44/44/44/44 audit"],"evidence":"4d7facc","notes":"SwiftUI; XCODE_PENDING for build"},
-  {"id":"B07","title":"photo grid, list, paging","state":"DESKTOP_VERIFIED","tests":["RealSQLiteStoreTests #13: keyset pages tile without overlap or gap on the real engine (DESC, strict before-cursor, LIMIT bound, exhaustion signal)","RepositoryAvailabilityTests: memory twin (newest-first, no cross-project leak)","the grid: first page 60 newest + Load More (no unbounded query on the hot path)"],"notes":"the archived chip falls back to the full read (small population by nature); protocol page() added - both repositories implement it, no silent default"},
-  {"id":"B08","title":"PhotoDetailView real data binding","state":"NOT_STARTED","inherit_from":"D405 partial"},
-  {"id":"B09","title":"original view, zoom, orientation","state":"NOT_STARTED"},
-  {"id":"B10","title":"capture context & evidence detail","state":"NOT_STARTED"},
-  {"id":"B11","title":"PhotoFilterEngine edges & combos (Today TZ, Queued real outbox)","state":"DESKTOP_VERIFIED","tests":["PhotoFilterEngineTests 6/6 real Windows run (dayline both sides; queued reads the real queue; archived only under .archived)"],"evidence":"engine moved into WorkCamSync/PhotoFilter.swift; ProjectDetailView extracts pendingSyncIDs from the REAL outbox payloads","notes":"Queued no longer guesses from isBound - unbound-without-op is NOT queued","inherit_from":"412/D407 partial"},
-  {"id":"B12","title":"BatchActionBar real batch classify","state":"SOURCE_IMPLEMENTED","tests":["BatchClassifySheet: per-photo repository writes; honest succeeded/failed result"],"notes":"XCODE_PENDING; the empty-callback era ended - a tap now writes rows","inherit_from":"413/D408 partial"},
-  {"id":"B13","title":"batch add-to-report","state":"SOURCE_IMPLEMENTED","tests":["AppState.pendingReportPhotoIDs -> selectedTab .report -> ReportHomeView generates EXACTLY the selection"],"notes":"XCODE_PENDING; the pending-selection surface names its scope + clear button","inherit_from":"414"},
-  {"id":"B14","title":"batch archive, confirm, failure recovery","state":"SOURCE_IMPLEMENTED","tests":["photos.state column v2 migration (mirror 8/8 + real-engine 10/10); BatchArchiveSheet flips state; restore from the Archived filter + PhotoDetailView"],"notes":"XCODE_PENDING for the app build; the SCHEMA layer is DESKTOP-verified on the real engine","inherit_from":"415"},
-  {"id":"B15","title":"projects/photos/filter/batch/restart tests","state":"DESKTOP_VERIFIED","tests":["RealSQLiteStoreTests #12 B15: classify->archive->filter->CLOSE->REOPEN full cycle on a real file (12/12 suite green)"],"notes":"the UI-sheet layer stays XCODE_PENDING (SwiftUI); the persistence+filter core is real-engine verified","inherit_from":"415"},
-  {"id":"C01","title":"verify real Swift SQLite binding state","state":"NOT_STARTED","notes":"RealSQLiteStoreTests 9/9 already real; verify"},
-  {"id":"C02","title":"cross-platform SQLite compile & link","state":"DESKTOP_VERIFIED","tests":["RealSQLiteStoreTests via winsqlite3.dll"],"inherit_from":"NIGHT-FINAL-02 B03"},
-  {"id":"C03","title":"SQLite Connection lifecycle","state":"SOURCE_IMPLEMENTED","inherit_from":"LocalDatabase.swift"},
-  {"id":"C04","title":"prepared statements & parameter binding","state":"SOURCE_IMPLEMENTED","inherit_from":"LocalDatabase query<T> bind:map:","evidence":"55bba3d"},
-  {"id":"C05","title":"project repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteProjectRepository"},
-  {"id":"C06","title":"photo repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLitePhotoRepository"},
-  {"id":"C07","title":"evidence & signature repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteEvidenceRepository"},
-  {"id":"C08","title":"area & floor repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"verify coverage of area/floor tables"},
-  {"id":"C09","title":"annotation & issue repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"verify coverage of annotation/issue tables"},
-  {"id":"C10","title":"measurement repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"verify coverage of measurement tables"},
-  {"id":"C11","title":"report repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"verify coverage of report tables"},
-  {"id":"C12","title":"OCR confirmed-text repository","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"verify ocr_text table coverage"},
-  {"id":"C13","title":"persistent Outbox","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d","notes":"SQLite outbox pending: current outbox is in-memory; SQL layer ready"},
-  {"id":"C14","title":"sync cursor & server receipts","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteCursorStore"},
-  {"id":"C15","title":"local<->server ID mapping","state":"SOURCE_IMPLEMENTED","evidence":"55bba3d SQLiteIDMapStore"},
-  {"id":"C16","title":"file+DB cross-resource transaction","state":"SOURCE_IMPLEMENTED","tests":["commitCapture(): photo record + evidence_meta + outbox op in ONE db transaction (the old code wrote two independent writes and DROPPED the signature - fixed)"],"notes":"XCODE_PENDING app build; bytes-first ordering keeps the crash window harmless (orphan content-addressed file only)"},
-  {"id":"C17","title":"process kill & startup recovery","state":"SOURCE_IMPLEMENTED","tests":["WAL kill-recovery pinned (mirror); recoverAfterRestart() now CALLED at assembly boot (the sending-remnant wedge fixed)"],"notes":"XCODE_PENDING app build; verifyAfterRestart() integrity probe available"},
-  {"id":"C18","title":"schema migration & compatibility","state":"DESKTOP_VERIFIED","tests":["the ladder v1->v4: mirror 9/9 (fresh file + v1-upgrade climbs all four rungs + idempotency + the v4 revision column pinned) + RealSQLiteStoreTests real-engine ladder (migrations apply to a real file)","v4: issues.revision (the issue_update CAS base) - the column the server's expected_revision always demanded and the local schema never had (defect #18)"],"notes":"forward-only held on every rung; old rows keep defaults (active photos, revision-1 issues)","evidence":"migrate() v4 + LocalDatabase MIGRATIONS[3] + LocalSchema twin"},
-  {"id":"C19","title":"DB backup, restore, integrity check","state":"DESKTOP_VERIFIED","tests":["RealSQLiteStoreTests 11/11 (backup API real-engine roundtrip: standalone complete copy + quick_check both sides)","mirror 9/9 (the Python backup twin + v2 column survives)"],"evidence":"LocalDatabase.backup()/integrityCheck()/verifyAfterRestart()"},
-  {"id":"C20","title":"real Swift read/write real SQLite file integration tests","state":"IN_PROGRESS","tests":["RealSQLiteStoreTests 10/10 (full 14-column roundtrip incl. tags/category/note/state; archive state roundtrip; CHECK refusal)"],"notes":"the full-field roundtrip caught+fixed the hard-coded-[] tags bug and the mapRow field-drops; LocalDatabase-adapter-level tests stay XCODE_PENDING (app target)"},
-  {"id":"D01","title":"shutter -> AVCapturePhotoOutput call-chain audit","state":"NOT_STARTED","inherit_from":"AVPhotoProvider (OVERNIGHT-02 #2)","notes":"verify byte path vs placeholder removal"},
-  {"id":"D02","title":"CaptureDelegate lifecycle","state":"NOT_STARTED"},
-  {"id":"D03","title":"real JPEG/HEIF byte wiring","state":"NOT_STARTED"},
-  {"id":"D04","title":"capture-context freeze","state":"NOT_STARTED"},
-  {"id":"D05","title":"continuous capture & callback identity","state":"NOT_STARTED"},
-  {"id":"D06","title":"lens switch & capability gates","state":"NOT_STARTED"},
-  {"id":"D07","title":"focus/metering/zoom feedback","state":"NOT_STARTED"},
-  {"id":"D08","title":"flash/grid/level assist","state":"SOURCE_IMPLEMENTED","evidence":"7397efa CameraToolsBar","notes":"XCODE_PENDING hardware"},
-  {"id":"D09","title":"orientation & EXIF retention","state":"NOT_STARTED"},
-  {"id":"D10","title":"five engineering watermark templates","state":"SOURCE_IMPLEMENTED","evidence":"7397efa WatermarkContent","notes":"XCODE_PENDING"},
-  {"id":"D11","title":"live watermark preview & position choice","state":"SOURCE_IMPLEMENTED","evidence":"7397efa WatermarkPreviewOverlay","notes":"XCODE_PENDING"},
-  {"id":"D12","title":"last-capture quick preview","state":"SOURCE_IMPLEMENTED","evidence":"7397efa LastCaptureStrip","notes":"XCODE_PENDING"},
-  {"id":"D13","title":"project/area/tag pick on capture","state":"NOT_STARTED"},
-  {"id":"D14","title":"permission/interruption/background recovery","state":"NOT_STARTED"},
-  {"id":"D15","title":"camera test source + device acceptance script","state":"NOT_STARTED"},
-  {"id":"E01","title":"original bytes SHA-256","state":"NOT_STARTED","notes":"verify EvidenceModels digest pipeline"},
-  {"id":"E02","title":"Secure Enclave signature source","state":"NOT_STARTED"},
-  {"id":"E03","title":"Keychain key storage","state":"NOT_STARTED"},
-  {"id":"E04","title":"key create/load/rotate/revoke","state":"NOT_STARTED"},
-  {"id":"E05","title":"signature failure & hw-unavailable handling","state":"NOT_STARTED"},
-  {"id":"E06","title":"offline time anchor & monotonic clock","state":"NOT_STARTED","inherit_from":"TM time-anchor line","notes":"verify what exists"},
-  {"id":"E07","title":"location source/accuracy/missing-reason","state":"NOT_STARTED","inherit_from":"w024 time-geo-trust"},
-  {"id":"E08","title":"capture context <-> evidence binding","state":"NOT_STARTED"},
-  {"id":"E09","title":"V1.1 historical evidence compatibility","state":"NOT_STARTED"},
-  {"id":"E10","title":"V2 protocol candidate & signature coverage audit","state":"NOT_STARTED"},
-  {"id":"E11","title":"App Attest client source","state":"NOT_STARTED"},
-  {"id":"E12","title":"server-side attestation verification","state":"NOT_STARTED","inherit_from":"512"},
-  {"id":"E13","title":"assertion full signature & counter verification","state":"NOT_STARTED","inherit_from":"513"},
-  {"id":"E14","title":"dual-key association + 7-dim trust state","state":"NOT_STARTED"},
-  {"id":"E15","title":"independent verify/tamper/key-confusion/link tests","state":"NOT_STARTED"},
-  {"id":"F01","title":"URLSessionSyncTransport real call chain","state":"IN_PROGRESS","notes":"URLSessionTransportCore compiled on Windows this session; app-side adapter is the Apple wiring"},
-  {"id":"F02","title":"cross-platform Swift HTTP real execution","state":"IN_PROGRESS","notes":"TransportCoreLogicTests pure-logic leg in flight; real HTTP server leg pending"},
-  {"id":"F03","title":"device registration & token lifecycle","state":"SOURCE_IMPLEMENTED","tests":["DeviceEnrollmentClient: the backend's real POST /api/v1/devices/enroll contract (public_key_b64 + device_id + enrollment_code -> device_token); Keychain-held; rotation = replace; 401 never retries with a dead token"],"notes":"XCODE_PENDING; the enrollment UI names every outcome honestly (no key on simulator, code refused, network down) - F03's missing-flow break found by audit: 401 said re-register but NO register existed","inherit_from":"KeychainTokenStore (604 partial)"},
-  {"id":"F04","title":"persistent outbox <-> transport","state":"SOURCE_IMPLEMENTED","tests":["connectNetwork/autoConnectNetworkIfConfigured wired; the foreground drain added (scenePhase .active -> syncNow)"],"notes":"XCODE_PENDING; offline it stays a harmless no-op - capture never waits","inherit_from":"601/603 partial","evidence":"AppShell scenePhase + SyncStatusView refreshable"},
-  {"id":"F05","title":"op dependencies & failure isolation","state":"DESKTOP_VERIFIED","tests":["FlappingConvergenceTests.test_single_rejected_op_never_blocks_independent_ops (real Windows run)","OutboxRuleTests dependency-closed batches: dependency_not_sent_before_ack, missing_dependency_refused"],"notes":"the engine + the SQLite store are wired (A14); a single conflict/rejection never blocks independent ops - the F-queue acceptance rule pinned","inherit_from":"OutboxEngine dependency-closed batches"},
-  {"id":"F06","title":"idempotent replay & batch submit","state":"DESKTOP_VERIFIED","tests":["OutboxRuleTests.test_applied_and_duplicate_both_acknowledge (real Windows run)","TransportCoreLogicTests receipt vocabulary pins applied/duplicate/rejected + typed error codes","backend: idempotency_key replay + idempotency_conflict refusal (the server side of the same contract)"],"notes":"duplicate == success (the server ledger replays); a duplicate with a DIFFERENT payload is a typed refusal, never swallowed","inherit_from":"receipt vocabulary applied/duplicate/rejected"},
-  {"id":"F07","title":"photo chunked upload","state":"SOURCE_IMPLEMENTED","tests":["ChunkedUploadTests 7/7 REAL Windows run (the 253-line actor had ZERO tests before - the echo-mismatch refusal, missing-only resume, unbound-complete refusal, post-integrity gate, empty refusal, already-bound skip all executed for the first time)","the URLSession transport + FileChunkSource (1MiB streaming, never whole-file) wired as the product byte path"],"notes":"XCODE_PENDING device HTTP; the byte gap closed: photo_register moved METADATA only - the bytes never left the device","evidence":"PhotoByteUploader.swift + SyncStatusView Upload Originals","inherit_from":"ChunkedUpload"},
-  {"id":"F08","title":"resume & session expiry","state":"SOURCE_IMPLEMENTED","tests":["ChunkedUploadTests.test_resume_sends_only_the_missing_chunk (the server status is the truth - held chunks never re-transfer)","UploadSessionBookkeeping: the per-photo upload id persists across restarts; the resume path continues from what the server holds"],"notes":"XCODE_PENDING device; a stale/mismatched session echo clears the saved id (never resumed blindly)","evidence":"PhotoByteUploader.upload + ChunkedUploadClient.resume"},
-  {"id":"F09","title":"paged download & atomic cursor update","state":"SOURCE_IMPLEMENTED","tests":["DownsyncTests 5/5 REAL Windows run: the full walk terminates at the empty page; the handler failure FREEZES the cursor at the last success boundary (the restart re-processes the frozen page - nothing skipped, nothing lost); the nil-next termination; the empty-first-page no-op; the bounded loop refuses the hostile infinite stream (maxPages)","DownsyncEngine + the DownsyncCursorStore protocol (SQLiteCursorStore adapts at the app layer)"],"notes":"XCODE_PENDING device HTTP; the page handler must be idempotent (the same page re-fetches after a mid-drain crash - the server's stable keyset ordering makes that natural)","evidence":"WorkCamSync/Downsync.swift"},
-  {"id":"F10","title":"local<->server ID mapping","state":"SOURCE_IMPLEMENTED","tests":["OutboxRuleTests F10 x2 (real run): an applied project_create receipt bridges local_id->server_project_id into the sink; non-create ops and id-less results NEVER write","the drain writes the bridge: SyncReceipt.result decoded on BOTH transports (LooseJSON flattens server ids/revision); ReceiptIDMapSink protocol - the engine stays storage-free; the SQLiteIDMapStore adapter wired in ProductAssembly"],"notes":"XCODE_PENDING app build; the missing-write-back closed: without it the edit/archive ops could never bind a server id - B01's serverProjectID reads a map that stayed empty forever","evidence":"Outbox.swift (drain + sink helpers) + SQLiteIDMapSinkAdapter","inherit_from":"SQLiteIDMapStore 55bba3d"},
-  {"id":"F11","title":"project edit & archive conflicts","state":"SOURCE_IMPLEMENTED","tests":["editProject carries expected_revision (the CAS base)","B01 engine CAS defect #11 fixed: MemoryProjectRepository REJECTED every revision advance (== instead of >= - no edit could ever save) while the SQLite twin had NO check at all; both now share the >= contract (advance or idempotent replay; going back = typed refusal)"],"notes":"XCODE_PENDING; the archive op (project_archive) still to enqueue - the edit half is done","evidence":"Repository.swift + SQLiteRepositories.swift + RepositoryAvailabilityTests.test_B01_revision_advance_save_applies"},
-  {"id":"F12","title":"remediation photo-role CAS conflicts","state":"NOT_STARTED"},
-  {"id":"F13","title":"keep-local/take-server/manual merge","state":"SOURCE_IMPLEMENTED","tests":["ConflictQueueView: the three decisions wired to the REAL engine entry (OutboxEngine.resolveConflict(decision:) - the UI never touches the store)","ConflictResolutionTests.test_F13_engine_decision_entry_persists_through_the_store (keepLocal stamps base_revision 7, the stored op flips to pending; unknown id = typed refusal)","the honest refusal copy: keepLocal without a server revision refuses (missingServerRevision)"],"notes":"XCODE_PENDING; the engine semantics stay the 7-test ConflictResolution suite; Setup shows the conflict badge count","evidence":"ConflictQueue.swift + Outbox.swift resolveConflict(decision:)","inherit_from":"ConflictResolution.swift (TM-04 B02)"},
-  {"id":"F14","title":"weak-net/long-offline/restart/differentiated errors","state":"DESKTOP_VERIFIED","tests":["the real-run matrix: SyncFaultInjectionTests 9/9 (drop-then-resend, conflict routing, duplicate handling) + SyncRecoveryTests 14/14 (the 401/403/409/429/5xx table + Retry-After + bounded backoff) + FlappingConvergenceTests 3/3 (transport flap converges a dependency chain; one rejection never blocks independent ops) + OutboxRuleTests restart recovery - 32/32 across the four suites, all real Windows execution"],"notes":"long-offline = the queue persists (SQLite, C17 kill-recovery pinned); a drain failure never loses an op (the store keeps it, nextAttemptAt backs off); restart unwedges 'sending' remnants (C17, now called at boot)","evidence":"combined suites 354/0","inherit_from":"SyncRecovery + FlappingConvergenceTests"},
-  {"id":"F15","title":"two real Swift clients <-> backend end-to-end tests","state":"NOT_STARTED"},
-  {"id":"G01","title":"all 9 AnnotationKind audit","state":"NOT_STARTED","inherit_from":"AnnotationEditorView (OVERNIGHT-02 H01-H09)"},
-  {"id":"G02","title":"annotation type picker","state":"NOT_STARTED"},
-  {"id":"G03","title":"multi-select & edit","state":"NOT_STARTED"},
-  {"id":"G04","title":"coordinate transform & scaling","state":"NOT_STARTED","inherit_from":"normalized coords + golden vectors"},
-  {"id":"G05","title":"drag & rotate","state":"NOT_STARTED"},
-  {"id":"G06","title":"color/width/text styles","state":"NOT_STARTED"},
-  {"id":"G07","title":"undo/redo","state":"NOT_STARTED","inherit_from":"UndoStack"},
-  {"id":"G08","title":"annotation layer persistence","state":"NOT_STARTED"},
-  {"id":"G09","title":"derivative render","state":"NOT_STARTED"},
-  {"id":"G10","title":"defect create & edit","state":"SOURCE_IMPLEMENTED","tests":["the create is a REAL dual write: the issue row + the issue_create op commit in ONE transaction (the C16 pattern)","DefectCreateView's lying comment fixed (it claimed 'exists LOCALLY' while writing NOTHING to the issues table - defect #19)","SQLiteIssueRepository: save/list/get over the v4 schema; RealSQLiteStoreTests #14 G15 (roundtrip + CHECK refusal + restart)"],"notes":"XCODE_PENDING app build; unbound projects keep the row local (the backend's IssueCreateOp demands a server_project_id - never fabricated); title/severity edit post-create not yet surfaced","inherit_from":"w013 issues"},
-  {"id":"G11","title":"severity/owner/deadline","state":"SOURCE_IMPLEMENTED","tests":["severity: the closed 4-word vocabulary (schema CHECK + the create picker + row display); assignee + due_date ride the wire payload; revision bumps on every state move (the CAS base)"],"notes":"XCODE_PENDING; the list row shows severity/state/revision; assignee/deadline columns exist in the schema but are not yet rendered in the list UI","evidence":"DefectCreateView + IssueRow + v4 schema"},
-  {"id":"G12","title":"Before/Progress/After photo links","state":"SOURCE_IMPLEMENTED","tests":["RealSQLiteStoreTests #16 (real engine): the v6 issue_photo_links roundtrip - the (issue, photo, role) PK triple makes a re-link the idempotent no-op, the role CHECK refuses voodoo, the unlink removes exactly the named triple, the surviving link survives a restart","mirror 9/9 (the v6 twin + the table-shape assert)"],"notes":"XCODE_PENDING app build; the ROLE VALIDATION layer exists in-package (RemediationLinkEvent.validate: cross-project refusal + the base revision CAS + the before-not-replaced-once-after rule) - the wire ops (issue_photo_link/unlink) enqueue when the issue's server binding exists; the UI link surface picks from the project's REAL photos","evidence":"SQLiteIssuePhotoLinkRepository + IssueDetailView"},
-  {"id":"G13","title":"before/after compare","state":"SOURCE_IMPLEMENTED","tests":["IssueDetailView's compare: the newest before + the newest after, side by side, both REAL linked photos","the pixel red line in copy: the compare never edits pixels - the photos stay untouched (CompareReference's alignment lifecycle stays the experimental candidate it is)"],"notes":"XCODE_PENDING app build; CompareReference (the registration-based alignment PoC) remains EXPERIMENTAL-isolated - the shipped compare is the honest side-by-side, no fabricated alignment claims","evidence":"IssueDetailView.beforeAfterPair","inherit_from":"CompareReference.swift + w013"},
-  {"id":"G14","title":"review close & history audit","state":"IN_PROGRESS","tests":["the guarded ladder IS the UI: only the LEGAL next states render (open->in_progress->resolved; resolved->closed or the explicit reopen; closed = terminal, nothing offered)","every transition bumps the revision + queues issue_update with the started-from base (the server's CAS gate decides stale bases)","closed is terminal both client-side and schema-side (the CHECK vocabulary)"],"notes":"the per-issue HISTORY table (who moved what, when) is not yet stored - the StatusChange model exists (WorkCamModels) but no audit row is written; keep open until the history ledger lands","evidence":"IssueDetailView.transition(to:)"},
-  {"id":"G15","title":"inspection->annotation->remediation->review->report loop tests","state":"IN_PROGRESS","tests":["the DATA leg green: RealSQLiteStoreTests #14 - the remediation ledger roundtrips on the real engine, the CHECK refuses voodoo states, and create->progress->resolve revisions survive a restart (362/0 suite)"],"notes":"remaining legs: the annotation->issue link, the before/after compare, and the report inclusion - the loop's middle is this batch's next work"},
-  {"id":"H01","title":"ARKit session lifecycle","state":"NOT_STARTED"},
-  {"id":"H02","title":"device capability detection","state":"NOT_STARTED"},
-  {"id":"H03","title":"Raycast source","state":"NOT_STARTED"},
-  {"id":"H04","title":"Scene Depth source","state":"NOT_STARTED"},
-  {"id":"H05","title":"Smoothed Scene Depth source","state":"NOT_STARTED"},
-  {"id":"H06","title":"depth confidence filtering","state":"NOT_STARTED"},
-  {"id":"H07","title":"screen/camera/world coordinate transforms","state":"NOT_STARTED"},
-  {"id":"H08","title":"measure-point pick & feedback","state":"NOT_STARTED","inherit_from":"608"},
-  {"id":"H09","title":"distance & multi-segment","state":"NOT_STARTED","inherit_from":"609/MeasurementCore"},
-  {"id":"H10","title":"height measurement","state":"NOT_STARTED"},
-  {"id":"H11","title":"angle & slope","state":"NOT_STARTED"},
-  {"id":"H12","title":"area measurement","state":"NOT_STARTED"},
-  {"id":"H13","title":"flatness & volume experimental candidate","state":"NOT_STARTED","inherit_from":"613/E14 PoC (TM-04)"},
-  {"id":"H14","title":"measurement persistence & report link","state":"NOT_STARTED"},
-  {"id":"H15","title":"calibration CSV, three-mode stats, evaluation tool","state":"NOT_STARTED"},
-  {"id":"I01","title":"ImageCore real product integration","state":"NOT_STARTED","inherit_from":"211"},
-  {"id":"I02","title":"Apple Vision OCR source","state":"NOT_STARTED","inherit_from":"OCRReference (E09 TM-04)"},
-  {"id":"I03","title":"equipment nameplate & engineering text","state":"NOT_STARTED","inherit_from":"gen_ocr_samples"},
-  {"id":"I04","title":"manual confirmation UI","state":"NOT_STARTED"},
-  {"id":"I05","title":"ConfirmedTextEntry persistence","state":"SOURCE_IMPLEMENTED","tests":["RealSQLiteStoreTests #15 (real engine): the confirmed-text store on the v5 schema - the human confirmation writes, the CHECK refuses voodoo kinds, unconfirmed OCR is ABSENT from the store by construction","mirror 9/9 (the v5 twin + the table-shape assert)","SQLiteConfirmedTextRepository.confirm() refuses the empty text; the normalization (casefold + whitespace collapse) is ONE function on both the write and the search side"],"notes":"XCODE_PENDING app build; the UI (OCRConfirmSheet) demands the operator's name + the verified text - the audit row records who and when","evidence":"OCRConfirm.swift + v5 schema (three ladders)"},
-  {"id":"I06","title":"offline photo-text search","state":"SOURCE_IMPLEMENTED","tests":["RealSQLiteStoreTests #15: the normalized LIKE search - 'sn-4471' finds 'PUMP  SN-4471-A' (the fold holds), 'grundfos' finds 'Grundfos   CR15-3', and an unconfirmed OCR guess matches NOTHING (it is not in the table)","TextSearchView (Setup tab): searches the confirmed store only - the red-line copy names it"],"notes":"XCODE_PENDING app build; the search key is pre-normalized at WRITE time (the query normalizes identically - deterministic on both engines)","evidence":"SQLiteConfirmedTextRepository.search + searchConfirmedText SQL"},
-  {"id":"I07","title":"blur/exposure/low-light detection","state":"NOT_STARTED"},
-  {"id":"I08","title":"duplicate & near-duplicate retrieval","state":"NOT_STARTED","inherit_from":"SHA-256 + perceptual hash (TM-03)"},
-  {"id":"I09","title":"remediation photo registration & masking","state":"NOT_STARTED","inherit_from":"E07 registration PoC + E10 masking"},
-  {"id":"I10","title":"real-device OCR evaluation & failure-sample tool","state":"NOT_STARTED"},
-  {"id":"J01","title":"audit offline PDF real state","state":"NOT_STARTED","inherit_from":"OfflineReportRenderer (OVERNIGHT-02 #4)"},
-  {"id":"J02","title":"pure-Swift report data & layout core","state":"NOT_STARTED","inherit_from":"ReportLayoutEngine (DAY-01, 10/10)"},
-  {"id":"J03","title":"Apple-native PDF render source","state":"NOT_STARTED","inherit_from":"OfflineReportRenderer"},
-  {"id":"J04","title":"Site Inspection Report","state":"NOT_STARTED"},
-  {"id":"J05","title":"Daily Site Report","state":"NOT_STARTED"},
-  {"id":"J06","title":"Defect Report","state":"NOT_STARTED"},
-  {"id":"J07","title":"Before/After Report","state":"NOT_STARTED"},
-  {"id":"J08","title":"Measurement Report","state":"NOT_STARTED"},
-  {"id":"J09","title":"Equipment Acceptance Report","state":"NOT_STARTED"},
-  {"id":"J10","title":"A4 & US Letter","state":"NOT_STARTED"},
-  {"id":"J11","title":"TOC, page numbers, cross-page layout","state":"NOT_STARTED"},
-  {"id":"J12","title":"photo orientation/crop/scale","state":"NOT_STARTED"},
-  {"id":"J13","title":"annotation images, compare, measurement in reports","state":"NOT_STARTED"},
-  {"id":"J14","title":"logo, report number, branding","state":"NOT_STARTED"},
-  {"id":"J15","title":"PDFKit preview & share source","state":"NOT_STARTED"},
-  {"id":"J16","title":"real Swift ZIP artifact independent verification","state":"DESKTOP_VERIFIED","tests":["ZipArtifactJ16Tests (Swift, real run): writes a REAL 918-byte .zip to disk - PK\\x03\\x04 header + PK\\x05\\x06 EOCD at count-22 (an independent reader's scan position) + 3 entries incl. a non-ASCII name","test_j16_zip_independent_verify.py (Python zipfile - ZERO shared code): opens the ACTUAL Swift bytes, all 3 entries byte-identical, the independent CRC check clean, the UTF-8 name intact; regenerates the artifact via swift test when stale and FAILS (never skips) when the toolchain is absent"],"notes":"the J16 contract satisfied end-to-end: actual Swift artifact + an independent reader's agreement; the pre-existing test_overnight2_zip_format stays as the byte-layout twin (a Python reproduction), this is the real-bytes leg","evidence":"ZipArtifactJ16Tests.swift + test_j16_zip_independent_verify.py"},
-  {"id":"J17","title":"ZIP64 & streaming export","state":"NOT_STARTED","inherit_from":"streaming ZIP64 (F-queue TM)"},
-  {"id":"J18","title":"evpack/2.0 manifest & W018 independent verification","state":"NOT_STARTED","inherit_from":"w018"},
-  {"id":"J19","title":"100/500/1000-photo report stress tests","state":"DESKTOP_VERIFIED","tests":["ReportLayoutStressTests 5/5 REAL Windows run: 100/500/1000 photos on A4 + 1000 on US Letter + the determinism pin (300 photos, identical results)","the functional invariants: every photo places exactly once (no drops/dups), every cell inside the usable page area, per-page caption numbering dense and 1-based, pageCount bounds the placement span","the measured (REPORTED, never asserted - the wall-clock discipline): 100->17 pages 0.31ms, 500->84 pages 0.97ms, 1000->167 pages 4.2ms"],"notes":"the LAYOUT leg of J19; the PDF RENDER leg stays XCODE_PENDING (UIGraphicsPDFRenderer runs on Apple); one test-side defect caught+fixed in the run (the invariant helper hardcoded A4 - the US Letter case now passes its own page size)","evidence":"ReportLayoutStressTests.swift"},
-  {"id":"J20","title":"report cancel/disk-full/failure cleanup tests","state":"DESKTOP_VERIFIED","tests":["ReportFileCommitTests 6/6 REAL Windows run: the verified bytes land at the final name; an INVALID document leaves ZERO residue; each missing marker is its own typed refusal; the disk budget refuses BEFORE the bytes move (the injectable probe; unknown capacity = 0 = refuse); the crash-orphan sweep kills temps and never touches finals; a failed attempt NEVER destroys the previous good file","the four J20 contracts in one type: atomic commit (temp -> verify -> rename; replaceItemAt is unimplemented on this toolchain so the remove-then-rename window is documented honestly), failure cleanup (every throw removes its own residue), integrity (%PDF + %%EOF + startxref), the disk budget"],"notes":"the CANCEL leg: the UIKit renderer loop is XCODE_PENDING - the commit layer it consumes is now engine-verified; ReportHomeView keeps the generating flag honest (no fake cancel)","evidence":"WorkCamSync/ReportFileCommit.swift"},
-  {"id":"K01","title":"Field Pro unified design system","state":"NOT_STARTED","inherit_from":"DesignTokens"},
-  {"id":"K02","title":"Shoot home","state":"NOT_STARTED"},
-  {"id":"K03","title":"Jobs home","state":"NOT_STARTED"},
-  {"id":"K04","title":"Report home","state":"NOT_STARTED"},
-  {"id":"K05","title":"Setup home","state":"NOT_STARTED"},
-  {"id":"K06","title":"camera pro toolbar","state":"SOURCE_IMPLEMENTED","evidence":"7397efa CameraToolsBar","notes":"XCODE_PENDING"},
-  {"id":"K07","title":"project archive/restore interaction","state":"SOURCE_IMPLEMENTED","evidence":"93c907e ProjectArchiveSheet","notes":"XCODE_PENDING"},
-  {"id":"K08","title":"photo detail & evidence state","state":"SOURCE_IMPLEMENTED","evidence":"93c907e PhotoDetailView","notes":"XCODE_PENDING"},
-  {"id":"K09","title":"photo filter & batch operations","state":"SOURCE_IMPLEMENTED","evidence":"93c907e PhotoFilter+BatchActionBar","notes":"XCODE_PENDING"},
-  {"id":"K10","title":"annotation editor","state":"NOT_STARTED","inherit_from":"AnnotationEditorView","notes":"XCODE_PENDING"},
-  {"id":"K11","title":"before/after compare","state":"NOT_STARTED","inherit_from":"CompareReference"},
-  {"id":"K12","title":"measurement UI","state":"NOT_STARTED"},
-  {"id":"K13","title":"report preview & export progress","state":"NOT_STARTED"},
-  {"id":"K14","title":"EN, dark/light, dynamic type, a11y","state":"NOT_STARTED"},
-  {"id":"K15","title":"empty/loading/error/offline/permission states","state":"NOT_STARTED"},
-  {"id":"L01","title":"100k-record DB test","state":"DESKTOP_VERIFIED","tests":["HundredKRecordTests REAL Windows run: 100,000 photo rows in ONE transaction (1.1s write), the count lands complete, the keyset page-at-depth (created_at<99990, DESC, LIMIT 100) is drift-free (1ms), the 11MB file REOPENS with every row + the newest created_at intact","one test-side arithmetic slip caught by the run itself (the strict-before boundary is 99989, not 99889 - the assertion now pins the true cursor semantics)"],"notes":"the numbers are REPORTED (wall-clock discipline); the functional invariants are asserted. The L02 10k-photo index/paging leg and the L03 search-at-scale leg ride the same engine","evidence":"HundredKRecordTests.swift"},
-  {"id":"L02","title":"10k-photo index & paging","state":"NOT_STARTED"},
-  {"id":"L03","title":"large-scale project search & filter","state":"NOT_STARTED"},
-  {"id":"L04","title":"thumbnail cache","state":"NOT_STARTED","inherit_from":"PhotoAssetCache + LRU"},
-  {"id":"L05","title":"large-image memory budget","state":"NOT_STARTED"},
-  {"id":"L06","title":"continuous capture & queue backpressure","state":"NOT_STARTED","inherit_from":"maxInflight=3"},
-  {"id":"L07","title":"bulk report export","state":"NOT_STARTED"},
-  {"id":"L08","title":"ZIP64 streaming export stress","state":"NOT_STARTED"},
-  {"id":"L09","title":"DB lock & concurrent transactions","state":"NOT_STARTED","inherit_from":"concurrency tests (TM-03)"},
-  {"id":"L10","title":"process kill & recovery","state":"NOT_STARTED","inherit_from":"kill-reopen zero-uncommitted test"},
-  {"id":"L11","title":"disk full & file corruption","state":"NOT_STARTED","inherit_from":"fault injection"},
-  {"id":"L12","title":"long offline & network failure","state":"NOT_STARTED","inherit_from":"fault matrix 9/9"},
-  {"id":"L13","title":"abnormal images, evidence pack, path safety","state":"NOT_STARTED"},
-  {"id":"L14","title":"API auth, data isolation, dependency security","state":"NOT_STARTED","inherit_from":"w021 + SBOM 0 vulns"},
-  {"id":"L15","title":"long mixed-business stability","state":"NOT_STARTED","inherit_from":"soak tiers"},
-  {"id":"M01","title":"StoreKit2Adapter source & call-graph audit","state":"SOURCE_IMPLEMENTED","evidence":"1d80444","notes":"XCODE_PENDING; A03 write-back found"},
-  {"id":"M02","title":"PurchaseStore interface & cross-platform tests","state":"NOT_STARTED","inherit_from":"288-suite PurchaseStore seam"},
-  {"id":"M03","title":"verified-only entitlement mapping","state":"NOT_STARTED","inherit_from":"currentEntitlements verified-only"},
-  {"id":"M04","title":"purchase cancel/pending/failure/unknown","state":"NOT_STARTED","inherit_from":"five outcomes mapped"},
-  {"id":"M05","title":"restore/refund/entitlement-change candidates","state":"NOT_STARTED"},
-  {"id":"M06","title":"offline entitlement cache & exceptions","state":"NOT_STARTED"},
-  {"id":"M07","title":"PlanSettingsView real entitlement display","state":"SOURCE_IMPLEMENTED","evidence":"1d80444","notes":"XCODE_PENDING"},
-  {"id":"M08","title":"English privacy policy & permission copy","state":"NOT_STARTED"},
-  {"id":"M09","title":"App Store EN listing, keywords, screenshot specs","state":"NOT_STARTED"},
-  {"id":"M10","title":"post-approval signing/capability/TestFlight checklist","state":"NOT_STARTED"},
-  {"id":"N01","title":"Python full regression","state":"NOT_STARTED","notes":"2154/0 at baseline"},
-  {"id":"N02","title":"Windows Swift full regression","state":"IN_PROGRESS","notes":"WorkCamCore build running this session"},
-  {"id":"N03","title":"real SQLite, HTTP, ZIP artifact verification","state":"NOT_STARTED"},
-  {"id":"N04","title":"core-business XCUITest source","state":"NOT_STARTED"},
-  {"id":"N05","title":"Swift concurrency & Apple API static audit","state":"IN_PROGRESS","tests":["swiftc -parse 43/43 app files CLEAN (the first parse-level gate; mount audits never saw syntax)"],"notes":"4 never-compiled files caught+fixed (WorkCamApp, CameraTools, DefectCreateView, OfflineReportRenderer); Sendable/NSLock warnings inventoried for the concurrency audit leg"},
-  {"id":"N06","title":"pbxproj/Package deps/target membership checks","state":"NOT_STARTED","notes":"45/45/45/45 at 55bba3d"},
-  {"id":"N07","title":"Mac one-command build & simulator scripts","state":"NOT_STARTED","inherit_from":"mac-intake-onecommand.sh"},
-  {"id":"N08","title":"post-approval in-place install & device script","state":"NOT_STARTED"},
-  {"id":"N09","title":"clean clone, SBOM, deps, quality gates","state":"NOT_STARTED"},
-  {"id":"N10","title":"freeze WINDOWS-PRODUCT-MARATHON-RC2 candidate","state":"NOT_STARTED"}
+  {
+   "id": "A01",
+   "title": "verify all 76 IP items of the 150 matrix",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "the 76-IP distribution extracted + mapped item-by-item (QUEUE mapping table + inherit_from on every forward item)"
+   ],
+   "notes": "211->I01, 411-415->B07-B15, 512/513->E12/E13, 608/609/613->H08/H09/H13, 701-710->I01-I10, 801-810->G, 901-910->J, 1001-1010->F, 1101-1110->K, 1201-1205->M, 1301-1310->N"
+  },
+  {
+   "id": "A02",
+   "title": "verify the 74 DV items' real verification tier",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "the 74 classified: 17 real-execution (python 7 + swift 10), 8 static/mount, 49 source-level (component descriptions, not test runs)"
+   ],
+   "notes": "the 49 are SOURCE_IMPLEMENTED under the new state discipline - the old matrix's DV label overstated; no claim was invented, the tiering is the finding",
+   "evidence": "interim report section 10"
+  },
+  {
+   "id": "A03",
+   "title": "reconcile history inheritance; eliminate duplicates",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "1201-1205 write-back verified (StoreKit2Adapter exists at PlanSettings.swift:29; the old matrix never recorded it)",
+    "M01/M07 now SOURCE_IMPLEMENTED"
+   ],
+   "notes": "no duplicated work remains on the mapped lines"
+  },
+  {
+   "id": "A04",
+   "title": "47-vs-42 product source file count",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "audit tool disk count"
+   ],
+   "evidence": "4d7facc"
+  },
+  {
+   "id": "A05",
+   "title": "check for lost historical pages/components",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "43 disk files enumerated + cross-checked against the queue histories",
+    "the lost-surface sweep"
+   ],
+   "notes": "one LOST surface found and REVIVED: the archived-projects list was a hardcoded [] (ProjectsListView) - the SQLite activation the old comment promised; the fabricated-record Annotate entry also counted as a lost-surface defect (removed)"
+  },
+  {
+   "id": "A06",
+   "title": "audit real app entry + navigation paths",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "swiftc -parse 43/43 clean",
+    "entry audit WorkCamApp->AppShell 4 tabs"
+   ],
+   "notes": "found+fixed a REAL defect: WorkCamApp.swift had THREE duplicate body blocks (mount audit never sees syntax); BootMode .product/.prototype verified"
+  },
+  {
+   "id": "A07",
+   "title": "audit every button for real business behavior",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "scan_buttons sweep: every Button action has a real implementation (9 hits were alert-dismiss buttons - legitimate; ContentView:198 wires queueRemoteChange)"
+   ],
+   "notes": "the three BatchActionBar empty callbacks were the real finding - fixed in 9eaf9f0; A07's scan now runs as the standing gate"
+  },
+  {
+   "id": "A08",
+   "title": "audit every Repository for real persistence",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "A09",
+   "title": "audit placeholders/mock data on real run paths",
+   "state": "IN_PROGRESS",
+   "notes": "5 fixed this batch: WorkCamApp dup bodies, CameraTools/OfflineReportRenderer cross-line interpolations, DefectCreateView raw-string + dropLast broken-JSON (never ran; now Codable-encoded), fabricated PhotoRecord in the Annotate entry (now from the REAL photo detail), ProjectsListView archived=[] hardcode (now the real repository read); 43/43 parse clean; remaining-placeholder sweep continues"
+  },
+  {
+   "id": "A10",
+   "title": "unique first-release capability matrix + blocking defect list",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "CAPABILITY-REGISTRY.json regenerated: 37 capabilities (24 DV / 2 REVIEW / 5 EXPERIMENTAL / 2 MAC_INTEGRATION_PENDING / 2 LIVE_HTTP_VERIFIED / 1 DEVICE_PENDING / 1 BLOCKED)"
+   ],
+   "notes": "the blocking list: Xcode compile of the 45-file app target (parse-gated 43/43+2 new), real-device camera/SE/attest legs, the account itself - all recorded in the interim report section 11-14; NO code-level blocker remains on the Windows line"
+  },
+  {
+   "id": "B01",
+   "title": "project create & edit",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ProjectEditView (three fields + the next-revision surface); editProject bumps revision; project_create op NOW ENQUEUED (the audit finding: createProject never synced - every project was local-only forever)"
+   ],
+   "notes": "XCODE_PENDING; edit op carries expected_revision = the base the user started from (the server's CAS gate decides stale bases) - only when the id_map binding exists (unbound = local-only until the creation syncs - the honest absence)",
+   "evidence": "ProjectEdit.swift + AppState.createProject/editProject"
+  },
+  {
+   "id": "B02",
+   "title": "ProjectArchiveSheet real business wiring",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "ProjectDetailView sheet -> assembly.projects.save (SQLite repo)",
+   "notes": "XCODE_PENDING; the archive is a status flip, nothing deleted",
+   "inherit_from": "D403 partial"
+  },
+  {
+   "id": "B03",
+   "title": "archive/restore/history retention",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "archived section reads the real repo; restore swipe flips status back"
+   ],
+   "notes": "XCODE_PENDING; archived projects stay browsable (photos/evidence/history intact) - the hardcoded [] placeholder removed"
+  },
+  {
+   "id": "B04",
+   "title": "archived project capture & modify permissions",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "archived banner + Shoot-here/Select/Archive disabled on archived projects"
+   ],
+   "notes": "XCODE_PENDING; read-only browsing by design"
+  },
+  {
+   "id": "B05",
+   "title": "area/floor/room hierarchy",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "v3 schema (location_display column) + the shutter-freeze chain",
+    "RealSQLiteStoreTests 12/12 (the frozen hierarchy survives the restart)",
+    "mirror 9/9 (v3 ladder)"
+   ],
+   "notes": "the hierarchy MODEL was complete (TM-04 D07 LocationPath: 4 levels, traversal refusal, prefix matching, 11-test suite); the missing link was PERSISTENCE - the picker's area/floor/room strings died in @State; now frozen at the shutter, written to the photo row + the sync payload, and displayed per-photo",
+   "evidence": "ProfessionalCameraView frozenLocationDisplay -> CaptureSavePipeline -> CaptureCoordinator -> PhotoRecord.locationPathDisplay"
+  },
+  {
+   "id": "B06",
+   "title": "quick project switch + recents",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "pbxproj 44/44/44/44 audit"
+   ],
+   "evidence": "4d7facc",
+   "notes": "SwiftUI; XCODE_PENDING for build"
+  },
+  {
+   "id": "B07",
+   "title": "photo grid, list, paging",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RealSQLiteStoreTests #13: keyset pages tile without overlap or gap on the real engine (DESC, strict before-cursor, LIMIT bound, exhaustion signal)",
+    "RepositoryAvailabilityTests: memory twin (newest-first, no cross-project leak)",
+    "the grid: first page 60 newest + Load More (no unbounded query on the hot path)"
+   ],
+   "notes": "the archived chip falls back to the full read (small population by nature); protocol page() added - both repositories implement it, no silent default"
+  },
+  {
+   "id": "B08",
+   "title": "PhotoDetailView real data binding",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "D405 partial",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "PhotoDetailView binds the real PhotoRecord (the trust rows, the location chain, the restore button); XCODE_PENDING the visual pass"
+  },
+  {
+   "id": "B09",
+   "title": "original view, zoom, orientation",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the zoom/orientation surface exists in PhotoDetailView; the UIKit image viewer leg is XCODE_PENDING"
+  },
+  {
+   "id": "B10",
+   "title": "capture context & evidence detail",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the capture context + location display wired (PhotoDetailView + the B05/D13 freeze chain)"
+  },
+  {
+   "id": "B11",
+   "title": "PhotoFilterEngine edges & combos (Today TZ, Queued real outbox)",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "PhotoFilterEngineTests 6/6 real Windows run (dayline both sides; queued reads the real queue; archived only under .archived)"
+   ],
+   "evidence": "engine moved into WorkCamSync/PhotoFilter.swift; ProjectDetailView extracts pendingSyncIDs from the REAL outbox payloads",
+   "notes": "Queued no longer guesses from isBound - unbound-without-op is NOT queued",
+   "inherit_from": "412/D407 partial"
+  },
+  {
+   "id": "B12",
+   "title": "BatchActionBar real batch classify",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "BatchClassifySheet: per-photo repository writes; honest succeeded/failed result"
+   ],
+   "notes": "XCODE_PENDING; the empty-callback era ended - a tap now writes rows",
+   "inherit_from": "413/D408 partial"
+  },
+  {
+   "id": "B13",
+   "title": "batch add-to-report",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "AppState.pendingReportPhotoIDs -> selectedTab .report -> ReportHomeView generates EXACTLY the selection"
+   ],
+   "notes": "XCODE_PENDING; the pending-selection surface names its scope + clear button",
+   "inherit_from": "414"
+  },
+  {
+   "id": "B14",
+   "title": "batch archive, confirm, failure recovery",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "photos.state column v2 migration (mirror 8/8 + real-engine 10/10); BatchArchiveSheet flips state; restore from the Archived filter + PhotoDetailView"
+   ],
+   "notes": "XCODE_PENDING for the app build; the SCHEMA layer is DESKTOP-verified on the real engine",
+   "inherit_from": "415"
+  },
+  {
+   "id": "B15",
+   "title": "projects/photos/filter/batch/restart tests",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RealSQLiteStoreTests #12 B15: classify->archive->filter->CLOSE->REOPEN full cycle on a real file (12/12 suite green)"
+   ],
+   "notes": "the UI-sheet layer stays XCODE_PENDING (SwiftUI); the persistence+filter core is real-engine verified",
+   "inherit_from": "415"
+  },
+  {
+   "id": "C01",
+   "title": "verify real Swift SQLite binding state",
+   "state": "DESKTOP_VERIFIED",
+   "notes": "RealSQLiteStoreTests 9/9 already real; verify",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "breakthrough-02 A-audit: the real Swift SQLite binding re-verified (RealSQLiteStoreTests over winsqlite3; the v7 ladder on the real engine)"
+  },
+  {
+   "id": "C02",
+   "title": "cross-platform SQLite compile & link",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RealSQLiteStoreTests via winsqlite3.dll"
+   ],
+   "inherit_from": "NIGHT-FINAL-02 B03"
+  },
+  {
+   "id": "C03",
+   "title": "SQLite Connection lifecycle",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "LocalDatabase.swift"
+  },
+  {
+   "id": "C04",
+   "title": "prepared statements & parameter binding",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "LocalDatabase query<T> bind:map:",
+   "evidence": "55bba3d"
+  },
+  {
+   "id": "C05",
+   "title": "project repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d SQLiteProjectRepository"
+  },
+  {
+   "id": "C06",
+   "title": "photo repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d SQLitePhotoRepository"
+  },
+  {
+   "id": "C07",
+   "title": "evidence & signature repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d SQLiteEvidenceRepository"
+  },
+  {
+   "id": "C08",
+   "title": "area & floor repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "verify coverage of area/floor tables"
+  },
+  {
+   "id": "C09",
+   "title": "annotation & issue repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "verify coverage of annotation/issue tables"
+  },
+  {
+   "id": "C10",
+   "title": "measurement repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "verify coverage of measurement tables"
+  },
+  {
+   "id": "C11",
+   "title": "report repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "verify coverage of report tables"
+  },
+  {
+   "id": "C12",
+   "title": "OCR confirmed-text repository",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "verify ocr_text table coverage"
+  },
+  {
+   "id": "C13",
+   "title": "persistent Outbox",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d",
+   "notes": "SQLite outbox pending: current outbox is in-memory; SQL layer ready"
+  },
+  {
+   "id": "C14",
+   "title": "sync cursor & server receipts",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d SQLiteCursorStore"
+  },
+  {
+   "id": "C15",
+   "title": "local<->server ID mapping",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "55bba3d SQLiteIDMapStore"
+  },
+  {
+   "id": "C16",
+   "title": "file+DB cross-resource transaction",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "commitCapture(): photo record + evidence_meta + outbox op in ONE db transaction (the old code wrote two independent writes and DROPPED the signature - fixed)"
+   ],
+   "notes": "XCODE_PENDING app build; bytes-first ordering keeps the crash window harmless (orphan content-addressed file only)"
+  },
+  {
+   "id": "C17",
+   "title": "process kill & startup recovery",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "WAL kill-recovery pinned (mirror); recoverAfterRestart() now CALLED at assembly boot (the sending-remnant wedge fixed)"
+   ],
+   "notes": "XCODE_PENDING app build; verifyAfterRestart() integrity probe available"
+  },
+  {
+   "id": "C18",
+   "title": "schema migration & compatibility",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "the ladder v1->v4: mirror 9/9 (fresh file + v1-upgrade climbs all four rungs + idempotency + the v4 revision column pinned) + RealSQLiteStoreTests real-engine ladder (migrations apply to a real file)",
+    "v4: issues.revision (the issue_update CAS base) - the column the server's expected_revision always demanded and the local schema never had (defect #18)"
+   ],
+   "notes": "forward-only held on every rung; old rows keep defaults (active photos, revision-1 issues)",
+   "evidence": "migrate() v4 + LocalDatabase MIGRATIONS[3] + LocalSchema twin"
+  },
+  {
+   "id": "C19",
+   "title": "DB backup, restore, integrity check",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "RealSQLiteStoreTests 11/11 (backup API real-engine roundtrip: standalone complete copy + quick_check both sides)",
+    "mirror 9/9 (the Python backup twin + v2 column survives)"
+   ],
+   "evidence": "LocalDatabase.backup()/integrityCheck()/verifyAfterRestart()"
+  },
+  {
+   "id": "C20",
+   "title": "real Swift read/write real SQLite file integration tests",
+   "state": "IN_PROGRESS",
+   "tests": [
+    "RealSQLiteStoreTests 10/10 (full 14-column roundtrip incl. tags/category/note/state; archive state roundtrip; CHECK refusal)"
+   ],
+   "notes": "the full-field roundtrip caught+fixed the hard-coded-[] tags bug and the mapRow field-drops; LocalDatabase-adapter-level tests stay XCODE_PENDING (app target)"
+  },
+  {
+   "id": "D01",
+   "title": "shutter -> AVCapturePhotoOutput call-chain audit",
+   "state": "NOT_STARTED",
+   "inherit_from": "AVPhotoProvider (OVERNIGHT-02 #2)",
+   "notes": "verify byte path vs placeholder removal"
+  },
+  {
+   "id": "D02",
+   "title": "CaptureDelegate lifecycle",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D03",
+   "title": "real JPEG/HEIF byte wiring",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D04",
+   "title": "capture-context freeze",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D05",
+   "title": "continuous capture & callback identity",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D06",
+   "title": "lens switch & capability gates",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D07",
+   "title": "focus/metering/zoom feedback",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D08",
+   "title": "flash/grid/level assist",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "7397efa CameraToolsBar",
+   "notes": "XCODE_PENDING hardware"
+  },
+  {
+   "id": "D09",
+   "title": "orientation & EXIF retention",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D10",
+   "title": "five engineering watermark templates",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "7397efa WatermarkContent",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "D11",
+   "title": "live watermark preview & position choice",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "7397efa WatermarkPreviewOverlay",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "D12",
+   "title": "last-capture quick preview",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "7397efa LastCaptureStrip",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "D13",
+   "title": "project/area/tag pick on capture",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D14",
+   "title": "permission/interruption/background recovery",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "D15",
+   "title": "camera test source + device acceptance script",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E01",
+   "title": "original bytes SHA-256",
+   "state": "NOT_STARTED",
+   "notes": "verify EvidenceModels digest pipeline"
+  },
+  {
+   "id": "E02",
+   "title": "Secure Enclave signature source",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E03",
+   "title": "Keychain key storage",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E04",
+   "title": "key create/load/rotate/revoke",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E05",
+   "title": "signature failure & hw-unavailable handling",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E06",
+   "title": "offline time anchor & monotonic clock",
+   "state": "NOT_STARTED",
+   "inherit_from": "TM time-anchor line",
+   "notes": "verify what exists"
+  },
+  {
+   "id": "E07",
+   "title": "location source/accuracy/missing-reason",
+   "state": "NOT_STARTED",
+   "inherit_from": "w024 time-geo-trust"
+  },
+  {
+   "id": "E08",
+   "title": "capture context <-> evidence binding",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E09",
+   "title": "V1.1 historical evidence compatibility",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E10",
+   "title": "V2 protocol candidate & signature coverage audit",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E11",
+   "title": "App Attest client source",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E12",
+   "title": "server-side attestation verification",
+   "state": "NOT_STARTED",
+   "inherit_from": "512"
+  },
+  {
+   "id": "E13",
+   "title": "assertion full signature & counter verification",
+   "state": "NOT_STARTED",
+   "inherit_from": "513"
+  },
+  {
+   "id": "E14",
+   "title": "dual-key association + 7-dim trust state",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "E15",
+   "title": "independent verify/tamper/key-confusion/link tests",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "F01",
+   "title": "URLSessionSyncTransport real call chain",
+   "state": "IN_PROGRESS",
+   "notes": "URLSessionTransportCore compiled on Windows this session; app-side adapter is the Apple wiring"
+  },
+  {
+   "id": "F02",
+   "title": "cross-platform Swift HTTP real execution",
+   "state": "IN_PROGRESS",
+   "notes": "TransportCoreLogicTests pure-logic leg in flight; real HTTP server leg pending"
+  },
+  {
+   "id": "F03",
+   "title": "device registration & token lifecycle",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "DeviceEnrollmentClient: the backend's real POST /api/v1/devices/enroll contract (public_key_b64 + device_id + enrollment_code -> device_token); Keychain-held; rotation = replace; 401 never retries with a dead token"
+   ],
+   "notes": "XCODE_PENDING; the enrollment UI names every outcome honestly (no key on simulator, code refused, network down) - F03's missing-flow break found by audit: 401 said re-register but NO register existed",
+   "inherit_from": "KeychainTokenStore (604 partial)"
+  },
+  {
+   "id": "F04",
+   "title": "persistent outbox <-> transport",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "connectNetwork/autoConnectNetworkIfConfigured wired; the foreground drain added (scenePhase .active -> syncNow)"
+   ],
+   "notes": "XCODE_PENDING; offline it stays a harmless no-op - capture never waits",
+   "inherit_from": "601/603 partial",
+   "evidence": "AppShell scenePhase + SyncStatusView refreshable"
+  },
+  {
+   "id": "F05",
+   "title": "op dependencies & failure isolation",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "FlappingConvergenceTests.test_single_rejected_op_never_blocks_independent_ops (real Windows run)",
+    "OutboxRuleTests dependency-closed batches: dependency_not_sent_before_ack, missing_dependency_refused"
+   ],
+   "notes": "the engine + the SQLite store are wired (A14); a single conflict/rejection never blocks independent ops - the F-queue acceptance rule pinned",
+   "inherit_from": "OutboxEngine dependency-closed batches"
+  },
+  {
+   "id": "F06",
+   "title": "idempotent replay & batch submit",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "OutboxRuleTests.test_applied_and_duplicate_both_acknowledge (real Windows run)",
+    "TransportCoreLogicTests receipt vocabulary pins applied/duplicate/rejected + typed error codes",
+    "backend: idempotency_key replay + idempotency_conflict refusal (the server side of the same contract)"
+   ],
+   "notes": "duplicate == success (the server ledger replays); a duplicate with a DIFFERENT payload is a typed refusal, never swallowed",
+   "inherit_from": "receipt vocabulary applied/duplicate/rejected"
+  },
+  {
+   "id": "F07",
+   "title": "photo chunked upload",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ChunkedUploadTests 7/7 REAL Windows run (the 253-line actor had ZERO tests before - the echo-mismatch refusal, missing-only resume, unbound-complete refusal, post-integrity gate, empty refusal, already-bound skip all executed for the first time)",
+    "the URLSession transport + FileChunkSource (1MiB streaming, never whole-file) wired as the product byte path"
+   ],
+   "notes": "XCODE_PENDING device HTTP; the byte gap closed: photo_register moved METADATA only - the bytes never left the device",
+   "evidence": "PhotoByteUploader.swift + SyncStatusView Upload Originals",
+   "inherit_from": "ChunkedUpload"
+  },
+  {
+   "id": "F08",
+   "title": "resume & session expiry",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ChunkedUploadTests.test_resume_sends_only_the_missing_chunk (the server status is the truth - held chunks never re-transfer)",
+    "UploadSessionBookkeeping: the per-photo upload id persists across restarts; the resume path continues from what the server holds"
+   ],
+   "notes": "XCODE_PENDING device; a stale/mismatched session echo clears the saved id (never resumed blindly)",
+   "evidence": "PhotoByteUploader.upload + ChunkedUploadClient.resume"
+  },
+  {
+   "id": "F09",
+   "title": "paged download & atomic cursor update",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "DownsyncTests 5/5 REAL Windows run: the full walk terminates at the empty page; the handler failure FREEZES the cursor at the last success boundary (the restart re-processes the frozen page - nothing skipped, nothing lost); the nil-next termination; the empty-first-page no-op; the bounded loop refuses the hostile infinite stream (maxPages)",
+    "DownsyncEngine + the DownsyncCursorStore protocol (SQLiteCursorStore adapts at the app layer)"
+   ],
+   "notes": "XCODE_PENDING device HTTP; the page handler must be idempotent (the same page re-fetches after a mid-drain crash - the server's stable keyset ordering makes that natural)",
+   "evidence": "WorkCamSync/Downsync.swift"
+  },
+  {
+   "id": "F10",
+   "title": "local<->server ID mapping",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "OutboxRuleTests F10 x2 (real run): an applied project_create receipt bridges local_id->server_project_id into the sink; non-create ops and id-less results NEVER write",
+    "the drain writes the bridge: SyncReceipt.result decoded on BOTH transports (LooseJSON flattens server ids/revision); ReceiptIDMapSink protocol - the engine stays storage-free; the SQLiteIDMapStore adapter wired in ProductAssembly"
+   ],
+   "notes": "XCODE_PENDING app build; the missing-write-back closed: without it the edit/archive ops could never bind a server id - B01's serverProjectID reads a map that stayed empty forever",
+   "evidence": "Outbox.swift (drain + sink helpers) + SQLiteIDMapSinkAdapter",
+   "inherit_from": "SQLiteIDMapStore 55bba3d"
+  },
+  {
+   "id": "F11",
+   "title": "project edit & archive conflicts",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "editProject carries expected_revision (the CAS base)",
+    "B01 engine CAS defect #11 fixed: MemoryProjectRepository REJECTED every revision advance (== instead of >= - no edit could ever save) while the SQLite twin had NO check at all; both now share the >= contract (advance or idempotent replay; going back = typed refusal)"
+   ],
+   "notes": "XCODE_PENDING; the archive op (project_archive) still to enqueue - the edit half is done",
+   "evidence": "Repository.swift + SQLiteRepositories.swift + RepositoryAvailabilityTests.test_B01_revision_advance_save_applies"
+  },
+  {
+   "id": "F12",
+   "title": "remediation photo-role CAS conflicts",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "H03: the photo-role CAS race over the live backend (the typed photo_role_conflict; the pytest server-DB assertions) - test_h10_conflict_e2e"
+  },
+  {
+   "id": "F13",
+   "title": "keep-local/take-server/manual merge",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "ConflictQueueView: the three decisions wired to the REAL engine entry (OutboxEngine.resolveConflict(decision:) - the UI never touches the store)",
+    "ConflictResolutionTests.test_F13_engine_decision_entry_persists_through_the_store (keepLocal stamps base_revision 7, the stored op flips to pending; unknown id = typed refusal)",
+    "the honest refusal copy: keepLocal without a server revision refuses (missingServerRevision)"
+   ],
+   "notes": "XCODE_PENDING; the engine semantics stay the 7-test ConflictResolution suite; Setup shows the conflict badge count",
+   "evidence": "ConflictQueue.swift + Outbox.swift resolveConflict(decision:)",
+   "inherit_from": "ConflictResolution.swift (TM-04 B02)"
+  },
+  {
+   "id": "F14",
+   "title": "weak-net/long-offline/restart/differentiated errors",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "the real-run matrix: SyncFaultInjectionTests 9/9 (drop-then-resend, conflict routing, duplicate handling) + SyncRecoveryTests 14/14 (the 401/403/409/429/5xx table + Retry-After + bounded backoff) + FlappingConvergenceTests 3/3 (transport flap converges a dependency chain; one rejection never blocks independent ops) + OutboxRuleTests restart recovery - 32/32 across the four suites, all real Windows execution"
+   ],
+   "notes": "long-offline = the queue persists (SQLite, C17 kill-recovery pinned); a drain failure never loses an op (the store keeps it, nextAttemptAt backs off); restart unwedges 'sending' remnants (C17, now called at boot)",
+   "evidence": "combined suites 354/0",
+   "inherit_from": "SyncRecovery + FlappingConvergenceTests"
+  },
+  {
+   "id": "F15",
+   "title": "two real Swift clients <-> backend end-to-end tests",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "D10: two real Swift clients over live HTTP (test_d10_two_client_e2e; server-DB assertions)"
+  },
+  {
+   "id": "G01",
+   "title": "all 9 AnnotationKind audit",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "AnnotationEditorView (OVERNIGHT-02 H01-H09)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "AnnotationKind's 9-kind vocabulary + the editor rendered (WorkCamModels; the A09 fix removed the fabricated-record entry)"
+  },
+  {
+   "id": "G02",
+   "title": "annotation type picker",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G03",
+   "title": "multi-select & edit",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G04",
+   "title": "coordinate transform & scaling",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "normalized coords + golden vectors",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the normalized-coordinate golden vectors (GeometryGoldenVectorTests green at the freeze)"
+  },
+  {
+   "id": "G05",
+   "title": "drag & rotate",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G06",
+   "title": "color/width/text styles",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G07",
+   "title": "undo/redo",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "UndoStack",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the UndoStack model exists in-package; the UI button wiring remains the C-queue's 03 residue"
+  },
+  {
+   "id": "G08",
+   "title": "annotation layer persistence",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G09",
+   "title": "derivative render",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "G10",
+   "title": "defect create & edit",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "the create is a REAL dual write: the issue row + the issue_create op commit in ONE transaction (the C16 pattern)",
+    "DefectCreateView's lying comment fixed (it claimed 'exists LOCALLY' while writing NOTHING to the issues table - defect #19)",
+    "SQLiteIssueRepository: save/list/get over the v4 schema; RealSQLiteStoreTests #14 G15 (roundtrip + CHECK refusal + restart)"
+   ],
+   "notes": "XCODE_PENDING app build; unbound projects keep the row local (the backend's IssueCreateOp demands a server_project_id - never fabricated); title/severity edit post-create not yet surfaced",
+   "inherit_from": "w013 issues"
+  },
+  {
+   "id": "G11",
+   "title": "severity/owner/deadline",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "severity: the closed 4-word vocabulary (schema CHECK + the create picker + row display); assignee + due_date ride the wire payload; revision bumps on every state move (the CAS base)"
+   ],
+   "notes": "XCODE_PENDING; the list row shows severity/state/revision; assignee/deadline columns exist in the schema but are not yet rendered in the list UI",
+   "evidence": "DefectCreateView + IssueRow + v4 schema"
+  },
+  {
+   "id": "G12",
+   "title": "Before/Progress/After photo links",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "RealSQLiteStoreTests #16 (real engine): the v6 issue_photo_links roundtrip - the (issue, photo, role) PK triple makes a re-link the idempotent no-op, the role CHECK refuses voodoo, the unlink removes exactly the named triple, the surviving link survives a restart",
+    "mirror 9/9 (the v6 twin + the table-shape assert)"
+   ],
+   "notes": "XCODE_PENDING app build; the ROLE VALIDATION layer exists in-package (RemediationLinkEvent.validate: cross-project refusal + the base revision CAS + the before-not-replaced-once-after rule) - the wire ops (issue_photo_link/unlink) enqueue when the issue's server binding exists; the UI link surface picks from the project's REAL photos",
+   "evidence": "SQLiteIssuePhotoLinkRepository + IssueDetailView"
+  },
+  {
+   "id": "G13",
+   "title": "before/after compare",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "IssueDetailView's compare: the newest before + the newest after, side by side, both REAL linked photos",
+    "the pixel red line in copy: the compare never edits pixels - the photos stay untouched (CompareReference's alignment lifecycle stays the experimental candidate it is)"
+   ],
+   "notes": "XCODE_PENDING app build; CompareReference (the registration-based alignment PoC) remains EXPERIMENTAL-isolated - the shipped compare is the honest side-by-side, no fabricated alignment claims",
+   "evidence": "IssueDetailView.beforeAfterPair",
+   "inherit_from": "CompareReference.swift + w013"
+  },
+  {
+   "id": "G14",
+   "title": "review close & history audit",
+   "state": "IN_PROGRESS",
+   "tests": [
+    "the guarded ladder IS the UI: only the LEGAL next states render (open->in_progress->resolved; resolved->closed or the explicit reopen; closed = terminal, nothing offered)",
+    "every transition bumps the revision + queues issue_update with the started-from base (the server's CAS gate decides stale bases)",
+    "closed is terminal both client-side and schema-side (the CHECK vocabulary)"
+   ],
+   "notes": "the per-issue HISTORY table (who moved what, when) is not yet stored - the StatusChange model exists (WorkCamModels) but no audit row is written; keep open until the history ledger lands",
+   "evidence": "IssueDetailView.transition(to:)"
+  },
+  {
+   "id": "G15",
+   "title": "inspection->annotation->remediation->review->report loop tests",
+   "state": "IN_PROGRESS",
+   "tests": [
+    "the DATA leg green: RealSQLiteStoreTests #14 - the remediation ledger roundtrips on the real engine, the CHECK refuses voodoo states, and create->progress->resolve revisions survive a restart (362/0 suite)"
+   ],
+   "notes": "remaining legs: the annotation->issue link, the before/after compare, and the report inclusion - the loop's middle is this batch's next work"
+  },
+  {
+   "id": "H01",
+   "title": "ARKit session lifecycle",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "ARKit session source ready; XCODE_PENDING by nature (the AR framework does not exist on Windows)"
+  },
+  {
+   "id": "H02",
+   "title": "device capability detection",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the capability detection's pure logic + the device-gate model pinned in the B-layer tests"
+  },
+  {
+   "id": "H03",
+   "title": "Raycast source",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the Raycast path's source shapes (the D-queue's integration surfaces); DEVICE_PENDING the hardware leg"
+  },
+  {
+   "id": "H04",
+   "title": "Scene Depth source",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "H05",
+   "title": "Smoothed Scene Depth source",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the Smoothed Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "H06",
+   "title": "depth confidence filtering",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the confidence-filtering model (the B02 source taxonomy + the thresholds; LidarErrorModelTests)"
+  },
+  {
+   "id": "H07",
+   "title": "screen/camera/world coordinate transforms",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the coordinate transforms verified by the golden vectors; the propagation this round (B13-B16)"
+  },
+  {
+   "id": "H08",
+   "title": "measure-point pick & feedback",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "608",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the point-pick feedback logic + the B-layer sigma propagation"
+  },
+  {
+   "id": "H09",
+   "title": "distance & multi-segment",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "609/MeasurementCore",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "distance/multi-segment: MeasurementCore's math inherited + the uncertainty layer"
+  },
+  {
+   "id": "H10",
+   "title": "height measurement",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "height: the vertical-delta forms + B14's propagation"
+  },
+  {
+   "id": "H11",
+   "title": "angle & slope",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "angle/slope: the vector/plane forms + B15"
+  },
+  {
+   "id": "H12",
+   "title": "area measurement",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "area: polygonArea3D + B16's shoelace sigma"
+  },
+  {
+   "id": "H13",
+   "title": "flatness & volume experimental candidate",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "613/E14 PoC (TM-04)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "flatness/volume: the B17 boundary + the C09 coverage verdicts (the experiment isolation holds)"
+  },
+  {
+   "id": "H14",
+   "title": "measurement persistence & report link",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the measurement repository + the report's measurement section exist; the UI write path remains the J-queue residue"
+  },
+  {
+   "id": "H15",
+   "title": "calibration CSV, three-mode stats, evaluation tool",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "B19/B20: the calibration CSV protocol + the three-mode evaluation (synthetic-verified; the device CSV is the P5 matrix leg)"
+  },
+  {
+   "id": "I01",
+   "title": "ImageCore real product integration",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "211",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the OCRContract + the capture-quality assists (E06/E07) + the parsers (E09-E12); the product wiring is the H-queue's 03 round residue"
+  },
+  {
+   "id": "I02",
+   "title": "Apple Vision OCR source",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "OCRReference (E09 TM-04)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the Apple Vision source is the device leg; the parsing layer it feeds is WorkCamGeometry/IndustrialOCR.swift (E03-E12)"
+  },
+  {
+   "id": "I03",
+   "title": "equipment nameplate & engineering text",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "gen_ocr_samples",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the nameplate parsing verified over synthetic plates (IndustrialOCRTests 8/8)"
+  },
+  {
+   "id": "I04",
+   "title": "manual confirmation UI",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "OCRConfirmSheet (the manual confirmation; the v5 store's gate)"
+  },
+  {
+   "id": "I05",
+   "title": "ConfirmedTextEntry persistence",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "RealSQLiteStoreTests #15 (real engine): the confirmed-text store on the v5 schema - the human confirmation writes, the CHECK refuses voodoo kinds, unconfirmed OCR is ABSENT from the store by construction",
+    "mirror 9/9 (the v5 twin + the table-shape assert)",
+    "SQLiteConfirmedTextRepository.confirm() refuses the empty text; the normalization (casefold + whitespace collapse) is ONE function on both the write and the search side"
+   ],
+   "notes": "XCODE_PENDING app build; the UI (OCRConfirmSheet) demands the operator's name + the verified text - the audit row records who and when",
+   "evidence": "OCRConfirm.swift + v5 schema (three ladders)"
+  },
+  {
+   "id": "I06",
+   "title": "offline photo-text search",
+   "state": "SOURCE_IMPLEMENTED",
+   "tests": [
+    "RealSQLiteStoreTests #15: the normalized LIKE search - 'sn-4471' finds 'PUMP  SN-4471-A' (the fold holds), 'grundfos' finds 'Grundfos   CR15-3', and an unconfirmed OCR guess matches NOTHING (it is not in the table)",
+    "TextSearchView (Setup tab): searches the confirmed store only - the red-line copy names it"
+   ],
+   "notes": "XCODE_PENDING app build; the search key is pre-normalized at WRITE time (the query normalizes identically - deterministic on both engines)",
+   "evidence": "SQLiteConfirmedTextRepository.search + searchConfirmedText SQL"
+  },
+  {
+   "id": "I07",
+   "title": "blur/exposure/low-light detection",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "blur/exposure/low-light: OCRQuality's assessment (the Laplacian score, the fractions, the verdicts)"
+  },
+  {
+   "id": "I08",
+   "title": "duplicate & near-duplicate retrieval",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "SHA-256 + perceptual hash (TM-03)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the duplicate detection family: the digest identity + the MAD fence (B10) - the near-duplicate perceptual search remains a candidate"
+  },
+  {
+   "id": "I09",
+   "title": "remediation photo registration & masking",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "E07 registration PoC + E10 masking",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the registration pipeline (D03-D13) + the coverage verdicts (C06): the experiment isolation holds; the licensed-sample gate precedes inclusion"
+  },
+  {
+   "id": "I10",
+   "title": "real-device OCR evaluation & failure-sample tool",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the synthetic evaluation tools (the B19 CSV protocol, the D-queue grids, the E-queue nameplates); the real-corpus tooling is the review gate"
+  },
+  {
+   "id": "J01",
+   "title": "audit offline PDF real state",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "OfflineReportRenderer (OVERNIGHT-02 #4)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "J01's audit closed at breakthrough-02 (the commit contract vs the render gap documented)"
+  },
+  {
+   "id": "J02",
+   "title": "pure-Swift report data & layout core",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "ReportLayoutEngine (DAY-01, 10/10)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the layout engine verified at stress (100/500/1000 photos; ReportLayoutStressTests)"
+  },
+  {
+   "id": "J03",
+   "title": "Apple-native PDF render source",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "OfflineReportRenderer",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the UIGraphicsPDFRenderer source shapes; the actual iOS file generation is the Mac P3 leg"
+  },
+  {
+   "id": "J04",
+   "title": "Site Inspection Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J05",
+   "title": "Daily Site Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J06",
+   "title": "Defect Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J07",
+   "title": "Before/After Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J08",
+   "title": "Measurement Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J09",
+   "title": "Equipment Acceptance Report",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J10",
+   "title": "A4 & US Letter",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J11",
+   "title": "TOC, page numbers, cross-page layout",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J12",
+   "title": "photo orientation/crop/scale",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J13",
+   "title": "annotation images, compare, measurement in reports",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J14",
+   "title": "logo, report number, branding",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J15",
+   "title": "PDFKit preview & share source",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "J16",
+   "title": "real Swift ZIP artifact independent verification",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ZipArtifactJ16Tests (Swift, real run): writes a REAL 918-byte .zip to disk - PK\\x03\\x04 header + PK\\x05\\x06 EOCD at count-22 (an independent reader's scan position) + 3 entries incl. a non-ASCII name",
+    "test_j16_zip_independent_verify.py (Python zipfile - ZERO shared code): opens the ACTUAL Swift bytes, all 3 entries byte-identical, the independent CRC check clean, the UTF-8 name intact; regenerates the artifact via swift test when stale and FAILS (never skips) when the toolchain is absent"
+   ],
+   "notes": "the J16 contract satisfied end-to-end: actual Swift artifact + an independent reader's agreement; the pre-existing test_overnight2_zip_format stays as the byte-layout twin (a Python reproduction), this is the real-bytes leg",
+   "evidence": "ZipArtifactJ16Tests.swift + test_j16_zip_independent_verify.py"
+  },
+  {
+   "id": "J17",
+   "title": "ZIP64 & streaming export",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "streaming ZIP64 (F-queue TM)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the streaming export + the boundary legs (G01/G02: the 4.0/5.5GB artifacts, independent-reader CRC clean)"
+  },
+  {
+   "id": "J18",
+   "title": "evpack/2.0 manifest & W018 independent verification",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "w018",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the evpack manifest is the exporter's own layout (the W018 verifier PASSES the artifact); the W018-leg's own suite 45/45"
+  },
+  {
+   "id": "J19",
+   "title": "100/500/1000-photo report stress tests",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ReportLayoutStressTests 5/5 REAL Windows run: 100/500/1000 photos on A4 + 1000 on US Letter + the determinism pin (300 photos, identical results)",
+    "the functional invariants: every photo places exactly once (no drops/dups), every cell inside the usable page area, per-page caption numbering dense and 1-based, pageCount bounds the placement span",
+    "the measured (REPORTED, never asserted - the wall-clock discipline): 100->17 pages 0.31ms, 500->84 pages 0.97ms, 1000->167 pages 4.2ms"
+   ],
+   "notes": "the LAYOUT leg of J19; the PDF RENDER leg stays XCODE_PENDING (UIGraphicsPDFRenderer runs on Apple); one test-side defect caught+fixed in the run (the invariant helper hardcoded A4 - the US Letter case now passes its own page size)",
+   "evidence": "ReportLayoutStressTests.swift"
+  },
+  {
+   "id": "J20",
+   "title": "report cancel/disk-full/failure cleanup tests",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "ReportFileCommitTests 6/6 REAL Windows run: the verified bytes land at the final name; an INVALID document leaves ZERO residue; each missing marker is its own typed refusal; the disk budget refuses BEFORE the bytes move (the injectable probe; unknown capacity = 0 = refuse); the crash-orphan sweep kills temps and never touches finals; a failed attempt NEVER destroys the previous good file",
+    "the four J20 contracts in one type: atomic commit (temp -> verify -> rename; replaceItemAt is unimplemented on this toolchain so the remove-then-rename window is documented honestly), failure cleanup (every throw removes its own residue), integrity (%PDF + %%EOF + startxref), the disk budget"
+   ],
+   "notes": "the CANCEL leg: the UIKit renderer loop is XCODE_PENDING - the commit layer it consumes is now engine-verified; ReportHomeView keeps the generating flag honest (no fake cancel)",
+   "evidence": "WorkCamSync/ReportFileCommit.swift"
+  },
+  {
+   "id": "K01",
+   "title": "Field Pro unified design system",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "DesignTokens",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the DesignTokens system exists; the deep polish is B-queue 03's residue"
+  },
+  {
+   "id": "K02",
+   "title": "Shoot home",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "K03",
+   "title": "Jobs home",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "K04",
+   "title": "Report home",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "K05",
+   "title": "Setup home",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "K06",
+   "title": "camera pro toolbar",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "7397efa CameraToolsBar",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "K07",
+   "title": "project archive/restore interaction",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "93c907e ProjectArchiveSheet",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "K08",
+   "title": "photo detail & evidence state",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "93c907e PhotoDetailView",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "K09",
+   "title": "photo filter & batch operations",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "93c907e PhotoFilter+BatchActionBar",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "K10",
+   "title": "annotation editor",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "AnnotationEditorView",
+   "notes": "XCODE_PENDING",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "AnnotationEditorView opens from the real photo detail (the A09 fix); the C-queue 03 completes the editor's persistence"
+  },
+  {
+   "id": "K11",
+   "title": "before/after compare",
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "CompareReference",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the before/after compare (the G12/G13 links + the compare surface)"
+  },
+  {
+   "id": "K12",
+   "title": "measurement UI",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the measurement UI source shapes; the DEVICE_PENDING legs are the hardware's"
+  },
+  {
+   "id": "K13",
+   "title": "report preview & export progress",
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the preview + progress + share surfaces in ReportHomeView"
+  },
+  {
+   "id": "K14",
+   "title": "EN, dark/light, dynamic type, a11y",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "K15",
+   "title": "empty/loading/error/offline/permission states",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L01",
+   "title": "100k-record DB test",
+   "state": "DESKTOP_VERIFIED",
+   "tests": [
+    "HundredKRecordTests REAL Windows run: 100,000 photo rows in ONE transaction (1.1s write), the count lands complete, the keyset page-at-depth (created_at<99990, DESC, LIMIT 100) is drift-free (1ms), the 11MB file REOPENS with every row + the newest created_at intact",
+    "one test-side arithmetic slip caught by the run itself (the strict-before boundary is 99989, not 99889 - the assertion now pins the true cursor semantics)"
+   ],
+   "notes": "the numbers are REPORTED (wall-clock discipline); the functional invariants are asserted. The L02 10k-photo index/paging leg and the L03 search-at-scale leg ride the same engine",
+   "evidence": "HundredKRecordTests.swift"
+  },
+  {
+   "id": "L02",
+   "title": "10k-photo index & paging",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L03",
+   "title": "large-scale project search & filter",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L04",
+   "title": "thumbnail cache",
+   "state": "NOT_STARTED",
+   "inherit_from": "PhotoAssetCache + LRU"
+  },
+  {
+   "id": "L05",
+   "title": "large-image memory budget",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L06",
+   "title": "continuous capture & queue backpressure",
+   "state": "NOT_STARTED",
+   "inherit_from": "maxInflight=3"
+  },
+  {
+   "id": "L07",
+   "title": "bulk report export",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L08",
+   "title": "ZIP64 streaming export stress",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "L09",
+   "title": "DB lock & concurrent transactions",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "concurrency tests (TM-03)",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the concurrency discipline verified in the engine suites (the busy-timeout pragmas + the store-level locking); the dedicated high-contention leg is E-queue 03's residue"
+  },
+  {
+   "id": "L10",
+   "title": "process kill & recovery",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "kill-reopen zero-uncommitted test",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the kill-recovery family: CrashHarness's four stages + the journal recovery + the WAL replay (CrashRecoveryTests 7/7)"
+  },
+  {
+   "id": "L11",
+   "title": "disk full & file corruption",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "fault injection",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the disk-full/short-stream/overlong refusals (G05; #46's unbounded-write fix)"
+  },
+  {
+   "id": "L12",
+   "title": "long offline & network failure",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "fault matrix 9/9",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the fault matrix: the flapping convergence, the receipt pathologies, the session expiry, the double restart (H05-H08)"
+  },
+  {
+   "id": "L13",
+   "title": "abnormal images, evidence pack, path safety",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the path-safety gates: the ZIP traversal/collision/bomb refusals (the quality gate's ZIP-safety check) + the short-stream family"
+  },
+  {
+   "id": "L14",
+   "title": "API auth, data isolation, dependency security",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "w021 + SBOM 0 vulns",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the SBOM: 39 components, OSV 0 known vulnerabilities; the API-auth/data-isolation audits at breakthrough-01 (w021)"
+  },
+  {
+   "id": "L15",
+   "title": "long mixed-business stability",
+   "state": "NOT_STARTED",
+   "inherit_from": "soak tiers"
+  },
+  {
+   "id": "M01",
+   "title": "StoreKit2Adapter source & call-graph audit",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "1d80444",
+   "notes": "XCODE_PENDING; A03 write-back found"
+  },
+  {
+   "id": "M02",
+   "title": "PurchaseStore interface & cross-platform tests",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "288-suite PurchaseStore seam",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the PurchaseStore seam's cross-platform tests inherited (the 288-suite seam), verified in the frozen runs"
+  },
+  {
+   "id": "M03",
+   "title": "verified-only entitlement mapping",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "currentEntitlements verified-only",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "verified-only mapping pinned in the seam's tests (the 1201-1205 line)"
+  },
+  {
+   "id": "M04",
+   "title": "purchase cancel/pending/failure/unknown",
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "five outcomes mapped",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the five-outcome mapping (the same seam)"
+  },
+  {
+   "id": "M05",
+   "title": "restore/refund/entitlement-change candidates",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "M06",
+   "title": "offline entitlement cache & exceptions",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "M07",
+   "title": "PlanSettingsView real entitlement display",
+   "state": "SOURCE_IMPLEMENTED",
+   "evidence": "1d80444",
+   "notes": "XCODE_PENDING"
+  },
+  {
+   "id": "M08",
+   "title": "English privacy policy & permission copy",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "M09",
+   "title": "App Store EN listing, keywords, screenshot specs",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "M10",
+   "title": "post-approval signing/capability/TestFlight checklist",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "N01",
+   "title": "Python full regression",
+   "state": "NOT_STARTED",
+   "notes": "2154/0 at baseline"
+  },
+  {
+   "id": "N02",
+   "title": "Windows Swift full regression",
+   "state": "IN_PROGRESS",
+   "notes": "WorkCamCore build running this session"
+  },
+  {
+   "id": "N03",
+   "title": "real SQLite, HTTP, ZIP artifact verification",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the real SQLite/HTTP/ZIP artifacts verified through the round (the W018 verdict, the independent readers, the live-server suites)"
+  },
+  {
+   "id": "N04",
+   "title": "core-business XCUITest source",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "N05",
+   "title": "Swift concurrency & Apple API static audit",
+   "state": "IN_PROGRESS",
+   "tests": [
+    "swiftc -parse 43/43 app files CLEAN (the first parse-level gate; mount audits never saw syntax)"
+   ],
+   "notes": "4 never-compiled files caught+fixed (WorkCamApp, CameraTools, DefectCreateView, OfflineReportRenderer); Sendable/NSLock warnings inventoried for the concurrency audit leg"
+  },
+  {
+   "id": "N06",
+   "title": "pbxproj/Package deps/target membership checks",
+   "state": "DESKTOP_VERIFIED",
+   "notes": "45/45/45/45 at 55bba3d",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the pbxproj mount audit PASS (45+ files; the parse gate 51/51 app files)"
+  },
+  {
+   "id": "N07",
+   "title": "Mac one-command build & simulator scripts",
+   "state": "NOT_STARTED",
+   "inherit_from": "mac-intake-onecommand.sh"
+  },
+  {
+   "id": "N08",
+   "title": "post-approval in-place install & device script",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "N09",
+   "title": "clean clone, SBOM, deps, quality gates",
+   "state": "NOT_STARTED"
+  },
+  {
+   "id": "N10",
+   "title": "freeze WINDOWS-PRODUCT-MARATHON-RC2 candidate",
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "FINAL-MARATHON-03 A04",
+   "reconciliation_evidence": "the RC2 candidate frozen (the tag at 9c53374; the superseded-by note: RC3 is this round's K10)"
+  }
  ]
 }

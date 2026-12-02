@@ -222,6 +222,33 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (7);")
         conn.commit()
+    # v8 (FINAL-MARATHON-03 C11): the annotations table - the
+    # editor's REAL persistence.
+    if current < 8:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS annotations (
+                annotation_id TEXT PRIMARY KEY,
+                photo_id     TEXT NOT NULL
+                             REFERENCES photos(photo_id),
+                kind         TEXT NOT NULL
+                             CHECK (kind IN
+                             ('point','arrow','rectangle',
+                              'ellipse','freehand','text',
+                              'polygon','measurement_line',
+                              'number_marker')),
+                points_json  TEXT NOT NULL,
+                color_hex    TEXT NOT NULL DEFAULT '#FF6600',
+                stroke_width REAL NOT NULL DEFAULT 3.0,
+                text_content TEXT,
+                marker_number INTEGER,
+                z_order      INTEGER NOT NULL DEFAULT 0,
+                version      INTEGER NOT NULL DEFAULT 1,
+                updated_at   REAL NOT NULL
+            );
+        """)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (8);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -261,7 +288,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 7
+        assert version == 8
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -307,7 +334,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 7
+        assert version == 8
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -332,7 +359,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 7
+        assert version == 8
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

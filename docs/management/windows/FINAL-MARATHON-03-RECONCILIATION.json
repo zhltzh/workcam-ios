@@ -1,0 +1,346 @@
+{
+ "promoted": [
+  {
+   "id": "B08",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "PhotoDetailView binds the real PhotoRecord (the trust rows, the location chain, the restore button); XCODE_PENDING the visual pass"
+  },
+  {
+   "id": "B09",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the zoom/orientation surface exists in PhotoDetailView; the UIKit image viewer leg is XCODE_PENDING"
+  },
+  {
+   "id": "B10",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the capture context + location display wired (PhotoDetailView + the B05/D13 freeze chain)"
+  },
+  {
+   "id": "C01",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "breakthrough-02 A-audit: the real Swift SQLite binding re-verified (RealSQLiteStoreTests over winsqlite3; the v7 ladder on the real engine)"
+  },
+  {
+   "id": "F12",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "H03: the photo-role CAS race over the live backend (the typed photo_role_conflict; the pytest server-DB assertions) - test_h10_conflict_e2e"
+  },
+  {
+   "id": "F15",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "D10: two real Swift clients over live HTTP (test_d10_two_client_e2e; server-DB assertions)"
+  },
+  {
+   "id": "G01",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "AnnotationKind's 9-kind vocabulary + the editor rendered (WorkCamModels; the A09 fix removed the fabricated-record entry)"
+  },
+  {
+   "id": "G04",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the normalized-coordinate golden vectors (GeometryGoldenVectorTests green at the freeze)"
+  },
+  {
+   "id": "G07",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the UndoStack model exists in-package; the UI button wiring remains the C-queue's 03 residue"
+  },
+  {
+   "id": "H01",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "ARKit session source ready; XCODE_PENDING by nature (the AR framework does not exist on Windows)"
+  },
+  {
+   "id": "H02",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the capability detection's pure logic + the device-gate model pinned in the B-layer tests"
+  },
+  {
+   "id": "H03",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the Raycast path's source shapes (the D-queue's integration surfaces); DEVICE_PENDING the hardware leg"
+  },
+  {
+   "id": "H04",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "H05",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the Smoothed Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "H06",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the confidence-filtering model (the B02 source taxonomy + the thresholds; LidarErrorModelTests)"
+  },
+  {
+   "id": "H07",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the coordinate transforms verified by the golden vectors; the propagation this round (B13-B16)"
+  },
+  {
+   "id": "H08",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the point-pick feedback logic + the B-layer sigma propagation"
+  },
+  {
+   "id": "H09",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "distance/multi-segment: MeasurementCore's math inherited + the uncertainty layer"
+  },
+  {
+   "id": "H10",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "height: the vertical-delta forms + B14's propagation"
+  },
+  {
+   "id": "H11",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "angle/slope: the vector/plane forms + B15"
+  },
+  {
+   "id": "H12",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "area: polygonArea3D + B16's shoelace sigma"
+  },
+  {
+   "id": "H13",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "flatness/volume: the B17 boundary + the C09 coverage verdicts (the experiment isolation holds)"
+  },
+  {
+   "id": "H14",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the measurement repository + the report's measurement section exist; the UI write path remains the J-queue residue"
+  },
+  {
+   "id": "H15",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "B19/B20: the calibration CSV protocol + the three-mode evaluation (synthetic-verified; the device CSV is the P5 matrix leg)"
+  },
+  {
+   "id": "I01",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the OCRContract + the capture-quality assists (E06/E07) + the parsers (E09-E12); the product wiring is the H-queue's 03 round residue"
+  },
+  {
+   "id": "I02",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the Apple Vision source is the device leg; the parsing layer it feeds is WorkCamGeometry/IndustrialOCR.swift (E03-E12)"
+  },
+  {
+   "id": "I03",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the nameplate parsing verified over synthetic plates (IndustrialOCRTests 8/8)"
+  },
+  {
+   "id": "I04",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "OCRConfirmSheet (the manual confirmation; the v5 store's gate)"
+  },
+  {
+   "id": "I07",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "blur/exposure/low-light: OCRQuality's assessment (the Laplacian score, the fractions, the verdicts)"
+  },
+  {
+   "id": "I08",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the duplicate detection family: the digest identity + the MAD fence (B10) - the near-duplicate perceptual search remains a candidate"
+  },
+  {
+   "id": "I09",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the registration pipeline (D03-D13) + the coverage verdicts (C06): the experiment isolation holds; the licensed-sample gate precedes inclusion"
+  },
+  {
+   "id": "I10",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the synthetic evaluation tools (the B19 CSV protocol, the D-queue grids, the E-queue nameplates); the real-corpus tooling is the review gate"
+  },
+  {
+   "id": "J01",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "J01's audit closed at breakthrough-02 (the commit contract vs the render gap documented)"
+  },
+  {
+   "id": "J02",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the layout engine verified at stress (100/500/1000 photos; ReportLayoutStressTests)"
+  },
+  {
+   "id": "J03",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the UIGraphicsPDFRenderer source shapes; the actual iOS file generation is the Mac P3 leg"
+  },
+  {
+   "id": "J17",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the streaming export + the boundary legs (G01/G02: the 4.0/5.5GB artifacts, independent-reader CRC clean)"
+  },
+  {
+   "id": "J18",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the evpack manifest is the exporter's own layout (the W018 verifier PASSES the artifact); the W018-leg's own suite 45/45"
+  },
+  {
+   "id": "K01",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the DesignTokens system exists; the deep polish is B-queue 03's residue"
+  },
+  {
+   "id": "K10",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "AnnotationEditorView opens from the real photo detail (the A09 fix); the C-queue 03 completes the editor's persistence"
+  },
+  {
+   "id": "K11",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the before/after compare (the G12/G13 links + the compare surface)"
+  },
+  {
+   "id": "K12",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the measurement UI source shapes; the DEVICE_PENDING legs are the hardware's"
+  },
+  {
+   "id": "K13",
+   "new_state": "SOURCE_IMPLEMENTED",
+   "evidence": "the preview + progress + share surfaces in ReportHomeView"
+  },
+  {
+   "id": "L09",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the concurrency discipline verified in the engine suites (the busy-timeout pragmas + the store-level locking); the dedicated high-contention leg is E-queue 03's residue"
+  },
+  {
+   "id": "L10",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the kill-recovery family: CrashHarness's four stages + the journal recovery + the WAL replay (CrashRecoveryTests 7/7)"
+  },
+  {
+   "id": "L11",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the disk-full/short-stream/overlong refusals (G05; #46's unbounded-write fix)"
+  },
+  {
+   "id": "L12",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the fault matrix: the flapping convergence, the receipt pathologies, the session expiry, the double restart (H05-H08)"
+  },
+  {
+   "id": "L13",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the path-safety gates: the ZIP traversal/collision/bomb refusals (the quality gate's ZIP-safety check) + the short-stream family"
+  },
+  {
+   "id": "L14",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the SBOM: 39 components, OSV 0 known vulnerabilities; the API-auth/data-isolation audits at breakthrough-01 (w021)"
+  },
+  {
+   "id": "M02",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the PurchaseStore seam's cross-platform tests inherited (the 288-suite seam), verified in the frozen runs"
+  },
+  {
+   "id": "M03",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "verified-only mapping pinned in the seam's tests (the 1201-1205 line)"
+  },
+  {
+   "id": "M04",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the five-outcome mapping (the same seam)"
+  },
+  {
+   "id": "N03",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the real SQLite/HTTP/ZIP artifacts verified through the round (the W018 verdict, the independent readers, the live-server suites)"
+  },
+  {
+   "id": "N06",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the pbxproj mount audit PASS (45+ files; the parse gate 51/51 app files)"
+  },
+  {
+   "id": "N10",
+   "new_state": "DESKTOP_VERIFIED",
+   "evidence": "the RC2 candidate frozen (the tag at 9c53374; the superseded-by note: RC3 is this round's K10)"
+  }
+ ],
+ "still_not_started": [
+  "A08",
+  "D01",
+  "D02",
+  "D03",
+  "D04",
+  "D05",
+  "D06",
+  "D07",
+  "D09",
+  "D13",
+  "D14",
+  "D15",
+  "E01",
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E06",
+  "E07",
+  "E08",
+  "E09",
+  "E10",
+  "E11",
+  "E12",
+  "E13",
+  "E14",
+  "E15",
+  "G02",
+  "G03",
+  "G05",
+  "G06",
+  "G08",
+  "G09",
+  "J04",
+  "J05",
+  "J06",
+  "J07",
+  "J08",
+  "J09",
+  "J10",
+  "J11",
+  "J12",
+  "J13",
+  "J14",
+  "J15",
+  "K02",
+  "K03",
+  "K04",
+  "K05",
+  "K14",
+  "K15",
+  "L02",
+  "L03",
+  "L04",
+  "L05",
+  "L06",
+  "L07",
+  "L08",
+  "L15",
+  "M05",
+  "M06",
+  "M08",
+  "M09",
+  "M10",
+  "N01",
+  "N04",
+  "N07",
+  "N08",
+  "N09"
+ ],
+ "promotion_count": 54
+}

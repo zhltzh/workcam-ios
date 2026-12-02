@@ -112,6 +112,8 @@ final class ProductAssembly: ObservableObject {
             SQLiteIssuePhotoLinkRepository(db: $0) }
         self.captureJournal = db.map {
             SQLiteCaptureJournal(db: $0) }
+        self.annotations = db.map {
+            SQLiteAnnotationRepository(db: $0) }
 
         // BREAKTHROUGH-01 A04: the idempotent startup recovery -
         // classify every in-flight capture journal row BEFORE
@@ -273,6 +275,12 @@ final class ProductAssembly: ObservableObject {
     /// journal (nil on the memory fallback - without the DB
     /// there is nothing to journal across).
     private(set) var captureJournal: SQLiteCaptureJournal?
+
+    /// FINAL-MARATHON-03 C11: the annotation editor's REAL
+    /// persistence (the v8 table; nil on the memory fallback -
+    /// the editor surfaces the honest refusal, never a fake
+    /// save).
+    private(set) var annotations: SQLiteAnnotationRepository?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16

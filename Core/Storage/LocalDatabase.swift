@@ -208,6 +208,35 @@ final class LocalDatabase {
             started_at REAL NOT NULL
         );
         """,
+        // v8 (FINAL-MARATHON-03 C11): the annotations table -
+        // the editor's REAL persistence (the v7 ladder had no
+        // annotations table at all; the editor's writes had
+        // nowhere to land). The points carry the normalized
+        // (u,v) pairs as JSON; the kind is the closed 9-word
+        // vocabulary CHECK-enforced; the version column is the
+        // optimistic-concurrency base for the editor's
+        // history chain.
+        """
+        CREATE TABLE IF NOT EXISTS annotations (
+            annotation_id TEXT PRIMARY KEY,
+            photo_id     TEXT NOT NULL
+                         REFERENCES photos(photo_id),
+            kind         TEXT NOT NULL
+                         CHECK (kind IN ('point','arrow',
+                               'rectangle','ellipse','freehand',
+                               'text','polygon',
+                               'measurement_line',
+                               'number_marker')),
+            points_json  TEXT NOT NULL,
+            color_hex    TEXT NOT NULL DEFAULT '#FF6600',
+            stroke_width REAL NOT NULL DEFAULT 3.0,
+            text_content TEXT,
+            marker_number INTEGER,
+            z_order      INTEGER NOT NULL DEFAULT 0,
+            version      INTEGER NOT NULL DEFAULT 1,
+            updated_at   REAL NOT NULL
+        );
+        """,
     ]
 
     init(path: URL) throws {

@@ -22,6 +22,10 @@ func w_open(_ path: UnsafePointer<CChar>,
             _ flags: Int32, _ vfs: UnsafePointer<CChar>?) -> Int32
 @_silgen_name("sqlite3_close")
 func w_close(_ db: OpaquePointer?) -> Int32
+@_silgen_name("sqlite3_bind_null")
+func w_bind_null(_ stmt: OpaquePointer?, _ i: Int32) -> Int32
+@_silgen_name("sqlite3_column_type")
+func w_column_type(_ stmt: OpaquePointer?, _ i: Int32) -> Int32
 @_silgen_name("sqlite3_exec")
 func w_exec(_ db: OpaquePointer?, _ sql: UnsafePointer<CChar>,
              _ cb: OpaquePointer?, _ arg: OpaquePointer?,
@@ -39,8 +43,8 @@ func w_step(_ stmt: OpaquePointer?) -> Int32
 func w_finalize(_ stmt: OpaquePointer?) -> Int32
 @_silgen_name("sqlite3_bind_text")
 func w_bind_text(_ stmt: OpaquePointer?, _ idx: Int32,
-                  _ text: UnsafePointer<CChar>, _ len: Int32,
-                  _ destructor: OpaquePointer?) -> Int32
+                 _ text: UnsafePointer<CChar>, _ n: Int32,
+                 _ destructor: OpaquePointer?) -> Int32
 @_silgen_name("sqlite3_bind_int64")
 func w_bind_int64(_ stmt: OpaquePointer?, _ idx: Int32,
                   _ value: Int64) -> Int32
@@ -941,6 +945,110 @@ final class RealSQLiteStoreTests: XCTestCase {
         _ = w_finalize(stmt!)
         XCTAssertEqual(afterRestart, 1,
             "the remaining link survives the restart")
+    }
+
+    // 17. C11/C15 (FINAL-MARATHON-03): the annotation
+    // persistence on the REAL engine - the editor's save/read
+    // round-trip over the v8 table, the kind vocabulary's
+    // CHECK, the (u,v) points' exact JSON round-trip, and the
+    // restart recovery. THE RED LINE: the annotations' writes
+    // NEVER touch the photos row (the original + its digest
+    // stay immutable - asserted).
+    func test_C11_annotation_persistence_and_original_untouched()
+    {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+        exec("INSERT INTO photos (photo_id, project_id, original_sha256, original_filename, mime_type, byte_size, created_at) VALUES ('phA','p1','digest-aaa','a.jpg','image/jpeg',10,1);")
+
+        func insertAnnotation(_ id: String, _ kind: String,
+                              _ pointsJSON: String,
+                              _ version: Int64) {
+            let stmt = prepare(LocalSQL.upsertAnnotation)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, "phA", -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 3, kind, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 4, pointsJSON, -1,
+                        SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, "#0066CC", -1,
+                        SQLITE_TRANSIENT)
+            w_bind_double(stmt, 6, 2.5)
+            w_bind_null(stmt, 7)
+            w_bind_null(stmt, 8)
+            w_bind_int64(stmt, 9, 0)
+            w_bind_int64(stmt, 10, version)
+            w_bind_double(stmt, 11, 100)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+
+        insertAnnotation("ann-1", "arrow",
+            #"[{"u":0.25,"v":0.5},{"u":0.75,"v":0.5}]"#, 1)
+        insertAnnotation("ann-2", "text",
+            #"[{"u":0.4,"v":0.4}]"#, 1)
+
+        // the read-back: the points' JSON round-trip is exact
+        var stmt = prepare(LocalSQL.annotationsByPhoto)
+        w_bind_text(stmt!, 1, "phA", -1, SQLITE_TRANSIENT)
+        var rows: [(id: String, kind: String,
+                   points: String, version: Int64)] = []
+        while w_step(stmt!) == ROW {
+            rows.append((
+                String(cString: w_column_text(stmt!, 0)!),
+                String(cString: w_column_text(stmt!, 2)!),
+                String(cString: w_column_text(stmt!, 3)!),
+                w_column_int64(stmt!, 9)))
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows[0].id, "ann-1")
+        XCTAssertEqual(rows[0].kind, "arrow")
+        XCTAssertEqual(rows[0].points,
+            #"[{"u":0.25,"v":0.5},{"u":0.75,"v":0.5}]"#,
+            "the (u,v) pairs round-trip exactly")
+        XCTAssertEqual(rows[1].kind, "text")
+
+        // THE ORIGINAL-UNTOUCHED red line: the photo row's
+        // digest never changed through the annotation saves
+        stmt = prepare("SELECT original_sha256 FROM photos "
+                       + "WHERE photo_id = 'phA';")
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "digest-aaa",
+            "the annotations' writes never touched the "
+            + "photo's digest")
+
+        // the kind vocabulary refuses voodoo
+        let bad = "INSERT INTO annotations (annotation_id, "
+            + "photo_id, kind, points_json, updated_at) "
+            + "VALUES ('bad','phA','scribble','[]',1);"
+        var err: UnsafeMutablePointer<CChar>? = nil
+        XCTAssertNotEqual(
+            w_exec(db, (bad as NSString).utf8String!,
+                   nil, nil, &err), OK,
+            "the kind CHECK must refuse unknown vocabulary")
+
+        // the delete-all + reinsert (the editor's save shape)
+        stmt = prepare(LocalSQL.deleteAnnotationsByPhoto)
+        w_bind_text(stmt!, 1, "phA", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), DONE)
+        _ = w_finalize(stmt!)
+
+        // the restart: the table survives; the set is empty
+        // after the delete-all (the editor's list is the truth)
+        _ = w_close(db)
+        var reopen: OpaquePointer? = nil
+        XCTAssertEqual(
+            w_open((fileURL.path as NSString).utf8String!,
+                   &reopen,
+                   0x00000002 | 0x00000004 | 0x00010000, nil), OK)
+        db = reopen
+        stmt = prepare(LocalSQL.annotationsByPhoto)
+        w_bind_text(stmt!, 1, "phA", -1, SQLITE_TRANSIENT)
+        var count = 0
+        while w_step(stmt!) == ROW { count += 1 }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(count, 0,
+            "the delete-all took effect across the restart")
     }
 
     /// Read one photo row through the SHARED mapper (the same

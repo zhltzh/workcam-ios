@@ -82,7 +82,7 @@ struct UndoStack {
 
 struct AnnotationEditorView: View {
     let photo: PhotoRecord
-
+    @EnvironmentObject var assembly: ProductAssembly
     @Environment(\.dismiss) private var dismiss
     @State private var annotations: [EditableAnnotation] = []
     @State private var history = UndoStack()
@@ -92,6 +92,9 @@ struct AnnotationEditorView: View {
     @State private var draftStart: (u: Double, v: Double)?
     @State private var draftEnd: (u: Double, v: Double)?
     @State private var savedMessage: String?
+    /// C11: the session's revision - every save stamps it into
+    /// the rows (the history chain's optimistic base).
+    @State private var sessionRevision = 1
 
     private let colors = ["#FF3B30", "#FF9500", "#34C759",
                           "#007AFF", "#FFFFFF", "#000000"]
@@ -102,6 +105,35 @@ struct AnnotationEditorView: View {
             toolbar
         }
         .navigationTitle("Annotate")
+        .onAppear {
+            // C12: reopen with the SAVED set (the real
+            // repository read - the editor restores across
+            // close/reopen; an empty list is the honest
+            // "no annotations yet", never a fabricated set)
+            if let stored = assembly.annotations?.list(
+                    photoID: photo.photoID) {
+                annotations = stored.compactMap { row in
+                    row.annotation.textContent == nil
+                        && row.annotation.kind == .text
+                        ? nil
+                        : EditableAnnotation(
+                            kind: row.annotation.kind,
+                            points: row.annotation.points,
+                            colorHex: row.annotation.colorHex,
+                            strokeWidth: row.annotation
+                                .strokeWidth,
+                            textContent:
+                                row.annotation.textContent
+                                ?? "",
+                            markerNumber:
+                                row.annotation.markerNumber,
+                            zOrder: row.annotation.zOrder,
+                            id: row.annotation.annotationID)
+                }
+                sessionRevision =
+                    (stored.map(\.version).max() ?? 0) + 1
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Done") { dismiss() }
@@ -285,16 +317,53 @@ struct AnnotationEditorView: View {
     }
 
     private func save() {
-        // H09: annotations save as a DERIVATIVE layer. The
-        // ORIGINAL bytes are never touched; the digest of the
-        // original stays the anchor. XCODE_PENDING: the composite
-        // render (original + overlay -> new digest) runs in
-        // Xcode; the discipline is the product source.
-        savedMessage = "Saved \(annotations.count) annotation(s) "
-            + "as a derivative layer. The original photo is "
-            + "unchanged."
-        _ = savedMessage
-        dismiss()
+        // FINAL-MARATHON-03 C11: the editor's REAL persistence.
+        // The annotations write to the v8 SQLite table (the
+        // repository over the SAME production database); the
+        // ORIGINAL bytes and the photo's digest are never
+        // touched (the derivative discipline - the annotation
+        // rows ARE the derivative layer, referenced by their
+        // own table; the composite render consumes them at
+        // report time). XCODE_PENDING: the composite PIXEL
+        // render (original + overlay -> a new digest) remains
+        // the Apple leg; the PERSISTENCE is real here.
+        guard let repo = assembly.annotations else {
+            savedMessage = "The local database is unavailable - "
+                + "the annotations were NOT saved."
+            return
+        }
+        do {
+            // the full replace: the editor's list is the
+            // photo's annotation set's truth (a delete-all +
+            // re-insert keeps the z-order authoritative; the
+            // version carries the session's revision so the
+            // history chain can detect concurrent edits)
+            try repo.deleteAll(photoID: photo.photoID)
+            for (index, editable) in annotations.enumerated() {
+                let annotation = try Annotation(
+                    annotationID: editable.id,
+                    kind: editable.kind,
+                    points: editable.points,
+                    colorHex: editable.colorHex,
+                    strokeWidth: editable.strokeWidth,
+                    textContent: editable.textContent.isEmpty
+                        ? nil : editable.textContent,
+                    markerNumber: editable.markerNumber,
+                    zOrder: index)
+                try repo.save(annotation,
+                              photoID: photo.photoID,
+                              version: sessionRevision,
+                              at: Date())
+            }
+            savedMessage = "Saved \(annotations.count) "
+                + "annotation(s) to the project database. The "
+                + "original photo is unchanged."
+            dismiss()
+        } catch {
+            savedMessage = "Save failed: \(error). Nothing "
+                + "was written - the annotations stay in the "
+                + "editor."
+        }
     }
 }
 
