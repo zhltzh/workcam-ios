@@ -51,9 +51,22 @@ what evidence closes it, and the honest state it starts from.
 | 14 | App Attest (real Apple servers) | The account + the entitlement; E11/E13's negative matrix runs against Apple, never simulated |
 | 15 | StoreKit sandbox | The account; NO real product is created without an explicit product decision (Free stays the only tier) |
 
+## P5 — BREAKTHROUGH-02's additions (the new legs the matrix carries)
+
+| # | Item | The Windows line's proof | The Mac/device action |
+|---|---|---|---|
+| 16 | The v7 capture journal's on-device crash classification | CrashHarness's four kill stages (the real ExitProcess over a real SQLite) | Kill the app mid-capture ON DEVICE; relaunch; the journal classifies (interrupted reported, never auto-deleted) — same verdicts as the harness |
+| 17 | The wall-clock guard's on-device verdicts | The cross-language vector suite (7 shared vectors, Swift+Python) | Change the device time by an hour between anchor and capture; the backJump verdict fires with the signed deviation |
+| 18 | The evidence export on device (I08) | The W018 verifier PASSES the real Swift artifact (1 pkg / 0 failed / exit 0) | Export a project's evidence package; run tools/evidence-verifier on it — the same PASS expected with the SE signature live |
+| 19 | The streaming export at photo scale | G09: 1000×1MB → the 1GB artifact, independent reader CRC-clean | Export a 500-photo project on device; verify memory stays bounded (one photo's worth) and the artifact opens |
+| 20 | The >4GB legs on-device storage | G01/G02: the 4.0/5.5GB artifacts verified | ONLY IF the release claims >4GB exports on-device: repeat the boundary export to local storage (the simulator disk may not hold it — a device-leg decision at review) |
+| 21 | The conflict decisions on the real server | H04 over the live backend (the server's own database asserted) | Enroll a device against the production-configured backend; produce a conflict; resolve keepLocal/takeServer — the server-side outcome matches H04 |
+| 22 | The B-layer calibration capture | B19's CSV protocol + B20's per-mode evaluation (synthetic-verified) | Capture the calibration CSV on device (the tape/laser ground truth alongside); the per-mode profiles replace the candidate coefficients — the ONLY path to device numbers |
+
 ## Red lines that survive all of it
 
 - No claim of DEVICE_VERIFIED until the device ran it.
 - No APPLE_ATTESTED without real Apple servers.
 - No purchase/pricing/submit decisions — human only.
 - The audit NEVER deletes; the original + signature are NEVER touched.
+- The experiment walls (B/D/E) NEVER enter the product surface on synthetic evidence alone — the real-sample evaluations (D15/E15/B19) precede them.

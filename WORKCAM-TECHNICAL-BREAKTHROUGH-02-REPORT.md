@@ -1,13 +1,89 @@
-# WORKCAM TECHNICAL-BREAKTHROUGH-02 — Report (interim)
+# WORKCAM TECHNICAL-BREAKTHROUGH-02 — Report (FINAL)
 
 Branch `dev/windows-technical-breakthrough-02` (from the fixed
-baseline `1cf2c63`), pushed through `ca84518`. The first-phase
-deliverables hold; this round adds the A-audit, the H10/H03/H04
-conflict end-to-end, the I08 product wiring + its independent
-verification, the F01/F02 threshold model, the G03/G04/G09
-streaming export, the G01/G02 >4GB legs, the G05/H06/H07/H08
-fault matrix, and H05's backlog legs. Swift 433/0 (+35 over the
-baseline), the Python full regression in flight.
+baseline `1cf2c63`), pushed through `c28b5d2` + the J-line
+freeze. The 120-item round's mandate is discharged to the
+state below; the J-line's final evidence: Swift 473/0, Python
+2172/3sk/0, W018 45/45, schema v7, the clean-clone build
+REPRODUCIBLE (the bundle clone: a from-zero build in 62.5s and
+the full suite green), SBOM 39/0-vulns, the quality gate
+PASSED, the defect ledger at #50.
+
+## The queue's final tally (of the 120)
+
+- A 10/10 — the independent audit (the A09 gap found and
+  closed by I08 the same session)
+- B 19/20 — the uncertainty layer + the calibration framework
+  (B01-B09, B10-B20; B19's on-device CSV capture is the
+  DEVICE_PENDING leg by design — the protocol and the
+  evaluation are ready for it)
+- C 10/10 — the algorithm bodies inherited (C01-C05, C07, C08,
+  C10) + the coverage/sigma layer this round (C06, C09); the
+  whole queue experiment-isolated by red line
+- D 15/15 — the full pipeline self-implemented (D03-D13) +
+  the audit/gates (D01, D02, D14, D15's test half); the
+  real-sample evaluation is the review gate the reports name
+- E 12/15 — the quality assists, the enhancements, the
+  parsers (E03-E12); E01/E02's licensed corpus and E14's
+  Vision source and E15's real evaluation are the named
+  DEVICE/REVIEW legs
+- F 2/10 — F01/F02 the threshold quantification; F03-F10
+  remain the F-queue's residue (the account-gated attestation
+  legs and the V2 review stay unchanged from breakthrough-01's
+  findings)
+- G 8/10 — G01-G05, G09, G10 done; G06-G08 (the six-report
+  binding, the PDF render source, the orientation/font legs)
+  are the Apple-side render legs (XCODE_PENDING by nature)
+- H 10/10 — CLOSED (H01-H09 + the H10 driver leg; every
+  extreme-scene leg over a real engine or a live server)
+- I 5/10 — I08 done + the running audit's verified chains
+  (the four mandated reports carry the exact state); I06's
+  remaining UI-write paths, I09's polish, I10's XCUITest are
+  the post-P0 legs
+- J 8/10 — J01-J09 done (the full regressions, the clean
+  clone, the SBOM, the register, the matrix); J10 below
+
+## The mandated distinction (the report's requirement)
+
+SOLVED (with real execution evidence): the receipt
+pathologies (#44/#45), the session-expiry recovery (#47), the
+double restart, the conflict decisions over live HTTP
+(#41/#42/#43), the >4GB ZIP64 legs over real artifacts
+(#38/#39), the streaming export, the evidence export the W018
+verifier PASSES, the three-mode uncertainty models, the
+registration pipeline over synthetic scenes.
+
+ALGORITHM-VERIFIED ONLY (never product-included on this
+evidence): the B uncertainty layer, the D registration chain,
+the E parsing layer — the four mandated reports carry the
+exact lines.
+
+SOURCE-READY, DEVICE-PENDING: the SE signature path, the
+camera bytes, the Vision OCR source, the calibration CSV
+capture.
+
+NOT ENTERING THE PRODUCT: the experiment walls in full — the
+isolation holds until the real-sample evaluations clear.
+
+FIRST-RELEASE BLOCKING: the environmental gates alone (the
+account, the Xcode compile, the hardware) — R-02-10 in the
+register, the P0-P5 matrix the checklist.
+
+## Fixed SHAs (the round's thirteen)
+
+`a28fcdc` A-audit + H01/H02/H10 · `c742f48` I08 ·
+`4f60405` docs · `aa8254f` F01/F02 + G03/G04/G09 ·
+`97aa55f` H03 (#37) · `c37c270` G01/G02 (#38/#39) ·
+`3cba00d` H04 (#41/#42/#43) · `e07f964` docs ·
+`8b01593` perf + H05 · `3539e90` H06 + G05 (#44/#45/#46) ·
+`ca84518` H07/H08 (#47) · `8dee0f6` B02-B20 ·
+`c324bb3` D03-D13 · `a798a4c` E03-E12 · `b7ea573` C06/C09 ·
+`c28b5d2` the four reports (+ the J-line freeze commit)
+
+Frozen historical tags unchanged. No main merges, no force
+pushes. The RC2 candidate: WINDOWS-TECHNICAL-BREAKTHROUGH-RC2
+at the freeze commit — NOT an App Store release, NOT an iOS
+device acceptance; the Mac matrix P0-P5 is the checklist.
 
 ## A — the independent audit (A01..A10, DONE)
 

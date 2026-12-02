@@ -1,4 +1,4 @@
-# WC-001 / Task 001 — 2026-11-07
+﻿# WC-001 / Task 001 — 2026-11-07
 
 ## Environment and compatibility
 - macOS 26.6 (25G72), arm64.
@@ -53,3 +53,16 @@ xcodebuild -project WorkCam.xcodeproj -scheme WorkCam -configuration Debug -sdk 
 ```
 
 Result: BUILD SUCCEEDED. Unsigned compile/link validation only. iPhone installation and camera acceptance remain pending.
+
+## WC-WIN-TB02-FREEZE - 2026-12-02
+
+On the Windows toolchain (branch dev/windows-technical-breakthrough-02, head c28b5d2 + the J-line freeze):
+
+`
+swift test --scratch-path D:\Temp\zhanlu\wc-m02-scratch        # 473/0 (6 skipped = live-server bare guards)
+backend\.venv\Scripts\python.exe -m pytest backend\tests -q    # 2172/3sk/0
+backend\.venv\Scripts\python.exe backend\tools\quality_gate.py # CANDIDATE GATE PASSED (14 checks)
+backend\.venv\Scripts\python.exe backend\tools\sbom_report.py  # 39 components, OSV 0 vulns
+`
+
+Clean-clone reproducibility (J07): a bundle clone built from zero (Build complete! 62.48s) and the full suite ran green. The >4GB artifacts share D:\Temp\zhanlu across worktrees by the freshness-window design (regeneration on stale/missing, verified at generation time and by the pytest independent-reader legs). Known Windows-XCTest runner flake recorded in the risk register R-02-09 (one Access violation inside HundredKRecordTests on one long run; isolated and immediate reruns green - the binaries pass on retry). Unsigned Windows verification only: no Xcode build, no device execution, no App Store claim. The RC2 candidate is a source freeze - the Mac matrix P0-P5 (WORKCAM-MAC-DEVICE-VALIDATION-MATRIX.md) is the device checklist; the Apple account remains pending.
