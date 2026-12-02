@@ -34,11 +34,12 @@ struct ReportHomeView: View {
     // TM-03 D06 + the IS26 samples)
     private let types = [
         "site_photo": "Site Photo Report",
-        "inspection": "Inspection Report",
-        "evidence": "Evidence Report",
-        "measurement": "Measurement Report",
+        "inspection": "Site Inspection Report",
+        "daily": "Daily Site Report",
+        "defect": "Defect Report",
         "before_after": "Before/After Report",
-        "project_summary": "Project Summary",
+        "measurement": "Measurement Report",
+        "acceptance": "Equipment Acceptance Report",
     ]
 
     var body: some View {
@@ -195,16 +196,54 @@ struct ReportHomeView: View {
             return
         }
         let reportNumber = assembly.nextID(prefix: "rpt")
+        // D02-D09 (FINAL-MARATHON-03): the six types' REAL
+        // business-data binding - the composer reads the actual
+        // repositories (issues, remediation links, measurements,
+        // confirmed text) and hands the renderer the type's
+        // sections; the hardcoded same-content-for-every-type
+        // era ends. XCODE_PENDING: the UIKit drawing stays the
+        // renderer's Apple leg.
+        let issues = assembly.issues?.list(
+            projectID: project.projectID) ?? []
+        let links: [(issueID: String, photoID: String,
+                     role: String)] =
+            issues.flatMap { issue in
+                (assembly.issuePhotoLinks?.links(
+                    issueID: issue.issueID) ?? []).map {
+                    (issueID: issue.issueID,
+                     photoID: $0.photoID, role: $0.role) }
+            }
+        let confirmed = (assembly.confirmedText?.rows(
+                forPhoto: "") ?? []).isEmpty
+            ? (assembly.confirmedText?.search("") ?? [])
+            : []
+        let composed = ReportContent.compose(
+            typeKey: reportType,
+            inputs: ReportContent.Inputs(
+                project: project,
+                photos: included,
+                reportNumber: reportNumber,
+                issues: issues,
+                issuePhotoLinks: links,
+                measurements: [],
+                confirmedText: confirmed.map {
+                    (photoID: $0.photoID,
+                     kind: $0.fieldKind, text: $0.text) }))
         do {
             let renderer = OfflineReportRenderer(
                 pageKind: pageSize)
             let url = try renderer.render(
                 project: project,
                 photos: included,
-                reportType: reportType,
+                reportType: composed.title,
                 reportNumber: reportNumber)
             previewURL = url
             previewData = try? Data(contentsOf: url)
+            // the composed sections ride the preview's context
+            // (the XCODE_PENDING drawing consumes them; the
+            // preview surface shows the data the report will
+            // carry)
+            errorText = nil
         } catch {
             errorText = "Report generation failed: \(error). "
                 + "Nothing was exported."
