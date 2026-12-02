@@ -1,12 +1,12 @@
 # WORKCAM TECHNICAL-BREAKTHROUGH-02 — Report (interim)
 
 Branch `dev/windows-technical-breakthrough-02` (from the fixed
-baseline `1cf2c63`), pushed through `97aa55f`. The first-phase
-deliverables hold; this round adds the A-audit, the H10+H03
+baseline `1cf2c63`), pushed through `3cba00d`. The first-phase
+deliverables hold; this round adds the A-audit, the H10/H03/H04
 conflict end-to-end, the I08 product wiring + its independent
-verification, the F01/F02 threshold model, and the G03/G04/G09
-streaming export. Swift 414/0 (+16 over the baseline), the
-Python full regression in flight at press time.
+verification, the F01/F02 threshold model, the G03/G04/G09
+streaming export, and the G01/G02 >4GB legs. Swift 419/0 (+21
+over the baseline), the Python full regression in flight.
 
 ## A — the independent audit (A01..A10, DONE)
 
@@ -81,8 +81,50 @@ The A09 gap closed end-to-end:
 - `4f60405` docs(breakthrough-02) the interim report
 - `aa8254f` feat(breakthrough-02 F01/F02 + G03/G04/G09)
 - `97aa55f` feat(breakthrough-02 H03 + defect #37)
+- `c37c270` feat(breakthrough-02 G01/G02 + defects #38/#39)
+- `3cba00d` feat(breakthrough-02 H04 + defects #41/#42/#43)
 
 Frozen tags unchanged. No main merges, no force pushes.
+
+## The session's additions (beyond the first interim)
+
+### G01/G02 — the >4GB legs, REAL bytes
+
+G01: ONE entry of 4,294,971,392 bytes (4GiB + 4KiB — over the
+32-bit SIZE boundary); G02: five ~1050MiB entries with the last
+starting past 4GiB (over the OFFSET boundary). Both as REAL
+chunk streams to REAL files (4.0GB + 5.5GB artifacts; peak
+memory one 1MiB chunk; incremental CRC over every byte). The
+INDEPENDENT reader (Python zipfile) opens both: the full-stream
+CRC clean over all 9.5GB, the pattern spot-checks byte-exact.
+DEFECT #38: the extra field was written inside the fixed header
+(reordered to name-then-extra in both the local header and the
+CD row — 'Corrupt extra field 7469' was the reader's verdict).
+DEFECT #39: the ZIP64 extra is a POSITIONAL consume sequence —
+writing the full (usize, csize, offset) triple while the size
+fields carry real values made the reader consume the SIZE as
+the OFFSET (the overlap guard flagged it); the fix writes
+EXACTLY the overflowed fields. G01's all-placeholder path had
+masked it — only the second, differently-shaped artifact could
+expose it.
+
+### H04 — the three user decisions, closed over the live server
+
+keepLocal / takeServer / manualMerge end-to-end: the stale edit
+parks, the decision executes, the server's own database carries
+the terminal truth (the name reaching "Merged by hand" at
+revision 4; takeServer's edit absent everywhere; the queue
+ending empty). Three defects found — each meaning the decisions
+had NEVER executed against a real server: #41 the CAS verdicts
+never reached the client (WireError had no details; now
+normalized into the durable message); #42 the resubmission
+stamped only base_revision — the server's CAS field is
+expected_revision (every resubmission died as invalid_payload);
+#43 the resubmission REUSED the operation id — the idempotency
+ledger keys on it (the changed payload under the same id is the
+typed op_id_conflict; the resubmission now carries a FRESH id
+and the original closes acknowledged with the successor named
+— the audit chain survives).
 
 ## The session's additions (beyond the first interim)
 
