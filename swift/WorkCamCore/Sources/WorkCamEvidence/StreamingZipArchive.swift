@@ -203,9 +203,19 @@ public final class StreamingZipArchive: @unchecked Sendable {
                 break
             }
             if chunk.isEmpty { continue }
+            // DEFECT #46 (found by the G05 leg itself - a provider
+            // that never ends wrote the disk for 566s): a header
+            // that DECLARES byteCount must never accept MORE - an
+            // overlong stream is the typed refusal (the mirror of
+            // shortStream), never an unbounded write.
+            let newTotal = delivered + UInt64(chunk.count)
+            if newTotal > byteCount {
+                throw StreamingZipError.shortStream(
+                    expected: byteCount, got: newTotal)
+            }
             try write(chunk)
             crc.update(chunk)
-            delivered += UInt64(chunk.count)
+            delivered = newTotal
         }
         guard delivered == byteCount else {
             throw StreamingZipError.shortStream(

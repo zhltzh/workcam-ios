@@ -257,11 +257,40 @@ public final class OutboxEngine: @unchecked Sendable {
             return 0
         }
 
-        let byID = Dictionary(uniqueKeysWithValues:
-                                receipts.map { ($0.operationID, $0) })
+        // DEFECT #45 (found by the H06 duplicate leg as a Fatal
+        // crash): Dictionary(uniqueKeysWithValues:) TRAPS on a
+        // duplicated receipt id - one duplicated line on the
+        // wire would kill the client. The verdict map is now a
+        // fold (the LAST wire word wins - deterministic, and
+        // the H06 test pins exactly that).
+        var byID: [String: SyncReceipt] = [:]
+        for r in receipts {
+            byID[r.operationID] = r
+        }
         var acknowledgedCount = 0
         for var op in batch {
-            guard let r = byID[op.operationID] else { continue }
+            // DEFECT #44 (found by the H06 audit): a receipt can
+            // be MISSING for an op in the batch (a partial reply
+            // - truncated transport, a buggy server). The old
+            // `continue` left the op wedged in .sending forever
+            // (only recoverAfterRestart could unwind it); the
+            // honest runtime semantics: no verdict = nothing
+            // happened - back to pending for the next drain (the
+            // server's idempotency ledger makes the resubmission
+            // safe; attempts DO advance so a hostile always-empty
+            // reply cannot spin the client hot).
+            guard let r = byID[op.operationID] else {
+                op.state = .pending
+                op.attempts += 1
+                op.nextAttemptAt = backoff.nextAttempt(
+                    after: op.attempts, clock: clock)
+                op.lastErrorCode = "receipt_missing"
+                op.lastErrorMessage = "no receipt for "
+                    + op.operationID
+                    + " - resubmitting (the ledger is idempotent)"
+                try store.save(op)
+                continue
+            }
             switch r.status {
             case "applied", "duplicate":
                 op.state = .acknowledged

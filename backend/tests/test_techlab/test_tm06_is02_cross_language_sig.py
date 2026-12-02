@@ -113,10 +113,22 @@ class TestVectorEmission:
              "protocol": "WorkCam-Sig-v2-CANDIDATE",
              "vectors": vectors}, indent=1) + "\n",
             encoding="utf-8")
-        # also refresh the canonical on-disk copy for Swift
+        # refresh BOTH on-disk copies for Swift: the canonical
+        # test-vectors file AND the Swift test bundle's resource
+        # mirror (the comment always said "for Swift" but the
+        # mirror was never written - every regeneration left the
+        # two copies drifted; found by the G05 session's file
+        # audit after an ENOSPC corruption scare)
         VECTORS_OUT.parent.mkdir(parents=True, exist_ok=True)
         VECTORS_OUT.write_text(out.read_text(encoding="utf-8"),
                                 encoding="utf-8")
+        swift_mirror = (VECTORS_OUT.parents[3]
+                        / "swift" / "WorkCamCore" / "Tests"
+                        / "WorkCamCoreTests" / "Resources"
+                        / "cross-language-signature-vectors.json")
+        if swift_mirror.exists():
+            swift_mirror.write_text(
+                out.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 class TestSignatureShape:
