@@ -326,3 +326,109 @@ final class RecoverySMRuleTests: XCTestCase {
             manifestParses: true))     // markerless = never evidence
     }
 }
+
+// MARK: - H05: the large offline backlog with dependencies
+// (its own suite - the rules live with the engine)
+
+final class OfflineBacklogH05Tests: XCTestCase {
+
+    /// A transport that ACKs everything EXCEPT a poisoned id -
+    /// the one failure must isolate.
+    final class PoisonOnceTransport: SyncTransport,
+            @unchecked Sendable {
+        let poison: String
+        init(poison: String) { self.poison = poison }
+        func sendBatch(_ operations: [OutboxOperation])
+                async throws -> [SyncReceipt] {
+            operations.map { op in
+                op.operationID == poison
+                    ? SyncReceipt(operationID: op.operationID,
+                                  status: "rejected",
+                                  errorCode: "unknown_op",
+                                  errorMessage: "poisoned")
+                    : SyncReceipt(operationID: op.operationID,
+                                  status: "applied")
+            }
+        }
+    }
+
+    func test_H05_500_op_backlog_one_failure_isolates() async
+            throws {
+        let engine = OutboxEngine(
+            store: InMemoryOutboxStore(),
+            backoff: ExponentialBackoff(),
+            clock: FixedClock(date: Date(timeIntervalSince1970: 0)))
+        // 500 ops: 250 independent + 250 chained (each depends on
+        // its predecessor) - a realistic day's offline backlog
+        for i in 0..<250 {
+            try engine.enqueue(OutboxOperation(
+                operationID: "ind-\(i)", op: "project_create",
+                payloadJSON: "{}", dependsOn: []))
+        }
+        for i in 0..<250 {
+            try engine.enqueue(OutboxOperation(
+                operationID: String(format: "chain-%03d", i),
+                op: "project_create",
+                payloadJSON: "{}",
+                dependsOn: i == 0 ? []
+                    : [String(format: "chain-%03d", i - 1)]))
+        }
+        // drain is ONE BATCH per call (the caller loops) - pump
+        // until the queue no longer offers pending work
+        let transport = PoisonOnceTransport(poison: "ind-125")
+        var total = 0
+        // the chain advances one link per drain (the dependency
+        // snapshot is per-call - the engine's real, conservative
+        // semantics), so a 250-link chain takes 250+ rounds; the
+        // independent lane drains in parallel batches of 50
+        for round in 0..<260 {
+            let n = try await engine.drain(transport: transport)
+            total += n
+            if round % 50 == 0 {
+                print("H05 drain round \(round): cumulative \(total)")
+            }
+            if n == 0 { break }
+        }
+        XCTAssertEqual(total, 499,
+            "499 of 500 acknowledged - the poisoned op isolates "
+            + "(its failure touches nothing else)")
+        let all = engine.store.loadAll()
+        XCTAssertTrue(all.filter {
+            $0.state == .failed && $0.operationID == "ind-125"
+        }.count == 1, "exactly the poisoned op failed")
+        XCTAssertTrue(all.filter {
+            $0.state == .acknowledged
+                && $0.operationID.hasPrefix("chain-")
+        }.count == 250, "the whole chain lane landed")
+        XCTAssertTrue(all.filter {
+            $0.state == .acknowledged
+                && $0.operationID.hasPrefix("ind-")
+        }.count == 249, "249 of 250 independents landed")
+    }
+
+    func test_H05_backlog_survives_engine_restart() async throws {
+        // queue, "restart" (a NEW engine over the SAME store),
+        // drain - the backlog is the STORE's truth
+        let store = InMemoryOutboxStore()
+        let first = OutboxEngine(
+            store: store, backoff: ExponentialBackoff(),
+            clock: FixedClock(date: Date(timeIntervalSince1970: 0)))
+        for i in 0..<100 {
+            try first.enqueue(OutboxOperation(
+                operationID: "r-\(i)", op: "project_create",
+                payloadJSON: "{}", dependsOn: []))
+        }
+        let second = OutboxEngine(
+            store: store, backoff: ExponentialBackoff(),
+            clock: FixedClock(date: Date(timeIntervalSince1970: 0)))
+        var total = 0
+        for _ in 0..<10 {
+            let n = try await second.drain(
+                transport: PoisonOnceTransport(poison: "none"))
+            total += n
+            if n == 0 { break }
+        }
+        XCTAssertEqual(total, 100,
+            "the new engine drains the old queue in full")
+    }
+}
