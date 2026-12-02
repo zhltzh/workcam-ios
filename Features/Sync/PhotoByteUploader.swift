@@ -321,8 +321,41 @@ enum PhotoByteUploader {
                     .savedUploadID(for: photo.photoID) {
                 // F08: resume from what the server already holds -
                 // a restart/crash never re-sends the whole file
-                try await client.resume(photoID: photo.photoID,
-                                        uploadID: prior)
+                do {
+                    try await client.resume(photoID: photo.photoID,
+                                            uploadID: prior)
+                } catch let resumeError as UploadError {
+                    guard case .named(let why) = resumeError else {
+                        throw resumeError
+                    }
+                    // H07 (defect #47): an EXPIRED session (the
+                    // server GC'd it - the 404/410/not-found
+                    // family) is not a failure to carry: the stale
+                    // id clears and a FRESH session starts on THIS
+                    // attempt (the old code left the corpse in the
+                    // bookkeeping forever - every retry hit the
+                    // dead id again). The echo mismatch keeps the
+                    // clear-and-refuse semantics (a hostile proxy
+                    // is not an expiry - restarting against it
+                    // blindly would be wrong).
+                    if UploadRecovery.sessionExpired(why) {
+                        UploadSessionBookkeeping.clear(
+                            photoID: photo.photoID)
+                        try await client.start(
+                            photoID: photo.photoID)
+                        if let id = client.uploadID {
+                            UploadSessionBookkeeping.save(
+                                uploadID: id,
+                                for: photo.photoID)
+                        }
+                    } else if UploadRecovery.echoMismatch(why) {
+                        UploadSessionBookkeeping.clear(
+                            photoID: photo.photoID)
+                        throw resumeError
+                    } else {
+                        throw resumeError
+                    }
+                }
             } else {
                 try await client.start(photoID: photo.photoID)
                 if let id = client.uploadID {
@@ -336,7 +369,7 @@ enum PhotoByteUploader {
                                + "- the bytes are bound")
         } catch let e as UploadError {
             if case .named(let why) = e,
-               why.contains("session open response echoes") {
+               UploadRecovery.echoMismatch(why) {
                 // a stale/mismatched session is unsafe to keep
                 UploadSessionBookkeeping.clear(
                     photoID: photo.photoID)
