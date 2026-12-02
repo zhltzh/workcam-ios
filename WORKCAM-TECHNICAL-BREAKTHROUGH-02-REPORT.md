@@ -1,12 +1,13 @@
 # WORKCAM TECHNICAL-BREAKTHROUGH-02 — Report (interim)
 
 Branch `dev/windows-technical-breakthrough-02` (from the fixed
-baseline `1cf2c63`), pushed through `3cba00d`. The first-phase
+baseline `1cf2c63`), pushed through `ca84518`. The first-phase
 deliverables hold; this round adds the A-audit, the H10/H03/H04
 conflict end-to-end, the I08 product wiring + its independent
 verification, the F01/F02 threshold model, the G03/G04/G09
-streaming export, and the G01/G02 >4GB legs. Swift 419/0 (+21
-over the baseline), the Python full regression in flight.
+streaming export, the G01/G02 >4GB legs, the G05/H06/H07/H08
+fault matrix, and H05's backlog legs. Swift 433/0 (+35 over the
+baseline), the Python full regression in flight.
 
 ## A — the independent audit (A01..A10, DONE)
 
@@ -83,8 +84,49 @@ The A09 gap closed end-to-end:
 - `97aa55f` feat(breakthrough-02 H03 + defect #37)
 - `c37c270` feat(breakthrough-02 G01/G02 + defects #38/#39)
 - `3cba00d` feat(breakthrough-02 H04 + defects #41/#42/#43)
+- `e07f964` docs(breakthrough-02) the session refresh
+- `8b01593` perf(breakthrough-02) G01/G02 freshness + H05
+- `3539e90` feat(breakthrough-02 H06 + G05 + defects #44/#45/#46)
+- `ca84518` feat(breakthrough-02 H07 + H08 + defect #47)
 
 Frozen tags unchanged. No main merges, no force pushes.
+
+## The session's additions (beyond the first interim)
+
+### H06 + G05 — the fault matrix, found by its own tests
+
+H06 (the receipt pathologies): DEFECT #44 — a PARTIAL reply left
+the unreceipted ops wedged in .sending forever (no verdict =
+nothing happened: back to pending with the receipt_missing
+evidence and the anti-spin backoff); DEFECT #45 — a duplicated
+receipt id was a FATAL crash (Dictionary(uniqueKeysWithValues:)
+traps; the verdict map is now a fold). Reordered receipts and
+stray unknown ids hold. G05 (the export interruption): the
+interrupted export has no EOCD (the honest incomplete file);
+DEFECT #46 — a provider that never ends wrote the disk for 566
+SECONDS and died on ENOSPC (the declared size is now a CEILING:
+the first chunk past it refuses in 13ms). The incident's honest
+record: one source file was zeroed by a failed tool write; git
+checkout restored it byte-exact — no work lost. The vector-mirror
+drift (found during the recovery audit): the regeneration now
+writes BOTH the canonical file and the Swift bundle's mirror
+(its own comment always said "for Swift"; the pair is
+fc-clean).
+
+### H07 + H08 — the expiry recovery and the double restart
+
+H07 (DEFECT #47): an expired server session left the
+bookkeeping id in place forever — every retry hit the dead id.
+The policy (UploadRecovery: the 404/410/not-found family, the
+echo mismatch deliberately distinct) + the App wiring (an
+expired resume clears the corpse and starts a FRESH session on
+the same attempt). H08 (the server half of the double restart,
+over a REAL database): the killed-and-relaunched server holds
+every acknowledged fact, the CREATE replay returns the stored
+receipt as duplicate (never a re-execution), the CAS gate
+resumes at the exact revision, the database rows prove it. The
+client half is the engine suite's own ground (C17 + H05) —
+cited, not re-counted.
 
 ## The session's additions (beyond the first interim)
 
