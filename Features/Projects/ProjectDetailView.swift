@@ -6,6 +6,7 @@
 // report (batch pick) and the remediation flows.
 
 import SwiftUI
+import ImageIO
 import WorkCamModels
 import WorkCamSync
 
@@ -401,30 +402,115 @@ struct ProjectDetailView: View {
 
 // MARK: - the thumbnail (reads the digest-addressed store)
 
+/// B10: the thumbnail decode is OFF-MAIN and DOWNSAMPLED. The old
+/// version did `Data(contentsOf:)` + `UIImage(data:)` on the MAIN
+/// THREAD - full-file IO plus a full-resolution decode per cell,
+/// the scroll-jank source at any real grid size. The new path:
+///  1. a cheap header read (CGImageSourceCopyProperties, no pixel
+///     decode) gets the source dimensions
+///  2. ImageDecodeBudget (the E07 component, real product wiring)
+///     decides the downsample cap from the DISPLAY target
+///  3. CGImageSourceCreateThumbnailAtIndex decodes AT that size on
+///     a background task; the main thread only receives the image
+/// Three visible states: loading (spinner over the placeholder),
+/// loaded, absent (the honest no-bytes-on-disk placeholder).
 struct PhotoThumbView: View {
     let photo: PhotoRecord
+    @State private var decoded: UIImage?
+
+    /// The display target: a grid cell is ~100pt; @3x = 300px.
+    /// The decode lands at that scale - never at 12MP.
+    static let targetPixelSide = 300
 
     var body: some View {
-        if let digest = photo.originalSHA256,
-           let ui = PhotoThumbView.image(
-                digest: digest) {
-            Image(uiImage: ui)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-        } else {
-            // a photo whose bytes are not on disk: show the
-            // placeholder + the honest label, never a fake image
-            ZStack {
+        ZStack {
+            if let decoded {
+                Image(uiImage: decoded)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+            } else if photo.originalSHA256 != nil {
+                // B10 loading state: the digest exists, the decode
+                // is in flight (or about to be)
+                Rectangle().fill(.quaternary)
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityIdentifier(
+                        "photo_thumb_loading_\(photo.photoID)")
+            } else {
+                // a photo whose bytes are not on disk: show the
+                // placeholder + the honest label, never a fake image
                 Rectangle().fill(.quaternary)
                 Image(systemName: "photo")
                     .foregroundStyle(.secondary)
             }
         }
+        .task(id: photo.photoID) {
+            await decodeOffMain()
+        }
     }
 
-    /// The thumbnail read path (the E02-corrected coordinate
-    /// model applies to overlays; the file itself is the
-    /// digest-addressed object).
+    private func decodeOffMain() async {
+        guard let digest = photo.originalSHA256 else { return }
+        let img = await Task.detached(priority: .userInitiated) {
+            Self.decode(digest: digest)
+        }.value
+        if let img {
+            decoded = img
+        }
+    }
+
+    /// The synchronous decode path (header probe -> E07 budget
+    /// decision -> downsampled thumbnail). Static so a regression
+    /// test can call it directly.
+    static func decode(digest: String) -> UIImage? {
+        let fm = FileManager.default
+        guard let docs = try? fm.url(
+                for: .documentDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil, create: false) else {
+            return nil
+        }
+        let url = docs
+            .appendingPathComponent("Originals")
+            .appendingPathComponent(String(digest.prefix(2)))
+            .appendingPathComponent("\(digest).jpg")
+        guard let src = CGImageSourceCreateWithURL(
+                url as CFURL,
+                [kCGImageSourceShouldCache: false] as CFDictionary)
+        else {
+            return nil          // the file is absent: honest miss
+        }
+        // 1. the cheap header probe (no pixel decode)
+        guard let props = CGImageSourceCopyPropertiesAtIndex(
+                src, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int
+        else {
+            return nil          // not decodable: honest miss
+        }
+        // 2. the E07 budget decision from the display target
+        let decision = ImageDecodeBudget().decide(
+            sourceWidth: w, sourceHeight: h,
+            targetWidth: targetPixelSide,
+            targetHeight: targetPixelSide)
+        // 3. the downsampled decode - the source pixels beyond the
+        // target never materialize in memory
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize:
+                decision.maxPixelSize,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(
+                src, 0, opts as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cg)
+    }
+
+    /// The legacy direct-read path, kept for the DEBUG diagnostics
+    /// surface only (full-size, synchronous - never the grid).
     static func image(digest: String) -> UIImage? {
         let fm = FileManager.default
         guard let docs = try? fm.url(

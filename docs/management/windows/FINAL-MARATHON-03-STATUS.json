@@ -7,155 +7,755 @@
   "updated": "2026-12-03 K-batch session"
  },
  "items": [
-  {"id": "A01", "status": "DESKTOP_VERIFIED", "evidence": "the 200-matrix read + reconciliation input (reconcile_matrix.py, commit 97ad8e1)"},
-  {"id": "A02", "status": "DESKTOP_VERIFIED", "evidence": "automated evidence extraction, 54 items promoted with per-item SHA/test/file citations (97ad8e1)"},
-  {"id": "A03", "status": "DESKTOP_VERIFIED", "evidence": "the 123 NS re-checked against real history (97ad8e1; report WORKCAM-HISTORICAL-RECONCILIATION-REPORT.md)"},
-  {"id": "A04", "status": "DESKTOP_VERIFIED", "evidence": "54 promoted / 69 real NS (FINAL-MARATHON-03-RECONCILIATION.json, 97ad8e1)"},
-  {"id": "A05", "status": "DESKTOP_VERIFIED", "evidence": "SQLite + two-client HTTP + ZIP64 + crash-recovery inheritance verified in the RC2 freeze report (9c53374)"},
-  {"id": "A06", "status": "DESKTOP_VERIFIED", "evidence": "the DV tier audit reclassified 49 'source-complete' claims (PM-02 session A02; the layer table in the RC2 report)"},
-  {"id": "A07", "status": "DESKTOP_VERIFIED", "evidence": "the SI-into-product audit (PM-02 A06/A07: AppShell paths, Repository wiring, placeholder purge)"},
-  {"id": "A08", "status": "DESKTOP_VERIFIED", "evidence": "this session: 51/51 app-side files mounted in project.pbxproj (App group path=App resolution + SOURCE_ROOT paths; no duplicates); 55/55 swiftc -parse clean (K06 report)"},
-  {"id": "A09", "status": "DESKTOP_VERIFIED", "evidence": "the unified capability list + launch-blocker matrix lives in the RC2 freeze report (9c53374)"},
-  {"id": "A10", "status": "DESKTOP_VERIFIED", "evidence": "reconcile_matrix.py + FINAL-MARATHON-03-RECONCILIATION.json are the automated audit pair (97ad8e1)"},
-  {"id": "B01", "status": "NOT_STARTED", "evidence": "the UI deepening queue - the real B work of this marathon"},
-  {"id": "B02", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B03", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B04", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B05", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B06", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B07", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B08", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B09", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B10", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B11", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B12", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B13", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B14", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B15", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B16", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B17", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B18", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B19", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "B20", "status": "NOT_STARTED", "evidence": ""},
-  {"id": "C01", "status": "SOURCE_IMPLEMENTED", "evidence": "AnnotationKind 9-kind vocabulary + the editor renders (PM-02 A09 fix removed the fabricated record); kind CHECK enforced at write (97ad8e1 v8 ladder); visual pass XCODE_PENDING"},
-  {"id": "C02", "status": "SOURCE_IMPLEMENTED", "evidence": "arrow/rect/ellipse/measure line rendering in AnnotationEditorView; XCODE_PENDING the visual pass"},
-  {"id": "C03", "status": "SOURCE_IMPLEMENTED", "evidence": "text/number + the remaining defined kinds render in the editor; XCODE_PENDING"},
-  {"id": "C04", "status": "SOURCE_IMPLEMENTED", "evidence": "the color palette + width toolbar exist in AnnotationEditorView (H06 lineage); XCODE_PENDING"},
-  {"id": "C05", "status": "NOT_STARTED", "evidence": "font size / text style picker: no surface found in the editor audit - the real gap"},
-  {"id": "C06", "status": "NOT_STARTED", "evidence": "multi-object selection: not found in the editor audit"},
-  {"id": "C07", "status": "SOURCE_IMPLEMENTED", "evidence": "drag via DragGesture + bbox hit-testing exist; pinch/zoom-to-coordinate mapping unverified - the residue test is C06/C07's shared gap"},
-  {"id": "C08", "status": "SOURCE_IMPLEMENTED", "evidence": "the UndoStack + the undo BUTTON are wired (accessibilityIdentifier annotation_undo; pop-to-redo semantics); XCODE_PENDING the UI run"},
-  {"id": "C09", "status": "SOURCE_IMPLEMENTED", "evidence": "redo wired symmetric (annotation_redo); same tier as C08"},
-  {"id": "C10", "status": "SOURCE_IMPLEMENTED", "evidence": "the v8 session-revision column + delete-all/reinsert IS the version semantics at persistence level (97ad8e1); a UI history browser surface is NOT_STARTED"},
-  {"id": "C11", "status": "DESKTOP_VERIFIED", "evidence": "v8 annotations table, three ladders in lockstep (app + package twin + Python mirror 9/9); SQLiteAnnotationRepository (u,v) round-trip (97ad8e1; engine 17/17)"},
-  {"id": "C12", "status": "DESKTOP_VERIFIED", "evidence": "the editor's save = REAL delete-all + reinsert with session revision; the C12 reopen restores (97ad8e1; restart test in the 17/17)"},
-  {"id": "C13", "status": "NOT_STARTED", "evidence": "derivative-image render + export of annotated photos: no product surface found"},
-  {"id": "C14", "status": "SOURCE_IMPLEMENTED", "evidence": "the composer consumes annotation data for report types (D09 binding, fcccffd); the defect-link direction needs the J09 chain"},
-  {"id": "C15", "status": "DESKTOP_VERIFIED", "evidence": "original-digest UNTOUCHED red line + kind CHECK + restart - the engine round-trip 17/17 within the full suite (97ad8e1)"},
-  {"id": "D01", "status": "DESKTOP_VERIFIED", "evidence": "the audit that opened the composer era: the layout engine + file commit verified (J19/J20 inherited), the same-content-for-every-type render named as the defect to fix (fcccffd's preamble)"},
-  {"id": "D02", "status": "DESKTOP_VERIFIED", "evidence": "Site Inspection binds real repository data (composer 7/7; fcccffd)"},
-  {"id": "D03", "status": "DESKTOP_VERIFIED", "evidence": "Daily Site Report binding (fcccffd)"},
-  {"id": "D04", "status": "DESKTOP_VERIFIED", "evidence": "Defect Report binding (fcccffd)"},
-  {"id": "D05", "status": "DESKTOP_VERIFIED", "evidence": "Before/After Report binding (fcccffd)"},
-  {"id": "D06", "status": "DESKTOP_VERIFIED", "evidence": "Measurement Report binding (fcccffd)"},
-  {"id": "D07", "status": "DESKTOP_VERIFIED", "evidence": "Equipment Acceptance Report binding (fcccffd)"},
-  {"id": "D08", "status": "DESKTOP_VERIFIED", "evidence": "project/area/floor/personnel fields per type (fcccffd)"},
-  {"id": "D09", "status": "DESKTOP_VERIFIED", "evidence": "photo/annotation/defect/measurement data binding (fcccffd; composer suite 7/7 in the full suite)"},
-  {"id": "D10", "status": "SOURCE_IMPLEMENTED", "evidence": "TOC/page numbers/cross-page: Page X of Y two-pass footer inherited (report_pdf.py lineage); the per-type TOC surface needs the J12 chain"},
-  {"id": "D11", "status": "DESKTOP_VERIFIED", "evidence": "A4 + Letter, 12 sample PDFs in docs/samples/tm06-is26/ (the TM06 evidence; regenerated by the parallel session - content verified by xref checks)"},
-  {"id": "D12", "status": "NOT_STARTED", "evidence": "Logo/report-number/branding settings: the F04 backend branding exists; the product settings surface is the gap"},
-  {"id": "D13", "status": "SOURCE_IMPLEMENTED", "evidence": "OfflineReportRenderer -> real PDF file via ReportHomeView.generate() (J01 audit: no placeholder); the UI progress/cancel polish is B16"},
-  {"id": "D14", "status": "SOURCE_IMPLEMENTED", "evidence": "PDFKit preview + share + evidence-ZIP association source shapes exist in Features/Reports; XCODE_PENDING the run"},
-  {"id": "D15", "status": "NOT_STARTED", "evidence": "the six-type field-completeness + failure-protection test matrix is THIS marathon's remaining D work"},
-  {"id": "E01", "status": "DESKTOP_VERIFIED", "evidence": "the 100k-record lineage re-verified in the RC2 freeze; 10k-photo suite green (7cdece2)"},
-  {"id": "E02", "status": "DESKTOP_VERIFIED", "evidence": "10k-photo real-database index test: single-transaction write 106ms (TenKPhotoIndexTests, 7cdece2)"},
-  {"id": "E03", "status": "DESKTOP_VERIFIED", "evidence": "deep-page reads 0.18ms at 10k scale (7cdece2)"},
-  {"id": "E04", "status": "DESKTOP_VERIFIED", "evidence": "project/date/tag combined filter 4.6ms at 10k scale (7cdece2)"},
-  {"id": "E05", "status": "DESKTOP_VERIFIED", "evidence": "thumbnail/derivative LRU cache + eviction: PhotoAssetCache suite 5/5 incl. the new at-scale invariant test (this session, 2000 inserts into a 10-entry budget hold exactly)"},
-  {"id": "E06", "status": "DESKTOP_VERIFIED", "evidence": "byte-budget contract: the oversized-item policy pinned (never held; insert-then-evict; counters never bust the budget) + the misleading source comment fixed (this session)"},
-  {"id": "E07", "status": "DESKTOP_VERIFIED", "evidence": "ImageDecodeBudget: never-upscale + area-matched cap + budget-bust-named; suite 7/7 (this session); the CGImageSource wiring is XCODE_PENDING on Mac (CameraView carries maxPixelSize today)"},
-  {"id": "E08", "status": "SOURCE_IMPLEMENTED", "evidence": "CaptureRequestQueue backpressure: maxPending=5, full-queue refusal, never drops an in-flight shot (AVPhotoProvider, this session); the real burst behavior is DEVICE_PENDING"},
-  {"id": "E09", "status": "DESKTOP_VERIFIED", "evidence": "the 1000-photo batch flow over the real engine: one-transaction batch write, the 100-photo batch archive, the batch tag write (zero unclassified rows), the mapper round-trip + filter sweep with queued inputs taken from the ACTIVE population (BatchAndDiskTests.test_E09, this session; timings printed, never asserted)"},
-  {"id": "E10", "status": "DESKTOP_VERIFIED", "evidence": "100-photo report stress over the composer: 7-type compose 0.082s, Photo Log count exact, defect sections intact (ComposerStressTests, 246f602)"},
-  {"id": "E11", "status": "DESKTOP_VERIFIED", "evidence": "500-photo report stress: 7-type compose 0.010s, invariants held (ComposerStressTests)"},
-  {"id": "E12", "status": "DESKTOP_VERIFIED", "evidence": "1000-photo report stress: 7-type compose 0.016s, zero content loss; the UIKit render tier stays XCODE_PENDING (ComposerStressTests) - desktop numbers are NOT iPhone numbers; timing reported, never asserted"},
-  {"id": "E13", "status": "DESKTOP_VERIFIED", "evidence": "ZIP64 >4GB REAL bytes inherited: single entry over 0xFFFFFFFF + entry offset past 4GiB + multi-entry offsets + streaming-vs-one-shot CRC (ZIP64FourGBTests, the RC2 lineage) - real files, not simulated offsets; distinct from the Python streaming_zip mirror (8 tests, 70000 entries)"},
-  {"id": "E14", "status": "DESKTOP_VERIFIED", "evidence": "four concurrent writers x 250 photos over ONE real WAL file (own connections, busy_timeout 5000): zero loss, zero give-ups, PRAGMA integrity_check = ok, count = 1000 (BatchAndDiskTests.test_E14, this session; 2.7s)"},
-  {"id": "E15", "status": "DESKTOP_VERIFIED", "evidence": "the write-failure injections: directory-squat fails open (never fabricates a DB); CHECK + FK + PK violations all answer SQLITE_CONSTRAINT with zero half-landed rows and integrity ok (BatchAndDiskTests, this session); the export-side legs inherited (ExportInterruptionG05Tests: interrupted export no-EOCD, short/overlong streams refused, unopenable path, provider error); NOTE - a true ENOSPC injection is unsafe to run deliberately, the honest evidence is the G05 soak's REAL disk-full event (37.6GB, ENOSPC-cleaned file restored zero-loss from git)"},
-  {"id": "E16", "status": "DESKTOP_VERIFIED", "evidence": "the hard-kill simulation: a connection closed inside an open transaction (no COMMIT/ROLLBACK); the WAL replay on reopen leaves the committed row present, the uncommitted row ABSENT, integrity ok, and post-recovery transactions flow (BatchAndDiskTests.test_E16, this session) + the mid-transaction rollback and capture commit-order regressions inherited (RealSQLiteStoreTests)"},
-  {"id": "E17", "status": "DESKTOP_VERIFIED", "evidence": "the 500-op offline backlog drains through maxBatch chunks with zero loss and zero duplicate sends (BacklogAndRestartTests.test_E17, this session; virtual clock, zero real waiting)"},
-  {"id": "E18", "status": "DESKTOP_VERIFIED", "evidence": "the server-restart window: the 503 fails the first batch, the engine backs off internally (drain never throws - the test STEPS the virtual clock past the window), the retry finishes the backlog with duplicate-receipt idempotency; the crash-residue leg: 'sending' remnants recover via recoverAfterRestart and re-send with identity preserved (BacklogAndRestartTests E18+E18b, this session)"},
-  {"id": "E19", "status": "DESKTOP_VERIFIED", "evidence": "the Zip Slip gate: ZipEntryNamePolicy (shared) + both writers refuse traversal/absolute/drive-letter/control/empty names while legal UTF-8 names flow (HostileInputTests 5/5, this session); SQL-injection strings round-trip VERBATIM through bound parameters with the table intact; project photo isolation on the real file with the FK refusing ghost-project rows (HostileInputTests, this session)"},
-  {"id": "E20", "status": "NOT_STARTED", "evidence": "long mixed-workload stability"},
-  {"id": "F01", "status": "DESKTOP_VERIFIED", "evidence": "StoreKit2Adapter/PurchaseStore audited (PM-02 A03: PlanSettings.swift:29 final class PurchaseStore; the F-queue audit in this marathon's task sheet)"},
-  {"id": "F02", "status": "SOURCE_IMPLEMENTED", "evidence": "purchase success/cancel/fail/pending states in StoreAdapter (M02-M04 lineage, package tests green); real purchases never run (account pending)"},
-  {"id": "F03", "status": "SOURCE_IMPLEMENTED", "evidence": "verified-only entitlement mapping (StoreAdapter snapshot semantics; XCODE_PENDING the StoreKit run)"},
-  {"id": "F04", "status": "SOURCE_IMPLEMENTED", "evidence": "restore-purchase + entitlement-change candidates (restorePurchases + replay-safe requestID)"},
-  {"id": "F05", "status": "SOURCE_IMPLEMENTED", "evidence": "offline entitlement cache + the honest degradation path (EntitlementSnapshot; no network blocking)"},
-  {"id": "F06", "status": "SOURCE_IMPLEMENTED", "evidence": "Free/Pro/Team tier isolation (ProductTier + Free as the only default right)"},
-  {"id": "F07", "status": "NOT_STARTED", "evidence": "first-launch + permission onboarding surface"},
-  {"id": "F08", "status": "REVIEW_REQUIRED", "evidence": "docs/PRIVACY-POLICY-EN.md - code-consistency checked, account pending, nothing published (77480b9)"},
-  {"id": "F09", "status": "REVIEW_REQUIRED", "evidence": "docs/APP-STORE-LISTING-EN.md - name/subtitle/keywords/privacy declaration + screenshot plan (77480b9)"},
-  {"id": "F10", "status": "NOT_STARTED", "evidence": "post-account-approval release checklist"},
-  {"id": "G01", "status": "DESKTOP_VERIFIED", "evidence": "the depth-error model + measurement core audit opened the G-batch (fe56afd preamble: the B layer classified but never had the detectors)"},
-  {"id": "G02", "status": "DESKTOP_VERIFIED", "evidence": "confidence detector + suite 4/4 (fe56afd)"},
-  {"id": "G03", "status": "DESKTOP_VERIFIED", "evidence": "mixed-pixel edge detector (fe56afd)"},
-  {"id": "G04", "status": "DESKTOP_VERIFIED", "evidence": "occlusion-hole detector (fe56afd)"},
-  {"id": "G05", "status": "DESKTOP_VERIFIED", "evidence": "the combined gate - a row any detector rejects never enters a claim (fe56afd; defect #51's half)"},
-  {"id": "G06", "status": "SOURCE_IMPLEMENTED", "evidence": "measurement-quality hints + uncertainty output exist in the uncertainty layer (H09-H12 lineage); the PRODUCT hint surface wiring is the residue"},
-  {"id": "G07", "status": "SOURCE_IMPLEMENTED", "evidence": "distance/area/height/angle integration source ready (MeasurementView + MeasurementCore); DEVICE_PENDING the hardware"},
-  {"id": "G08", "status": "NOT_STARTED", "evidence": "measurement persistence + report association is THIS marathon's J10 chain"},
-  {"id": "G09", "status": "NOT_STARTED", "evidence": "three-mode ARKit calibration tool source"},
-  {"id": "G10", "status": "DESKTOP_VERIFIED", "evidence": "detector + hostile-input + synthetic regression: DepthDetectorTests 4/4 + the combined-gate tests (fe56afd)"},
-  {"id": "H01", "status": "SOURCE_IMPLEMENTED", "evidence": "ImageCore's product call graph: the B-layer audit found the confirm-store gate wired (OCRReference + SQLiteConfirmedTextRepository in ProductAssembly); the residual product surface is H03-H06"},
-  {"id": "H02", "status": "SOURCE_IMPLEMENTED", "evidence": "Apple Vision OCR source (TextRecognitionService contract, tm04-e09 selection doc); DEVICE_PENDING the recognition"},
-  {"id": "H03", "status": "NOT_STARTED", "evidence": "nameplate/engineering-text recognition flow"},
-  {"id": "H04", "status": "SOURCE_IMPLEMENTED", "evidence": "the confirm UI source exists (OCRConfirm.swift + the schema); XCODE_PENDING"},
-  {"id": "H05", "status": "DESKTOP_VERIFIED", "evidence": "ConfirmedTextEntry REAL persistence: SQLiteConfirmedTextRepository wired in ProductAssembly (PM-02 55bba3d lineage; confirmed-store gate tested)"},
-  {"id": "H06", "status": "NOT_STARTED", "evidence": "offline text search into the product search path"},
-  {"id": "H07", "status": "SOURCE_IMPLEMENTED", "evidence": "blur detection product wiring (ImageCore quality suite exists); the J-chain surface is the residue"},
-  {"id": "H08", "status": "SOURCE_IMPLEMENTED", "evidence": "exposure/low-light detection wiring (same tier as H07)"},
-  {"id": "H09", "status": "DESKTOP_VERIFIED", "evidence": "photo-alignment experiment quarantined in techlab (registration PoC 19/19; sample licensing recorded in the selection doc)"},
-  {"id": "H10", "status": "NOT_STARTED", "evidence": "real-device OCR + alignment evaluation tool"},
-  {"id": "I01", "status": "SOURCE_IMPLEMENTED", "evidence": "the V1.1 canonical payload is the production path (CaptureCoordinator signs WorkCam-Sig-v1.1; V2 behind FeatureFlags.evidenceV2)"},
-  {"id": "I02", "status": "DESKTOP_VERIFIED", "evidence": "the payload-drift defect fix is in the production commit path (the WIN-HOTFIX lineage + the fixed TM02 vectors this session)"},
-  {"id": "I03", "status": "DESKTOP_VERIFIED", "evidence": "server time-anchor signing + verification (offline-time-trust lineage; pytest over the real backend)"},
-  {"id": "I04", "status": "DESKTOP_VERIFIED", "evidence": "anchor expiry + re-online rules (timegeo_trust + the re-anchor tests)"},
-  {"id": "I05", "status": "DESKTOP_VERIFIED", "evidence": "monotonic clock + reboot boundary (TimeEstimate + WallClockThresholdAnalysis; golden vectors)"},
-  {"id": "I06", "status": "DESKTOP_VERIFIED", "evidence": "long-offline uncertainty model (TimeEstimate growth tests)"},
-  {"id": "I07", "status": "DESKTOP_VERIFIED", "evidence": "location sample freshness + source recording (LocationQuality + timegeo_trust)"},
-  {"id": "I08", "status": "DESKTOP_VERIFIED", "evidence": "key-rotation history verification (key-binding upgrade matrix v1..v19 in the attest suite)"},
-  {"id": "I09", "status": "DESKTOP_VERIFIED", "evidence": "key-revocation semantics (the attest cookbook + schema's unstorable apple_attested rule)"},
-  {"id": "I10", "status": "DESKTOP_VERIFIED", "evidence": "chain-truncation detection + external checkpoint candidate (hash-chain rebuild tests; W021 isolation)"},
-  {"id": "I11", "status": "SOURCE_IMPLEMENTED", "evidence": "App Attest dual-key candidate (v19 + techlab/key_binding quarantined; production gated off)"},
-  {"id": "I12", "status": "REVIEW_REQUIRED", "evidence": "V2 coverage audit + review material (evidence_v2 signing.py + the review doc; V2 never replaces V1.1 unreviewed)"},
-  {"id": "I13", "status": "REVIEW_REQUIRED", "evidence": "C2PA experiment + standards-difference record (b02-w019 research docs; no certification claim)"},
-  {"id": "I14", "status": "DESKTOP_VERIFIED", "evidence": "W018 independent verification + the seven-dimension trust display (45/45 W018 tests; AttestationDisplay contract)"},
-  {"id": "I15", "status": "DESKTOP_VERIFIED", "evidence": "cross-language/tamper/replay/truncation/history regression: TM02 vectors (Python side) + hostile guards + the attest matrix; the Swift side now compiles clean (this session's K06 fix) and executes on Mac"},
-  {"id": "J01", "status": "DESKTOP_VERIFIED", "evidence": "the formal entry + page audit (PM-02 A06; AppShell navigation paths; the duplicate-body defect fixed)"},
-  {"id": "J02", "status": "DESKTOP_VERIFIED", "evidence": "the 51-file call-graph audit (PM-02 A07/A08 + this session's A08: 51/51 mounted)"},
-  {"id": "J03", "status": "SOURCE_IMPLEMENTED", "evidence": "camera bytes -> trusted save: CaptureCoordinator single-transaction commit + journal recovery; the hardware byte source is DEVICE_PENDING"},
-  {"id": "J04", "status": "DESKTOP_VERIFIED", "evidence": "v7 cross-resource transaction + startup recovery in the product (CaptureSavePipeline + commitCapture + recoverAfterRestart; PM-02 C16/C17 tests green in the full suite)"},
-  {"id": "J05", "status": "DESKTOP_VERIFIED", "evidence": "SQLite repositories in the formal product (ProductAssembly wires 7 repositories + honest memory fallback; PM-02 9eaf9f0 lineage, re-verified by A04)"},
-  {"id": "J06", "status": "DESKTOP_VERIFIED", "evidence": "persistent outbox + real HTTP core (SQLiteOutboxStore + URLSessionTransportCore; PM-02 F01/F02 11/11)"},
-  {"id": "J07", "status": "DESKTOP_VERIFIED", "evidence": "archive/restore closed loop (PM-02 B03/B04: archived list + restore + permission freeze; tests in the suite)"},
-  {"id": "J08", "status": "DESKTOP_VERIFIED", "evidence": "filters + batch operations real results (PM-02 B11-B14; PhotoFilterEngine package tests + the batch sheets)"},
-  {"id": "J09", "status": "SOURCE_IMPLEMENTED", "evidence": "annotation->defect->review chain: the annotation leg is REAL (C11/C12), the defect/review legs inherit PM-02's issue repositories; the END-TO-END closure test is the residue"},
-  {"id": "J10", "status": "NOT_STARTED", "evidence": "measurement records -> report chain (composer consumes measurement data; the measurement-save surface is the gap)"},
-  {"id": "J11", "status": "SOURCE_IMPLEMENTED", "evidence": "OCR confirm + search chain: confirm->SQLiteConfirmedTextRepository is REAL (H05); the search consumption surface is H06"},
-  {"id": "J12", "status": "SOURCE_IMPLEMENTED", "evidence": "offline PDF + evidence ZIP chain (generate() real render + EvidenceZipExporter); XCODE_PENDING the file flows"},
-  {"id": "J13", "status": "SOURCE_IMPLEMENTED", "evidence": "unconfigured-server mode: capture/project/reports run offline by construction (the honest-degradation paths); the UI's offline-state polish is B20"},
-  {"id": "J14", "status": "SOURCE_IMPLEMENTED", "evidence": "WorkCamProductFlowsUITests.swift exists + mounted; SIMULATOR_PENDING the run"},
-  {"id": "J15", "status": "NOT_STARTED", "evidence": "the formal call graph + five-scenario acceptance matrix document is the closing deliverable"},
-  {"id": "K01", "status": "DESKTOP_VERIFIED", "evidence": "full pytest re-run: 2172 passed / 3 skipped / 0 failed in 839.82s (this session, 1d9506e)"},
-  {"id": "K02", "status": "DESKTOP_VERIFIED", "evidence": "full swift test over the 6.4.3 toolchain incl. the new E05-E07 suites - see the K-batch commit for the final count (the 486/0 baseline + 12 new tests; the K02d run is the closing evidence)"},
-  {"id": "K03", "status": "NOT_STARTED", "evidence": "real SQLite + process-kill regression re-run (closing gate)"},
-  {"id": "K04", "status": "NOT_STARTED", "evidence": "real two-client HTTP regression re-run (closing gate)"},
-  {"id": "K05", "status": "NOT_STARTED", "evidence": "actual ZIP artifacts + W018 independent verification re-run (closing gate)"},
-  {"id": "K06", "status": "DESKTOP_VERIFIED", "evidence": "55/55 swiftc -parse clean; the concurrency + Apple-API import audit (FINAL-MARATHON-03-STATIC-AUDIT.md); the TM02 vector defect found + fixed at the generator (this session, 1d9506e)"},
-  {"id": "K07", "status": "NOT_STARTED", "evidence": "clean clone + reproducible build (closing gate)"},
-  {"id": "K08", "status": "NOT_STARTED", "evidence": "SBOM + license + security re-run (the RC2 SBOM is inherited; the closing gate re-scans at the freeze SHA)"},
-  {"id": "K09", "status": "DESKTOP_VERIFIED", "evidence": "mac-ready trio updated to the FM-03 truth: manifest candidate + 22 components, 01-START-HERE rewritten, mac-product-intake.sh numbers (this session, 1d9506e)"},
-  {"id": "K10", "status": "NOT_STARTED", "evidence": "the WINDOWS-FINAL-MARATHON-RC3 freeze - the closing act after the B/J/E/I residue work"}
+  {
+   "id": "A01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 200-matrix read + reconciliation input (reconcile_matrix.py, commit 97ad8e1)"
+  },
+  {
+   "id": "A02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "automated evidence extraction, 54 items promoted with per-item SHA/test/file citations (97ad8e1)"
+  },
+  {
+   "id": "A03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 123 NS re-checked against real history (97ad8e1; report WORKCAM-HISTORICAL-RECONCILIATION-REPORT.md)"
+  },
+  {
+   "id": "A04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "54 promoted / 69 real NS (FINAL-MARATHON-03-RECONCILIATION.json, 97ad8e1)"
+  },
+  {
+   "id": "A05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "SQLite + two-client HTTP + ZIP64 + crash-recovery inheritance verified in the RC2 freeze report (9c53374)"
+  },
+  {
+   "id": "A06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the DV tier audit reclassified 49 'source-complete' claims (PM-02 session A02; the layer table in the RC2 report)"
+  },
+  {
+   "id": "A07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the SI-into-product audit (PM-02 A06/A07: AppShell paths, Repository wiring, placeholder purge)"
+  },
+  {
+   "id": "A08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "this session: 51/51 app-side files mounted in project.pbxproj (App group path=App resolution + SOURCE_ROOT paths; no duplicates); 55/55 swiftc -parse clean (K06 report)"
+  },
+  {
+   "id": "A09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the unified capability list + launch-blocker matrix lives in the RC2 freeze report (9c53374)"
+  },
+  {
+   "id": "A10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "reconcile_matrix.py + FINAL-MARATHON-03-RECONCILIATION.json are the automated audit pair (97ad8e1)"
+  },
+  {
+   "id": "B01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the Field Pro design system: DesignTokens.swift in-package (the #if canImport(SwiftUI) gate from TM-04); visual pass XCODE_PENDING"
+  },
+  {
+   "id": "B02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "ShootHomeView: the camera-first home with the active-project surface; XCODE_PENDING the visual pass"
+  },
+  {
+   "id": "B03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "JobsHomeView + ProjectsListView (B09's search + the archive/restore interaction from PM-02 B03/B04); XCODE_PENDING"
+  },
+  {
+   "id": "B04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "ReportHomeView: the six types + generate()'s REAL render + the export progress states (exportingEvidence + ProgressView + button disable); XCODE_PENDING"
+  },
+  {
+   "id": "B05",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "SetupHomeView (+ PlanSettingsView, DeviceEnrollment, SyncStatus entries); XCODE_PENDING"
+  },
+  {
+   "id": "B06",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the professional camera toolbar: CameraTools (level guides, the watermark preview + five templates + four corners, the last-capture strip reading the digest-addressed store); XCODE_PENDING the hands-on pass"
+  },
+  {
+   "id": "B07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "CaptureDestinationSheet: the project/area/floor quick pick at capture time; XCODE_PENDING"
+  },
+  {
+   "id": "B08",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the watermark template + preview surface lives in CameraTools (WatermarkContent + the template vocabulary + the corner positions); XCODE_PENDING the live-camera preview pass"
+  },
+  {
+   "id": "B09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "project cards + search + archive interaction: ProjectsListView (the archived section + the restore button - PM-02 B03 made the archived list REAL); XCODE_PENDING"
+  },
+  {
+   "id": "B10",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "THE REAL GAP THIS MARATHON, now closed at the source level: PhotoThumbView did main-thread full-file IO + full-res decode per cell (the scroll-jank source); it now shows a LOADING state, decodes OFF-MAIN, and downsamples through the E07 ImageDecodeBudget (header probe -> budget decision -> CGImageSourceCreateThumbnailAtIndex at the display size, targetPixelSide=300); the absent-bytes placeholder stays honest; SIMULATOR/DEVICE_PENDING the visual + scroll pass"
+  },
+  {
+   "id": "B11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "PhotoDetailView: the trust rows, the location chain, zoom/orientation surface (B08/B09 PM-02 lineage); XCODE_PENDING"
+  },
+  {
+   "id": "B12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "TrustStatusView: the per-claim display (the seven-dimension honesty - each claim states its source and its absence, never a composite score); XCODE_PENDING"
+  },
+  {
+   "id": "B13",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "AnnotationEditorView: the C-queue's REAL persistence surface (9 kinds, color/width toolbar, undo/redo wired, the save is a REAL write); XCODE_PENDING"
+  },
+  {
+   "id": "B14",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the before/after compare IS in IssueList (the G13 leg: the newest before + the newest after, issue_before_after_compare identifier); CompareReference (the alignment session model) sits in-package for the manual-align candidate; XCODE_PENDING"
+  },
+  {
+   "id": "B15",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "MeasurementView (MeasurementCore inherited + the B-layer uncertainty propagation); XCODE_PENDING"
+  },
+  {
+   "id": "B16",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "report template pick + export progress: ReportHomeView carries generating/exportingEvidence states with ProgressView and disabled buttons (no fake success); XCODE_PENDING"
+  },
+  {
+   "id": "B17",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "ConflictQueueView + SyncStatusView: the queue surface + the typed conflict verdicts (the #41 CAS details surfaced); XCODE_PENDING"
+  },
+  {
+   "id": "B18",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "English professional copy throughout (the task sheet's terse-professional voice; the crypto vocabulary lives in the evidence detail, never the main UI); the launch copy pair (privacy policy + App Store listing) is F08/F09; XCODE_PENDING the native review"
+  },
+  {
+   "id": "B19",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "accessibilityIdentifier coverage across 20+ files (annotation_undo/redo, photo_cell_*, issue_before_after_compare, photos_empty_state...); the system font scales by default (no fixed sizes in the core views); VoiceOver + dynamic-type acceptance is SIMULATOR/DEVICE_PENDING on Mac"
+  },
+  {
+   "id": "B20",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the state coverage: emptyState in ProjectDetailView + ProjectsListView, ContentUnavailableView for the no-project camera case, the placeholder/no-fake-image rule in the thumbnail, the honest offline degradation paths (J13); the permission-denied surfaces depend on the Info.plist run - SIMULATOR/DEVICE_PENDING"
+  },
+  {
+   "id": "C01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "AnnotationKind 9-kind vocabulary + the editor renders (PM-02 A09 fix removed the fabricated record); kind CHECK enforced at write (97ad8e1 v8 ladder); visual pass XCODE_PENDING"
+  },
+  {
+   "id": "C02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "arrow/rect/ellipse/measure line rendering in AnnotationEditorView; XCODE_PENDING the visual pass"
+  },
+  {
+   "id": "C03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "text/number + the remaining defined kinds render in the editor; XCODE_PENDING"
+  },
+  {
+   "id": "C04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the color palette + width toolbar exist in AnnotationEditorView (H06 lineage); XCODE_PENDING"
+  },
+  {
+   "id": "C05",
+   "status": "NOT_STARTED",
+   "evidence": "font size / text style picker: no surface found in the editor audit - the real gap"
+  },
+  {
+   "id": "C06",
+   "status": "NOT_STARTED",
+   "evidence": "multi-object selection: not found in the editor audit"
+  },
+  {
+   "id": "C07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "drag via DragGesture + bbox hit-testing exist; pinch/zoom-to-coordinate mapping unverified - the residue test is C06/C07's shared gap"
+  },
+  {
+   "id": "C08",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the UndoStack + the undo BUTTON are wired (accessibilityIdentifier annotation_undo; pop-to-redo semantics); XCODE_PENDING the UI run"
+  },
+  {
+   "id": "C09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "redo wired symmetric (annotation_redo); same tier as C08"
+  },
+  {
+   "id": "C10",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the v8 session-revision column + delete-all/reinsert IS the version semantics at persistence level (97ad8e1); a UI history browser surface is NOT_STARTED"
+  },
+  {
+   "id": "C11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "v8 annotations table, three ladders in lockstep (app + package twin + Python mirror 9/9); SQLiteAnnotationRepository (u,v) round-trip (97ad8e1; engine 17/17)"
+  },
+  {
+   "id": "C12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the editor's save = REAL delete-all + reinsert with session revision; the C12 reopen restores (97ad8e1; restart test in the 17/17)"
+  },
+  {
+   "id": "C13",
+   "status": "NOT_STARTED",
+   "evidence": "derivative-image render + export of annotated photos: no product surface found"
+  },
+  {
+   "id": "C14",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the composer consumes annotation data for report types (D09 binding, fcccffd); the defect-link direction needs the J09 chain"
+  },
+  {
+   "id": "C15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "original-digest UNTOUCHED red line + kind CHECK + restart - the engine round-trip 17/17 within the full suite (97ad8e1)"
+  },
+  {
+   "id": "D01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the audit that opened the composer era: the layout engine + file commit verified (J19/J20 inherited), the same-content-for-every-type render named as the defect to fix (fcccffd's preamble)"
+  },
+  {
+   "id": "D02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Site Inspection binds real repository data (composer 7/7; fcccffd)"
+  },
+  {
+   "id": "D03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Daily Site Report binding (fcccffd)"
+  },
+  {
+   "id": "D04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Defect Report binding (fcccffd)"
+  },
+  {
+   "id": "D05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Before/After Report binding (fcccffd)"
+  },
+  {
+   "id": "D06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Measurement Report binding (fcccffd)"
+  },
+  {
+   "id": "D07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "Equipment Acceptance Report binding (fcccffd)"
+  },
+  {
+   "id": "D08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "project/area/floor/personnel fields per type (fcccffd)"
+  },
+  {
+   "id": "D09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "photo/annotation/defect/measurement data binding (fcccffd; composer suite 7/7 in the full suite)"
+  },
+  {
+   "id": "D10",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "TOC/page numbers/cross-page: Page X of Y two-pass footer inherited (report_pdf.py lineage); the per-type TOC surface needs the J12 chain"
+  },
+  {
+   "id": "D11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "A4 + Letter, 12 sample PDFs in docs/samples/tm06-is26/ (the TM06 evidence; regenerated by the parallel session - content verified by xref checks)"
+  },
+  {
+   "id": "D12",
+   "status": "NOT_STARTED",
+   "evidence": "Logo/report-number/branding settings: the F04 backend branding exists; the product settings surface is the gap"
+  },
+  {
+   "id": "D13",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "OfflineReportRenderer -> real PDF file via ReportHomeView.generate() (J01 audit: no placeholder); the UI progress/cancel polish is B16"
+  },
+  {
+   "id": "D14",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "PDFKit preview + share + evidence-ZIP association source shapes exist in Features/Reports; XCODE_PENDING the run"
+  },
+  {
+   "id": "D15",
+   "status": "NOT_STARTED",
+   "evidence": "the six-type field-completeness + failure-protection test matrix is THIS marathon's remaining D work"
+  },
+  {
+   "id": "E01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 100k-record lineage re-verified in the RC2 freeze; 10k-photo suite green (7cdece2)"
+  },
+  {
+   "id": "E02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "10k-photo real-database index test: single-transaction write 106ms (TenKPhotoIndexTests, 7cdece2)"
+  },
+  {
+   "id": "E03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "deep-page reads 0.18ms at 10k scale (7cdece2)"
+  },
+  {
+   "id": "E04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "project/date/tag combined filter 4.6ms at 10k scale (7cdece2)"
+  },
+  {
+   "id": "E05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "thumbnail/derivative LRU cache + eviction: PhotoAssetCache suite 5/5 incl. the new at-scale invariant test (this session, 2000 inserts into a 10-entry budget hold exactly)"
+  },
+  {
+   "id": "E06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "byte-budget contract: the oversized-item policy pinned (never held; insert-then-evict; counters never bust the budget) + the misleading source comment fixed (this session)"
+  },
+  {
+   "id": "E07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "ImageDecodeBudget: never-upscale + area-matched cap + budget-bust-named; suite 7/7 (this session); the CGImageSource wiring is XCODE_PENDING on Mac (CameraView carries maxPixelSize today)"
+  },
+  {
+   "id": "E08",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "CaptureRequestQueue backpressure: maxPending=5, full-queue refusal, never drops an in-flight shot (AVPhotoProvider, this session); the real burst behavior is DEVICE_PENDING"
+  },
+  {
+   "id": "E09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 1000-photo batch flow over the real engine: one-transaction batch write, the 100-photo batch archive, the batch tag write (zero unclassified rows), the mapper round-trip + filter sweep with queued inputs taken from the ACTIVE population (BatchAndDiskTests.test_E09, this session; timings printed, never asserted)"
+  },
+  {
+   "id": "E10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "100-photo report stress over the composer: 7-type compose 0.082s, Photo Log count exact, defect sections intact (ComposerStressTests, 246f602)"
+  },
+  {
+   "id": "E11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "500-photo report stress: 7-type compose 0.010s, invariants held (ComposerStressTests)"
+  },
+  {
+   "id": "E12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "1000-photo report stress: 7-type compose 0.016s, zero content loss; the UIKit render tier stays XCODE_PENDING (ComposerStressTests) - desktop numbers are NOT iPhone numbers; timing reported, never asserted"
+  },
+  {
+   "id": "E13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "ZIP64 >4GB REAL bytes inherited: single entry over 0xFFFFFFFF + entry offset past 4GiB + multi-entry offsets + streaming-vs-one-shot CRC (ZIP64FourGBTests, the RC2 lineage) - real files, not simulated offsets; distinct from the Python streaming_zip mirror (8 tests, 70000 entries)"
+  },
+  {
+   "id": "E14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "four concurrent writers x 250 photos over ONE real WAL file (own connections, busy_timeout 5000): zero loss, zero give-ups, PRAGMA integrity_check = ok, count = 1000 (BatchAndDiskTests.test_E14, this session; 2.7s)"
+  },
+  {
+   "id": "E15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the write-failure injections: directory-squat fails open (never fabricates a DB); CHECK + FK + PK violations all answer SQLITE_CONSTRAINT with zero half-landed rows and integrity ok (BatchAndDiskTests, this session); the export-side legs inherited (ExportInterruptionG05Tests: interrupted export no-EOCD, short/overlong streams refused, unopenable path, provider error); NOTE - a true ENOSPC injection is unsafe to run deliberately, the honest evidence is the G05 soak's REAL disk-full event (37.6GB, ENOSPC-cleaned file restored zero-loss from git)"
+  },
+  {
+   "id": "E16",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the hard-kill simulation: a connection closed inside an open transaction (no COMMIT/ROLLBACK); the WAL replay on reopen leaves the committed row present, the uncommitted row ABSENT, integrity ok, and post-recovery transactions flow (BatchAndDiskTests.test_E16, this session) + the mid-transaction rollback and capture commit-order regressions inherited (RealSQLiteStoreTests)"
+  },
+  {
+   "id": "E17",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 500-op offline backlog drains through maxBatch chunks with zero loss and zero duplicate sends (BacklogAndRestartTests.test_E17, this session; virtual clock, zero real waiting)"
+  },
+  {
+   "id": "E18",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the server-restart window: the 503 fails the first batch, the engine backs off internally (drain never throws - the test STEPS the virtual clock past the window), the retry finishes the backlog with duplicate-receipt idempotency; the crash-residue leg: 'sending' remnants recover via recoverAfterRestart and re-send with identity preserved (BacklogAndRestartTests E18+E18b, this session)"
+  },
+  {
+   "id": "E19",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the Zip Slip gate: ZipEntryNamePolicy (shared) + both writers refuse traversal/absolute/drive-letter/control/empty names while legal UTF-8 names flow (HostileInputTests 5/5, this session); SQL-injection strings round-trip VERBATIM through bound parameters with the table intact; project photo isolation on the real file with the FK refusing ghost-project rows (HostileInputTests, this session)"
+  },
+  {
+   "id": "E20",
+   "status": "NOT_STARTED",
+   "evidence": "long mixed-workload stability"
+  },
+  {
+   "id": "F01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "StoreKit2Adapter/PurchaseStore audited (PM-02 A03: PlanSettings.swift:29 final class PurchaseStore; the F-queue audit in this marathon's task sheet)"
+  },
+  {
+   "id": "F02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "purchase success/cancel/fail/pending states in StoreAdapter (M02-M04 lineage, package tests green); real purchases never run (account pending)"
+  },
+  {
+   "id": "F03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "verified-only entitlement mapping (StoreAdapter snapshot semantics; XCODE_PENDING the StoreKit run)"
+  },
+  {
+   "id": "F04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "restore-purchase + entitlement-change candidates (restorePurchases + replay-safe requestID)"
+  },
+  {
+   "id": "F05",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "offline entitlement cache + the honest degradation path (EntitlementSnapshot; no network blocking)"
+  },
+  {
+   "id": "F06",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "Free/Pro/Team tier isolation (ProductTier + Free as the only default right)"
+  },
+  {
+   "id": "F07",
+   "status": "NOT_STARTED",
+   "evidence": "first-launch + permission onboarding surface"
+  },
+  {
+   "id": "F08",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "docs/PRIVACY-POLICY-EN.md - code-consistency checked, account pending, nothing published (77480b9)"
+  },
+  {
+   "id": "F09",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "docs/APP-STORE-LISTING-EN.md - name/subtitle/keywords/privacy declaration + screenshot plan (77480b9)"
+  },
+  {
+   "id": "F10",
+   "status": "NOT_STARTED",
+   "evidence": "post-account-approval release checklist"
+  },
+  {
+   "id": "G01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the depth-error model + measurement core audit opened the G-batch (fe56afd preamble: the B layer classified but never had the detectors)"
+  },
+  {
+   "id": "G02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "confidence detector + suite 4/4 (fe56afd)"
+  },
+  {
+   "id": "G03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "mixed-pixel edge detector (fe56afd)"
+  },
+  {
+   "id": "G04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "occlusion-hole detector (fe56afd)"
+  },
+  {
+   "id": "G05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the combined gate - a row any detector rejects never enters a claim (fe56afd; defect #51's half)"
+  },
+  {
+   "id": "G06",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "measurement-quality hints + uncertainty output exist in the uncertainty layer (H09-H12 lineage); the PRODUCT hint surface wiring is the residue"
+  },
+  {
+   "id": "G07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "distance/area/height/angle integration source ready (MeasurementView + MeasurementCore); DEVICE_PENDING the hardware"
+  },
+  {
+   "id": "G08",
+   "status": "NOT_STARTED",
+   "evidence": "measurement persistence + report association is THIS marathon's J10 chain"
+  },
+  {
+   "id": "G09",
+   "status": "NOT_STARTED",
+   "evidence": "three-mode ARKit calibration tool source"
+  },
+  {
+   "id": "G10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "detector + hostile-input + synthetic regression: DepthDetectorTests 4/4 + the combined-gate tests (fe56afd)"
+  },
+  {
+   "id": "H01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "ImageCore's product call graph: the B-layer audit found the confirm-store gate wired (OCRReference + SQLiteConfirmedTextRepository in ProductAssembly); the residual product surface is H03-H06"
+  },
+  {
+   "id": "H02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "Apple Vision OCR source (TextRecognitionService contract, tm04-e09 selection doc); DEVICE_PENDING the recognition"
+  },
+  {
+   "id": "H03",
+   "status": "NOT_STARTED",
+   "evidence": "nameplate/engineering-text recognition flow"
+  },
+  {
+   "id": "H04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the confirm UI source exists (OCRConfirm.swift + the schema); XCODE_PENDING"
+  },
+  {
+   "id": "H05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "ConfirmedTextEntry REAL persistence: SQLiteConfirmedTextRepository wired in ProductAssembly (PM-02 55bba3d lineage; confirmed-store gate tested)"
+  },
+  {
+   "id": "H06",
+   "status": "NOT_STARTED",
+   "evidence": "offline text search into the product search path"
+  },
+  {
+   "id": "H07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "blur detection product wiring (ImageCore quality suite exists); the J-chain surface is the residue"
+  },
+  {
+   "id": "H08",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "exposure/low-light detection wiring (same tier as H07)"
+  },
+  {
+   "id": "H09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "photo-alignment experiment quarantined in techlab (registration PoC 19/19; sample licensing recorded in the selection doc)"
+  },
+  {
+   "id": "H10",
+   "status": "NOT_STARTED",
+   "evidence": "real-device OCR + alignment evaluation tool"
+  },
+  {
+   "id": "I01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the V1.1 canonical payload is the production path (CaptureCoordinator signs WorkCam-Sig-v1.1; V2 behind FeatureFlags.evidenceV2)"
+  },
+  {
+   "id": "I02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the payload-drift defect fix is in the production commit path (the WIN-HOTFIX lineage + the fixed TM02 vectors this session)"
+  },
+  {
+   "id": "I03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "server time-anchor signing + verification (offline-time-trust lineage; pytest over the real backend)"
+  },
+  {
+   "id": "I04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "anchor expiry + re-online rules (timegeo_trust + the re-anchor tests)"
+  },
+  {
+   "id": "I05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "monotonic clock + reboot boundary (TimeEstimate + WallClockThresholdAnalysis; golden vectors)"
+  },
+  {
+   "id": "I06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "long-offline uncertainty model (TimeEstimate growth tests)"
+  },
+  {
+   "id": "I07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "location sample freshness + source recording (LocationQuality + timegeo_trust)"
+  },
+  {
+   "id": "I08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "key-rotation history verification (key-binding upgrade matrix v1..v19 in the attest suite)"
+  },
+  {
+   "id": "I09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "key-revocation semantics (the attest cookbook + schema's unstorable apple_attested rule)"
+  },
+  {
+   "id": "I10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "chain-truncation detection + external checkpoint candidate (hash-chain rebuild tests; W021 isolation)"
+  },
+  {
+   "id": "I11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "App Attest dual-key candidate (v19 + techlab/key_binding quarantined; production gated off)"
+  },
+  {
+   "id": "I12",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "V2 coverage audit + review material (evidence_v2 signing.py + the review doc; V2 never replaces V1.1 unreviewed)"
+  },
+  {
+   "id": "I13",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "C2PA experiment + standards-difference record (b02-w019 research docs; no certification claim)"
+  },
+  {
+   "id": "I14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "W018 independent verification + the seven-dimension trust display (45/45 W018 tests; AttestationDisplay contract)"
+  },
+  {
+   "id": "I15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "cross-language/tamper/replay/truncation/history regression: TM02 vectors (Python side) + hostile guards + the attest matrix; the Swift side now compiles clean (this session's K06 fix) and executes on Mac"
+  },
+  {
+   "id": "J01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the formal entry + page audit (PM-02 A06; AppShell navigation paths; the duplicate-body defect fixed)"
+  },
+  {
+   "id": "J02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 51-file call-graph audit (PM-02 A07/A08 + this session's A08: 51/51 mounted)"
+  },
+  {
+   "id": "J03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "camera bytes -> trusted save: CaptureCoordinator single-transaction commit + journal recovery; the hardware byte source is DEVICE_PENDING"
+  },
+  {
+   "id": "J04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "v7 cross-resource transaction + startup recovery in the product (CaptureSavePipeline + commitCapture + recoverAfterRestart; PM-02 C16/C17 tests green in the full suite)"
+  },
+  {
+   "id": "J05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "SQLite repositories in the formal product (ProductAssembly wires 7 repositories + honest memory fallback; PM-02 9eaf9f0 lineage, re-verified by A04)"
+  },
+  {
+   "id": "J06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "persistent outbox + real HTTP core (SQLiteOutboxStore + URLSessionTransportCore; PM-02 F01/F02 11/11)"
+  },
+  {
+   "id": "J07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "archive/restore closed loop (PM-02 B03/B04: archived list + restore + permission freeze; tests in the suite)"
+  },
+  {
+   "id": "J08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "filters + batch operations real results (PM-02 B11-B14; PhotoFilterEngine package tests + the batch sheets)"
+  },
+  {
+   "id": "J09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "annotation->defect->review chain: the annotation leg is REAL (C11/C12), the defect/review legs inherit PM-02's issue repositories; the END-TO-END closure test is the residue"
+  },
+  {
+   "id": "J10",
+   "status": "NOT_STARTED",
+   "evidence": "measurement records -> report chain (composer consumes measurement data; the measurement-save surface is the gap)"
+  },
+  {
+   "id": "J11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "OCR confirm + search chain: confirm->SQLiteConfirmedTextRepository is REAL (H05); the search consumption surface is H06"
+  },
+  {
+   "id": "J12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "offline PDF + evidence ZIP chain (generate() real render + EvidenceZipExporter); XCODE_PENDING the file flows"
+  },
+  {
+   "id": "J13",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "unconfigured-server mode: capture/project/reports run offline by construction (the honest-degradation paths); the UI's offline-state polish is B20"
+  },
+  {
+   "id": "J14",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "WorkCamProductFlowsUITests.swift exists + mounted; SIMULATOR_PENDING the run"
+  },
+  {
+   "id": "J15",
+   "status": "NOT_STARTED",
+   "evidence": "the formal call graph + five-scenario acceptance matrix document is the closing deliverable"
+  },
+  {
+   "id": "K01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "full pytest re-run: 2172 passed / 3 skipped / 0 failed in 839.82s (this session, 1d9506e)"
+  },
+  {
+   "id": "K02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "full swift test over the 6.4.3 toolchain incl. the new E05-E07 suites - see the K-batch commit for the final count (the 486/0 baseline + 12 new tests; the K02d run is the closing evidence)"
+  },
+  {
+   "id": "K03",
+   "status": "NOT_STARTED",
+   "evidence": "real SQLite + process-kill regression re-run (closing gate)"
+  },
+  {
+   "id": "K04",
+   "status": "NOT_STARTED",
+   "evidence": "real two-client HTTP regression re-run (closing gate)"
+  },
+  {
+   "id": "K05",
+   "status": "NOT_STARTED",
+   "evidence": "actual ZIP artifacts + W018 independent verification re-run (closing gate)"
+  },
+  {
+   "id": "K06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "55/55 swiftc -parse clean; the concurrency + Apple-API import audit (FINAL-MARATHON-03-STATIC-AUDIT.md); the TM02 vector defect found + fixed at the generator (this session, 1d9506e)"
+  },
+  {
+   "id": "K07",
+   "status": "NOT_STARTED",
+   "evidence": "clean clone + reproducible build (closing gate)"
+  },
+  {
+   "id": "K08",
+   "status": "NOT_STARTED",
+   "evidence": "SBOM + license + security re-run (the RC2 SBOM is inherited; the closing gate re-scans at the freeze SHA)"
+  },
+  {
+   "id": "K09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "mac-ready trio updated to the FM-03 truth: manifest candidate + 22 components, 01-START-HERE rewritten, mac-product-intake.sh numbers (this session, 1d9506e)"
+  },
+  {
+   "id": "K10",
+   "status": "NOT_STARTED",
+   "evidence": "the WINDOWS-FINAL-MARATHON-RC3 freeze - the closing act after the B/J/E/I residue work"
+  }
  ]
 }
