@@ -1,5 +1,5 @@
 #!/bin/bash
-# WORKCAM PRODUCT-OVERNIGHT-01 - Mac one-command product intake.
+# WORKCAM FINAL-MARATHON-03 - Mac one-command product intake.
 # Run from the repo root: bash handoff/mac-ready/mac-product-intake.sh
 #
 # Preconditions checked BEFORE anything runs. The script never
@@ -9,7 +9,7 @@
 # STEP 2: resolve the local Swift package (WorkCamCore)
 # STEP 3: Debug build (unsigned OK)
 # STEP 4: Release build (unsigned OK; signing is Mac's call)
-# STEP 5: the 288-test package suite (swift test)
+# STEP 5: the 486-test package suite (swift test)
 # STEP 6: the backend suite (the same evidence the gate runs)
 # STEP 7: XCUITest on the simulator (WorkCam-Workflow scheme)
 #
@@ -56,11 +56,11 @@ step 3 "Debug build (WorkCam target)" \
 step 4 "Release build (WorkCam target)" \
     bash -c 'xcodebuild -project WorkCam.xcodeproj -scheme WorkCam -configuration Release -destination "generic/platform=iOS Simulator" build 2>&1 | tail -3'
 
-# 5. the Swift package suite (288 tests)
-step 5 "WorkCamCore swift test (288 expected)" \
+# 5. the Swift package suite (486 tests on Windows; Mac re-runs the same suite)
+step 5 "WorkCamCore swift test (486 expected)" \
     swift test --package-path swift/WorkCamCore
 
-# 6. the backend suite (2145 expected at this line)
+# 6. the backend suite (the FM-03 K01 re-run: 2172 passed / 3 skipped / 0 failed)
 step 6 "backend full pytest" \
     bash -c 'cd backend && { [ -d .venv ] && source .venv/bin/activate; python3 -m pytest -q --tb=no; }'
 

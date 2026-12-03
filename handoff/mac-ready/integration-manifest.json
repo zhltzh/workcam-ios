@@ -1,10 +1,10 @@
 {
  "manifest_version": "mac-ready/1.0",
  "candidate": {
-  "branch": "dev/windows-night-final-rc1",
-  "sha": "tag: WINDOWS-PRODUCT-NIGHT-FINAL-RC1",
-  "status": "NIGHT-FINAL-01: WorkCamCore 295/0 (ZipWriter REAL Windows execution), sync transport + Keychain + boot wire SOURCE_IMPLEMENTED, SQLite schema mirror-verified 7/7; the honest layer table is in WORKCAM-MAC-FINAL-ACCEPTANCE"
- },
+   "branch": "dev/windows-final-marathon-03",
+   "sha": "77480b9 (FM-03; the base is the RC2 freeze 9c53374 + tag WINDOWS-TECHNICAL-BREAKTHROUGH-RC2)",
+   "status": "FINAL-MARATHON-03: WorkCamCore 486/0 on the Windows Swift 6.4.3 toolchain, the K01 full Python re-run 2172 passed/3 skipped/0 failed; the matrix reconciled to 56 DV / 67 SI / 69 NS (A04); the annotation editor writes REAL (18), the six reports bind REAL data (19), the three depth detectors landed (20), the 10k-photo perf floor is set (21), the English launch copy is drafted REVIEW_REQUIRED (22)"
+  },
  "components": [
   {
    "id": "01-exif-golden-vectors",
@@ -52,16 +52,16 @@
     "swift/WorkCamCore/Sources/WorkCamLocation/LocationQuality.swift",
     "swift/WorkCamCore/Tests/WorkCamCoreTests/*.swift"
    ],
-   "dependency": "Foundation only; CryptoKit on the app side via injected protocols (no hand-rolled crypto)",
-   "verify_status": "CROSS_PLATFORM_PENDING - authored+rule-tested on Windows, never compiled here (toolchain BLOCKED, 4 honest attempts); Mac: swift build && swift test --package-path swift/WorkCamCore",
-   "integration": "Package.swift 5.9+; pure-Foundation targets; Apple layers inject via ClockSource/HTTPTransport/UploadTransport/ChunkSource protocols",
-   "known_limits": "expected small syntax fixes on first Mac compile; RANSAC seeds differ Python/Swift (vectors pin seed-stable results only)",
-   "mac_needed": true,
-   "device_needed": false,
-   "workcamcore_version": "0.4.0-rc4-candidate.1"
-  },
-  {
-   "id": "04-streaming-zip",
+    "dependency": "Foundation only; CryptoKit on the app side via injected protocols (no hand-rolled crypto)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: Swift 6.4.3 real swift build + swift test 486/486 green (CJK-path lld-link needs the --scratch-path ASCII workaround; two intermittent SwiftPM frontend StackOverflow retries observed, both passed on retry); Mac re-runs the same suite: swift build && swift test --package-path swift/WorkCamCore",
+    "integration": "Package.swift 5.9+; pure-Foundation targets; Apple layers inject via ClockSource/HTTPTransport/UploadTransport/ChunkSource protocols; SwiftUI reference files carry #if canImport(SwiftUI) gates",
+    "known_limits": "the Windows compile is MSVC x86_64 + FoundationNetworking; the Apple-only layers (SwiftUI references, UIKit render chains, Secure Enclave, ARKit) stay XCODE_PENDING until the Mac build; no syntax surprises expected - the 43 app-side files all pass swiftc -parse",
+    "mac_needed": true,
+    "device_needed": false,
+    "workcamcore_version": "0.4.0-fm03-candidate.1"
+   },
+   {
+    "id": "04-streaming-zip",
    "name": "Streaming ZIP64 interface + reference",
    "paths": [
     "backend/techlab/business/streaming_zip.py"
@@ -133,7 +133,7 @@
    "known_limits": "rejected-replay = status duplicate + result.status rejected + preserved error is a FAILURE (receiptSucceeded)",
    "mac_needed": true,
    "device_needed": false,
-   "workcamcore_version": "0.4.0-rc4-candidate.1"
+   "workcamcore_version": "0.4.0-fm03-candidate.1"
   },
   {
    "id": "09-sync-protocol",
@@ -151,7 +151,7 @@
    "known_limits": "single-owner model: cross-owner = 404 by design (W021 isolation)",
    "mac_needed": true,
    "device_needed": false,
-   "workcamcore_version": "0.4.0-rc4-candidate.1"
+   "workcamcore_version": "0.4.0-fm03-candidate.1"
   },
   {
    "id": "10-time-location",
@@ -170,7 +170,7 @@
    "known_limits": "extrapolated time is NEVER server-certified capture time; GNSS never reports verified; thresholds pending device calibration (TM22)",
    "mac_needed": true,
    "device_needed": true,
-   "workcamcore_version": "0.4.0-rc4-candidate.1"
+   "workcamcore_version": "0.4.0-fm03-candidate.1"
   },
   {
    "id": "11-geometry-algorithms",
@@ -222,7 +222,7 @@
    "verify_status": "schema/confirmation-machine contract tested on Windows Swift (9/9) + Python parity (11 passed); recognition itself is Mac DEVICE side",
    "integration": "adopt TextRecognitionService with VNRecognizeTextRequest; run the sample set per taxonomy field and report accuracy per type; OCR text enters the search index ONLY via the confirmed state",
    "known_limits": "no accuracy claims from Windows; OCR never upgrades issues or facts; languages start en-US only",
-   "workcamcore_version": "0.4.0-rc4-candidate.1"
+   "workcamcore_version": "0.4.0-fm03-candidate.1"
   },
   {
    "id": "14-registration-poc",
@@ -263,20 +263,95 @@
    "integration": "Mac device sessions export the CSV schema; analyze() + render_report() produce the per-mode report; no accuracy claims before real data",
    "known_limits": "no cm-level claims without real captures"
   },
-  {
-   "id": "17-mac-dashboard",
-   "name": "Mac Integration Dashboard + reconciled ledger",
-   "paths": [
-    "docs/management/windows/MAC-INTEGRATION-DASHBOARD.json",
-    "docs/management/windows/MAC-INTEGRATION-DASHBOARD.md",
-    "docs/management/windows/TM-RECONCILED-LEDGER.json"
-   ],
-   "dependency": "none",
-   "verify_status": "generated from live git trees; 3/3 matrices match=True, 0 duplicate ids, 34 auditable inheritance edges",
-   "integration": "start here: per-module intake verdicts + honest gaps",
-   "known_limits": "regenerate via tools after each sprint"
-  }
- ],
+   {
+    "id": "17-mac-dashboard",
+    "name": "Mac Integration Dashboard + reconciled ledger",
+    "paths": [
+     "docs/management/windows/MAC-INTEGRATION-DASHBOARD.json",
+     "docs/management/windows/MAC-INTEGRATION-DASHBOARD.md",
+     "docs/management/windows/TM-RECONCILED-LEDGER.json"
+    ],
+    "dependency": "none",
+    "verify_status": "generated from live git trees; 3/3 matrices match=True, 0 duplicate ids, 34 auditable inheritance edges",
+    "integration": "start here: per-module intake verdicts + honest gaps",
+    "known_limits": "regenerate via tools after each sprint"
+   },
+   {
+    "id": "18-annotation-persistence",
+    "name": "Annotation editor's REAL persistence (v8 schema)",
+    "paths": [
+     "Core/Storage/SQLiteAnnotationRepository.swift",
+     "Core/Storage/LocalDatabase.swift",
+     "swift/WorkCamCore/Sources/WorkCamSync/LocalStoreContract.swift",
+     "Features/Annotations/AnnotationEditorView.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/RealSQLiteStoreTests.swift",
+     "backend/tests/test_techlab/test_rc2_b_localdb_mirror.py"
+    ],
+    "dependency": "LocalDatabase v8 (the annotations table; three ladders in lockstep: app + the package twin + the Python mirror 9/9)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: the engine round-trip 17/17 (the (u,v) JSON, the kind CHECK, the original-digest UNTOUCHED red line, the restart); the editor's save() is the REAL delete-all + reinsert with the session's revision; the C12 reopen restores",
+    "integration": "the editor writes via SQLiteAnnotationRepository; the original photo bytes NEVER change; reopen restores the session's revision",
+    "known_limits": "app-target wiring compiles XCODE_PENDING on Mac; annotation writes never mutate the original image",
+    "mac_needed": true,
+    "device_needed": false
+   },
+   {
+    "id": "19-report-composer",
+    "name": "The six report types' REAL data binding (the composer era)",
+    "paths": [
+     "swift/WorkCamCore/Sources/WorkCamSync/ReportContentComposer.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/ReportContentComposerTests.swift",
+     "Features/Reports/ReportHomeView.swift"
+    ],
+    "dependency": "the app SQLite repositories wiring (PM-02 55bba3d lineage)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: composer suite 7/7 within the full 486/0; generate() reads the real repositories per type - the same-content-for-every-type render is gone",
+    "integration": "six types (site_photo/inspection/evidence/measurement/before_after/project_summary) each pull their own fields; the PDFKit render chain stays Apple-side",
+    "known_limits": "sign-off remains LAYOUT ONLY - no legal certification wording anywhere",
+    "mac_needed": true,
+    "device_needed": false,
+    "workcamcore_version": "0.4.0-fm03-candidate.1"
+   },
+   {
+    "id": "20-depth-detectors",
+    "name": "The three depth detectors + the combined gate",
+    "paths": [
+     "swift/WorkCamCore/Sources/WorkCamGeometry/DepthDetectors.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/DepthDetectorTests.swift"
+    ],
+    "dependency": "none (pure math over confidence/RGB-D rows)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: 4/4 within the full 486/0; low-confidence rejection, mixed-pixel edge detection, occlusion-hole detection, and the combined gate (defect #51's half of the hole fixed)",
+    "integration": "feeds the LiDAR capture-quality layer; a row the gate rejects NEVER enters a measurement claim",
+    "known_limits": "synthetic rows only - no real-device accuracy claims until Mac LiDAR captures exist",
+    "mac_needed": true,
+    "device_needed": true
+   },
+   {
+    "id": "21-perf-10k",
+    "name": "The 10k-photo index/paging/filter stress over the real engine",
+    "paths": [
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/TenKPhotoIndexTests.swift"
+    ],
+    "dependency": "the real SQLite engine (PM-02 wiring)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: single-transaction 10k write 106ms, deep-page read 0.18ms, combined filter 4.6ms (E01..E04)",
+    "integration": "the perf floor for the photos grid; every perf-touching change re-runs this suite",
+    "known_limits": "desktop numbers are NOT iPhone numbers - the device floor re-measures on Mac hardware",
+    "mac_needed": true,
+    "device_needed": true
+   },
+   {
+    "id": "22-launch-copy",
+    "name": "English privacy policy + App Store listing candidates",
+    "paths": [
+     "docs/PRIVACY-POLICY-EN.md",
+     "docs/APP-STORE-LISTING-EN.md"
+    ],
+    "dependency": "none",
+    "verify_status": "REVIEW_REQUIRED drafts, code-consistency checked: camera/location permissions only, zero third-party deps, SE key non-extraction, local-by-default",
+    "integration": "the listing carries the name/subtitle/keywords/privacy declaration + the screenshot plan; nothing submits while the developer account is pending",
+    "known_limits": "no pricing decisions; no submission; App Review wording is Mac's call",
+    "mac_needed": true,
+    "device_needed": false
+   }
+  ],
  "decision_required": [
   "ten-dimension trust engine into production verify routes (protocol review; isolated candidate ready - tools/trust_engine + trust_bridge)",
   "issue photo role column + server-side issue history table (Night 05 mapping doc)",
@@ -284,10 +359,12 @@
   "multi-tenant / commercialization scope (B02-W028 study, never blocks the personal-pro launch)"
  ],
  "known_risks": [
-  "Windows Swift toolchain: lld-link fails on CJK paths - always pass --scratch-path to an ASCII directory",
+  "Windows Swift toolchain: lld-link fails on CJK paths - always pass --scratch-path to an ASCII directory (D:/Temp/zhanlu/swift-scratch)",
   "SwiftPM frontend cold builds can StackOverflow intermittently on Windows; a retry passes (observed twice this sprint)",
+  "perf tests must bound their disk writes - the G05 soak once wrote 37.6GB to a full D: drive (ENOSPC); keep provider fixtures capped and clean scratch dirs after runs",
   "OSV dependency scan needs the local proxy; without it the SBOM reports scan=not-performed rather than fabricating clean",
   "pip was upgraded 25.0.1 -> 26.3 to clear 12 known CVEs found by the real OSV scan (toolchain component, not a runtime dep)",
-  "server-dependent flows (real-HTTP e2e, device acceptance) remain Mac-side as before; nothing Windows-claimed changed that rule"
+  "server-dependent flows (real-HTTP e2e, device acceptance) remain Mac-side as before; nothing Windows-claimed changed that rule",
+  "the parallel stress-session artifacts (docs/perf/soak-*.json, the regenerated PDF samples) live in the working tree uncommitted - they are NOT part of this candidate"
  ]
 }
