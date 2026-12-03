@@ -26,6 +26,9 @@ struct EditableAnnotation: Identifiable, Equatable {
     var textContent: String
     var markerNumber: Int?
     var zOrder: Int
+    /// C05 (v9): the text/number presentation scale. 1.0 = the
+    /// legacy default; the editor offers 0.75 / 1.0 / 1.5 / 2.0.
+    var fontSize: Double
 
     init(kind: WorkCamModels.AnnotationKind,
          points: [(u: Double, v: Double)],
@@ -34,6 +37,7 @@ struct EditableAnnotation: Identifiable, Equatable {
          textContent: String = "",
          markerNumber: Int? = nil,
          zOrder: Int = 0,
+         fontSize: Double = 1.0,
          id: String = UUID().uuidString) {
         self.id = id
         self.kind = kind
@@ -43,6 +47,7 @@ struct EditableAnnotation: Identifiable, Equatable {
         self.textContent = textContent
         self.markerNumber = markerNumber
         self.zOrder = zOrder
+        self.fontSize = fontSize
     }
 }
 
@@ -89,6 +94,8 @@ struct AnnotationEditorView: View {
     @State private var tool: WorkCamModels.AnnotationKind = .arrow
     @State private var colorHex = "#FF3B30"
     @State private var strokeWidth: Double = 4
+    /// C05: the active text/number font scale (the four choices).
+    @State private var fontSize: Double = 1.0
     @State private var draftStart: (u: Double, v: Double)?
     @State private var draftEnd: (u: Double, v: Double)?
     @State private var savedMessage: String?
@@ -98,6 +105,9 @@ struct AnnotationEditorView: View {
 
     private let colors = ["#FF3B30", "#FF9500", "#34C759",
                           "#007AFF", "#FFFFFF", "#000000"]
+    /// C05: the four font scales (0.75 small / 1.0 default /
+    /// 1.5 large / 2.0 XL) - persisted per annotation (v9).
+    private let fontScales: [Double] = [0.75, 1.0, 1.5, 2.0]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -128,6 +138,9 @@ struct AnnotationEditorView: View {
                             markerNumber:
                                 row.annotation.markerNumber,
                             zOrder: row.annotation.zOrder,
+                            // C05: the v9 font scale survives the
+                            // close/reopen round-trip
+                            fontSize: row.fontSize,
                             id: row.annotation.annotationID)
                 }
                 sessionRevision =
@@ -251,6 +264,35 @@ struct AnnotationEditorView: View {
                             "annotation_color_\(hex)")
                 }
                 Spacer()
+                // C05: the font-scale picker - visible only for
+                // the text-bearing kinds (the other tools ignore
+                // it; the commit stamps the active scale anyway)
+                if tool == .text || tool == .numberMarker {
+                    HStack(spacing: 6) {
+                        Text("Aa")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        ForEach(fontScales, id: \.self) { scale in
+                            Button {
+                                fontSize = scale
+                            } label: {
+                                Text("A")
+                                    .font(.system(
+                                        size: 12 + scale * 6))
+                                    .frame(minWidth: 30,
+                                           minHeight: 34)
+                                    .background(fontSize == scale
+                                        ? RoundedRectangle(
+                                            cornerRadius: 8)
+                                            .fill(.tint
+                                                .opacity(0.15))
+                                        : nil)
+                            }
+                            .accessibilityIdentifier(
+                                "annotation_font_\(scale)")
+                        }
+                    }
+                }
                 HStack(spacing: 4) {
                     Text("W")
                         .font(.caption)
@@ -312,6 +354,7 @@ struct AnnotationEditorView: View {
             kind: tool, points: [s, e],
             colorHex: colorHex,
             strokeWidth: strokeWidth,
+            fontSize: fontSize,
             zOrder: annotations.count)
         annotations.append(next)
     }
@@ -353,7 +396,8 @@ struct AnnotationEditorView: View {
                 try repo.save(annotation,
                               photoID: photo.photoID,
                               version: sessionRevision,
-                              at: Date())
+                              at: Date(),
+                              fontSize: editable.fontSize)
             }
             savedMessage = "Saved \(annotations.count) "
                 + "annotation(s) to the project database. The "
@@ -426,15 +470,21 @@ struct AnnotationShapeView: View {
                                     .strokeWidth,
                                 lineCap: .round))
                 case .text:
+                    // C05: the v9 font scale drives the render
                     Text(annotation.textContent)
-                        .font(.caption)
+                        .font(.system(
+                            size: 14 * annotation.fontSize))
                         .foregroundStyle(stroke)
                         .position(midpoint(p1, p2))
                 case .numberMarker:
+                    // C05: the number badge scales with the font
+                    // size (the pad and the circle follow)
                     Text("\(annotation.markerNumber ?? 1)")
-                        .font(.caption.weight(.bold))
+                        .font(.system(
+                            size: 12 * annotation.fontSize,
+                            weight: .bold))
                         .foregroundStyle(.white)
-                        .padding(6)
+                        .padding(6 * annotation.fontSize)
                         .background(Circle().fill(stroke))
                         .position(p1)
                 default:

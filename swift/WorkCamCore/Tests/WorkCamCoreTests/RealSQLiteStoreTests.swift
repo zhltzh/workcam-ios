@@ -962,7 +962,8 @@ final class RealSQLiteStoreTests: XCTestCase {
 
         func insertAnnotation(_ id: String, _ kind: String,
                               _ pointsJSON: String,
-                              _ version: Int64) {
+                              _ version: Int64,
+                              _ fontSize: Double = 1.0) {
             let stmt = prepare(LocalSQL.upsertAnnotation)!
             w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
             w_bind_text(stmt, 2, "phA", -1, SQLITE_TRANSIENT)
@@ -977,6 +978,8 @@ final class RealSQLiteStoreTests: XCTestCase {
             w_bind_int64(stmt, 9, 0)
             w_bind_int64(stmt, 10, version)
             w_bind_double(stmt, 11, 100)
+            // v9 (C05): the font scale
+            w_bind_double(stmt, 12, fontSize)
             XCTAssertEqual(w_step(stmt), DONE)
             _ = w_finalize(stmt)
         }
@@ -984,19 +987,22 @@ final class RealSQLiteStoreTests: XCTestCase {
         insertAnnotation("ann-1", "arrow",
             #"[{"u":0.25,"v":0.5},{"u":0.75,"v":0.5}]"#, 1)
         insertAnnotation("ann-2", "text",
-            #"[{"u":0.4,"v":0.4}]"#, 1)
+            #"[{"u":0.4,"v":0.4}]"#, 1, 2.0)
 
         // the read-back: the points' JSON round-trip is exact
         var stmt = prepare(LocalSQL.annotationsByPhoto)
         w_bind_text(stmt!, 1, "phA", -1, SQLITE_TRANSIENT)
         var rows: [(id: String, kind: String,
-                   points: String, version: Int64)] = []
+                   points: String, version: Int64,
+                   fontSize: Double)] = []
         while w_step(stmt!) == ROW {
             rows.append((
                 String(cString: w_column_text(stmt!, 0)!),
                 String(cString: w_column_text(stmt!, 2)!),
                 String(cString: w_column_text(stmt!, 3)!),
-                w_column_int64(stmt!, 9)))
+                w_column_int64(stmt!, 9),
+                // v9 (C05): the font scale rides column 11
+                w_column_double(stmt!, 11)))
         }
         _ = w_finalize(stmt!)
         XCTAssertEqual(rows.count, 2)
@@ -1006,6 +1012,10 @@ final class RealSQLiteStoreTests: XCTestCase {
             #"[{"u":0.25,"v":0.5},{"u":0.75,"v":0.5}]"#,
             "the (u,v) pairs round-trip exactly")
         XCTAssertEqual(rows[1].kind, "text")
+        XCTAssertEqual(rows[0].fontSize, 1.0,
+            "the legacy default")
+        XCTAssertEqual(rows[1].fontSize, 2.0,
+            "the C05 font scale round-trips")
 
         // THE ORIGINAL-UNTOUCHED red line: the photo row's
         // digest never changed through the annotation saves

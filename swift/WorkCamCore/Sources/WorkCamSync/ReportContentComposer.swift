@@ -248,6 +248,10 @@ public enum ReportContent {
                                     : nil }))
                 }
             }
+            // D15: the photo-count declaration rides EVERY type -
+            // a defect report with zero photos must SAY zero, not
+            // stay silent on the field
+            sections.append(photoCountSection())
             return Composed(
                 typeKey: typeKey,
                 title: typeTitles[typeKey] ?? typeKey,

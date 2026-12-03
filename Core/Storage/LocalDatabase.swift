@@ -237,6 +237,15 @@ final class LocalDatabase {
             updated_at   REAL NOT NULL
         );
         """,
+        // v9 (FINAL-MARATHON-03 C05): the annotations' font_size
+        // column (the text/number scale - a presentation
+        // attribute; 1.0 is the legacy default). The package twin
+        // (LocalStoreContract.LocalSchema) and the Python mirror
+        // carry the same ladder rung.
+        """
+        ALTER TABLE annotations ADD COLUMN font_size REAL
+            NOT NULL DEFAULT 1.0;
+        """,
     ]
 
     init(path: URL) throws {

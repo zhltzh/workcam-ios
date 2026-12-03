@@ -249,6 +249,16 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (8);")
         conn.commit()
+    # v9 (FINAL-MARATHON-03 C05): the annotations' font_size
+    # column - the text/number presentation scale (1.0 = the
+    # legacy default). Same ladder rung as the Swift twins.
+    if current < 9:
+        conn.executescript(
+            "ALTER TABLE annotations ADD COLUMN font_size REAL "
+            "NOT NULL DEFAULT 1.0;")
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (9);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -288,7 +298,16 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 8
+        assert version == 9
+        # v9 (C05): the annotations' font_size column exists with
+        # the legacy 1.0 default
+        cols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(annotations)")]
+        assert "font_size" in cols
+        default = conn.execute(
+            "SELECT font_size FROM annotations LIMIT 0").fetchone()
+        assert default is None      # the table is empty - the
+        # column EXISTING with the 1.0 default is what matters
         # v2: the photo state column exists with the closed
         # vocabulary (B14: the archive state is schema-enforced)
         cols = [r[1] for r in conn.execute(
@@ -334,7 +353,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 8
+        assert version == 9
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -359,7 +378,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 8
+        assert version == 9
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

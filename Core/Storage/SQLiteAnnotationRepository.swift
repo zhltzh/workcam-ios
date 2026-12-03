@@ -47,7 +47,8 @@ final class SQLiteAnnotationRepository: @unchecked Sendable {
     }
 
     func save(_ a: Annotation, photoID: String,
-              version: Int, at: Date) throws {
+              version: Int, at: Date,
+              fontSize: Double = 1.0) throws {
         try db.execWithBind(LocalSQL.upsertAnnotation) { stmt in
             sqlite3_bind_text(stmt, 1, a.annotationID, -1,
                               SQLITE_TRANSIENT)
@@ -76,11 +77,14 @@ final class SQLiteAnnotationRepository: @unchecked Sendable {
             sqlite3_bind_int64(stmt, 10, Int64(version))
             sqlite3_bind_double(stmt, 11,
                                 at.timeIntervalSince1970)
+            // v9 (C05): the font scale (presentation attribute)
+            sqlite3_bind_double(stmt, 12, fontSize)
         }
     }
 
     func list(photoID: String) -> [(annotation: Annotation,
-                                   version: Int)] {
+                                    version: Int,
+                                    fontSize: Double)] {
         db.query(
             LocalSQL.annotationsByPhoto,
             bind: { stmt in
@@ -105,7 +109,8 @@ final class SQLiteAnnotationRepository: @unchecked Sendable {
     }
 
     static func mapRow(_ stmt: OpaquePointer)
-            -> (annotation: Annotation, version: Int)? {
+            -> (annotation: Annotation, version: Int,
+               fontSize: Double)? {
         guard let aid = sqlite3_column_text(stmt, 0),
               let kindRaw = sqlite3_column_text(stmt, 2),
               let pointsJSON = sqlite3_column_text(stmt, 3),
@@ -122,6 +127,8 @@ final class SQLiteAnnotationRepository: @unchecked Sendable {
             : Int(sqlite3_column_int64(stmt, 7))
         let zOrder = Int(sqlite3_column_int64(stmt, 8))
         let version = Int(sqlite3_column_int64(stmt, 9))
+        // v9 (C05): the font scale (1.0 = the legacy default)
+        let fontSize = sqlite3_column_double(stmt, 11)
         guard let annotation = try? Annotation(
                 annotationID: String(cString: aid),
                 kind: kind,
@@ -132,6 +139,6 @@ final class SQLiteAnnotationRepository: @unchecked Sendable {
                 textContent: text,
                 markerNumber: marker,
                 zOrder: zOrder) else { return nil }
-        return (annotation, version)
+        return (annotation, version, fontSize)
     }
 }

@@ -174,13 +174,13 @@
   },
   {
    "id": "C04",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "the color palette + width toolbar exist in AnnotationEditorView (H06 lineage); XCODE_PENDING"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the color + width toolbar with the C05 font scales all persist through the v8/v9 tables round-trip (test_C11 on the real engine); XCODE_PENDING the visual pass"
   },
   {
    "id": "C05",
-   "status": "NOT_STARTED",
-   "evidence": "font size / text style picker: no surface found in the editor audit - the real gap"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the text/number font scale - the FULL ladder: the v9 schema rung (annotations.font_size, default 1.0) in lockstep across the package twin + app LocalDatabase + the Python mirror (9/9 incl. the fresh-file v9 assertion); SQLiteAnnotationRepository save/list round-trip; the editor's four-scale picker (annotation_font_* ids) with commit/restore/save wiring; AnnotationShapeView renders at 14/12 * fontSize with scaled padding; test_C11 pins the 2.0 round-trip on the real engine (17/17); XCODE_PENDING the visual pass"
   },
   {
    "id": "C06",
@@ -304,8 +304,8 @@
   },
   {
    "id": "D15",
-   "status": "NOT_STARTED",
-   "evidence": "the six-type field-completeness + failure-protection test matrix is THIS marathon's remaining D work"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "ComposerFieldMatrixTests 7/7: every type carries the project header, the inspection issue ledger, the per-issue defect sections with severity + the linked-pair note, the measurement rows, the before/after links, and the empty-input red lines (zero fabricated counts, no phantom defects/measures/OCR rows); the matrix CAUGHT a real gap - defect/before_after stayed silent on the photo count when empty - fixed: photoCountSection now rides those types too (composer suite 17/17 after)"
   },
   {
    "id": "E01",
@@ -534,8 +534,8 @@
   },
   {
    "id": "H06",
-   "status": "NOT_STARTED",
-   "evidence": "offline text search into the product search path"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the offline text search IS in the product: TextSearchView queries assembly.confirmedText (SQLiteConfirmedTextRepository.search) with the empty-query disable + the searched state - the confirm gate stays upstream (only confirmed rows ever reach the index); XCODE_PENDING the visual pass"
   },
   {
    "id": "H07",
@@ -684,8 +684,8 @@
   },
   {
    "id": "J11",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "OCR confirm + search chain: confirm->SQLiteConfirmedTextRepository is REAL (H05); the search consumption surface is H06"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the OCR chain end-to-end at the source tier: confirm -> SQLiteConfirmedTextRepository -> TextSearchView search (H05+H06 both real on the engine + repo tests in the full suite)"
   },
   {
    "id": "J12",

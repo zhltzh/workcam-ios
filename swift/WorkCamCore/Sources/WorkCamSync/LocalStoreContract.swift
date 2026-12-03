@@ -201,6 +201,17 @@ public enum LocalSchema {
             updated_at   REAL NOT NULL
         );
         """,
+        // v9 (FINAL-MARATHON-03 C05): the text/number annotations'
+        // font scale - a PRESENTATION attribute (the editor layer
+        // owns it; WorkCamGeometry.Annotation stays pure geometry).
+        // 1.0 = the legacy default; the four editor choices are
+        // 0.75 / 1.0 / 1.5 / 2.0. (Deliberately NOT in the v8 DDL:
+        // the v8 ladder is frozen history - fresh and migrated
+        // databases BOTH take this ALTER.)
+        """
+        ALTER TABLE annotations ADD COLUMN font_size REAL
+            NOT NULL DEFAULT 1.0;
+        """,
     ]
 }
 
@@ -391,14 +402,15 @@ public enum LocalSQL {
     INSERT OR REPLACE INTO annotations
     (annotation_id, photo_id, kind, points_json, color_hex,
      stroke_width, text_content, marker_number, z_order,
-     version, updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?);
+     version, updated_at, font_size)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?);
     """
 
     public static let annotationsByPhoto = """
     SELECT annotation_id, photo_id, kind, points_json,
            color_hex, stroke_width, text_content,
-           marker_number, z_order, version, updated_at
+           marker_number, z_order, version, updated_at,
+           font_size
     FROM annotations WHERE photo_id = ? ORDER BY z_order;
     """
 
