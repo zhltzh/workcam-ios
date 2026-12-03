@@ -61,6 +61,8 @@ AAAAPROD010000000000058 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000059
 AAAAPROD01000000000005A = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005B; };
 AAAAPROD01000000000005C = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005D; };
 AAAAPROD01000000000005E = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005F; };
+/* FM-03 G08/J10: the measurement repository */
+AAAAPROD010000000000060 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000061; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -122,6 +124,7 @@ AAAAPROD010000000000059 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000005B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Inspections/IssueList.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000005D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRConfirm.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000005F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteAnnotationRepository.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000061 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteMeasurementRepository.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -177,6 +180,7 @@ AAAAPROD01000000000005F = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD01000000000005B /* Features/Inspections/IssueList.swift */,
 				AAAAPROD01000000000005D /* Features/OCR/OCRConfirm.swift */,
 				AAAAPROD01000000000005F /* Core/Storage/SQLiteAnnotationRepository.swift */,
+				AAAAPROD010000000000061 /* Core/Storage/SQLiteMeasurementRepository.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
@@ -362,6 +366,7 @@ AAAAPROD01000000000005F = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				000000000000000000000070 /* Features/Camera/CameraView.swift in Sources */,
 				00000000000000000000000C /* WorkCamApp.swift in Sources */,
 				00000000000000000000000D /* ContentView.swift in Sources */,
+				AAAAPROD010000000000060 /* Core/Storage/SQLiteMeasurementRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

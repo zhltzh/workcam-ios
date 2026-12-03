@@ -212,6 +212,27 @@ public enum LocalSchema {
         ALTER TABLE annotations ADD COLUMN font_size REAL
             NOT NULL DEFAULT 1.0;
         """,
+        // v10 (FINAL-MARATHON-03 G08/J10): the measurement records
+        // - the measurement surface's REAL persistence and the
+        // composer's data source (the value_text is the display
+        // string with its unit; value_meters is the numeric form
+        // for future aggregation; photo_id is OPTIONAL - a
+        // point-cloud measurement may not reference a captured
+        // photo).
+        """
+        CREATE TABLE IF NOT EXISTS measurements (
+            measurement_id TEXT PRIMARY KEY,
+            project_id    TEXT NOT NULL
+                          REFERENCES projects(project_id),
+            photo_id      TEXT
+                          REFERENCES photos(photo_id),
+            label         TEXT NOT NULL,
+            value_text    TEXT NOT NULL,
+            value_meters  REAL,
+            measured_at   REAL NOT NULL,
+            created_at    REAL NOT NULL
+        );
+        """,
     ]
 }
 
@@ -420,6 +441,22 @@ public enum LocalSQL {
 
     public static let deleteAnnotationsByPhoto = """
     DELETE FROM annotations WHERE photo_id = ?;
+    """
+
+    // MARK: G08/J10 (FINAL-MARATHON-03) - the measurements
+
+    public static let upsertMeasurement = """
+    INSERT OR REPLACE INTO measurements
+    (measurement_id, project_id, photo_id, label, value_text,
+     value_meters, measured_at, created_at)
+    VALUES (?,?,?,?,?,?,?,?);
+    """
+
+    public static let measurementsByProject = """
+    SELECT measurement_id, project_id, photo_id, label,
+           value_text, value_meters, measured_at, created_at
+    FROM measurements WHERE project_id = ?
+    ORDER BY created_at;
     """
 }
 

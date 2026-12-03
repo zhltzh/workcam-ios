@@ -217,6 +217,12 @@ struct ReportHomeView: View {
                 forPhoto: "") ?? []).isEmpty
             ? (assembly.confirmedText?.search("") ?? [])
             : []
+        // G08/J10: the measurement records ride the report from
+        // the REAL v10 store (the hardcoded-empty era ends; a
+        // project with no saved measurements composes the honest
+        // empty set and says so)
+        let measurementRows = assembly.measurements?.list(
+            projectID: project.projectID) ?? []
         let composed = ReportContent.compose(
             typeKey: reportType,
             inputs: ReportContent.Inputs(
@@ -225,7 +231,8 @@ struct ReportHomeView: View {
                 reportNumber: reportNumber,
                 issues: issues,
                 issuePhotoLinks: links,
-                measurements: [],
+                measurements: measurementRows.map {
+                    (label: $0.label, value: $0.valueText) },
                 confirmedText: confirmed.map {
                     (photoID: $0.photoID,
                      kind: $0.fieldKind, text: $0.text) }))

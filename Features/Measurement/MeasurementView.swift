@@ -17,6 +17,11 @@ import WorkCamModels
 
 struct MeasurementView: View {
     @StateObject private var session = ARMeasurementSession()
+    @EnvironmentObject var assembly: ProductAssembly
+    @EnvironmentObject var appState: AppState
+    /// G08: the last save's honest result (nil = nothing saved
+    /// this session; a message = the last save's outcome)
+    @State private var saveResult: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -39,6 +44,22 @@ struct MeasurementView: View {
                     .font(.title3.monospacedDigit())
                     .accessibilityIdentifier(
                         "measurement_readout")
+                // G08: the measurement's REAL persistence - the
+                // save lands in the v10 table and rides the next
+                // measurement report (J10's chain); a nil
+                // repository (memory fallback) is the honest
+                // refusal, never a fake save
+                Button("Save") { saveRecord() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier(
+                        "measurement_save_button")
+            }
+            if let saveResult {
+                Text(saveResult)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier(
+                        "measurement_save_result")
             }
             HStack(spacing: 12) {
                 modeButton("Distance", .distance)
@@ -50,6 +71,42 @@ struct MeasurementView: View {
         }
         .padding()
         .background(.thinMaterial)
+    }
+
+    private func saveRecord() {
+        guard let repo = assembly.measurements else {
+            saveResult = "The local database is unavailable - " +
+                "the measurement was NOT saved."
+            return
+        }
+        guard let project = appState.activeProject else {
+            saveResult = "No active project - open a project " +
+                "before saving measurements."
+            return
+        }
+        let value = session.readout
+        guard !value.isEmpty, value != "-",
+              value != "Tap to place points" else {
+            saveResult = "Nothing measured yet - take a " +
+                "measurement first."
+            return
+        }
+        let row = MeasurementRow(
+            measurementID: assembly.nextID(prefix: "meas"),
+            projectID: project.projectID,
+            photoID: nil,
+            label: session.mode.label,
+            valueText: value,
+            valueMeters: nil,
+            measuredAt: Date())
+        do {
+            try repo.save(row)
+            saveResult = "Saved to the project database - it " +
+                "rides the next measurement report."
+        } catch {
+            saveResult = "Save failed: \(error). Nothing was " +
+                "written."
+        }
     }
 
     private func modeButton(_ label: String,

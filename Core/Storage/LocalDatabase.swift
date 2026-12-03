@@ -246,6 +246,24 @@ final class LocalDatabase {
         ALTER TABLE annotations ADD COLUMN font_size REAL
             NOT NULL DEFAULT 1.0;
         """,
+        // v10 (FINAL-MARATHON-03 G08/J10): the measurement
+        // records - the measurement surface's REAL persistence
+        // and the composer's data source. The package twin and
+        // the Python mirror carry the same rung.
+        """
+        CREATE TABLE IF NOT EXISTS measurements (
+            measurement_id TEXT PRIMARY KEY,
+            project_id    TEXT NOT NULL
+                          REFERENCES projects(project_id),
+            photo_id      TEXT
+                          REFERENCES photos(photo_id),
+            label         TEXT NOT NULL,
+            value_text    TEXT NOT NULL,
+            value_meters  REAL,
+            measured_at   REAL NOT NULL,
+            created_at    REAL NOT NULL
+        );
+        """,
     ]
 
     init(path: URL) throws {

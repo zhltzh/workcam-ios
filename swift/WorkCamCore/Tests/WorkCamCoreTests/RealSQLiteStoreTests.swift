@@ -1092,4 +1092,62 @@ final class RealSQLiteStoreTests: XCTestCase {
             locationDisplay: w_column_text(stmt, 14).map {
                 String(cString: $0) } ?? "")
     }
+
+    // 18. G08/J10 (FINAL-MARATHON-03): the measurement records'
+    // persistence on the REAL engine - the v10 table's FK (a
+    // ghost project refuses), the optional photo_id (NULL is
+    // legal), and the label/value round-trip the composer feeds
+    // on.
+    func test_G08_measurement_persistence_and_fk() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        exec("INSERT INTO projects (project_id, name, created_at, updated_at) VALUES ('p1','P',1,1);")
+
+        func insert(_ id: String, _ project: String,
+                    _ label: String, _ value: String,
+                    photo: String?) -> Int32 {
+            let stmt = prepare(LocalSQL.upsertMeasurement)!
+            w_bind_text(stmt, 1, id, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, project, -1, SQLITE_TRANSIENT)
+            if let photo {
+                w_bind_text(stmt, 3, photo, -1,
+                            SQLITE_TRANSIENT)
+            } else {
+                w_bind_null(stmt, 3)
+            }
+            w_bind_text(stmt, 4, label, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 5, value, -1, SQLITE_TRANSIENT)
+            w_bind_null(stmt, 6)
+            w_bind_double(stmt, 7, 500)
+            w_bind_double(stmt, 8, 500)
+            let rc = w_step(stmt)
+            _ = w_finalize(stmt)
+            return rc
+        }
+
+        // the NULL photo is legal (a point-cloud measurement)
+        XCTAssertEqual(insert("m-1", "p1", "Clearance",
+                              "2.40 m", photo: nil), DONE)
+        // the ghost project is REFUSED (the FK)
+        XCTAssertNotEqual(insert("m-2", "p-ghost", "Height",
+                                 "3.10 m", photo: nil), DONE,
+            "the measurements FK let a ghost project in")
+        // the ghost photo is REFUSED too
+        XCTAssertNotEqual(insert("m-3", "p1", "Width",
+                                 "0.80 m", photo: "ph-ghost"), DONE)
+
+        // the round-trip: only m-1 landed; the label/value pair
+        // reads back exactly (the composer's data source)
+        let stmt = prepare(LocalSQL.measurementsByProject)!
+        w_bind_text(stmt, 1, "p1", -1, SQLITE_TRANSIENT)
+        var rows: [(String, String)] = []
+        while w_step(stmt) == ROW {
+            rows.append((
+                String(cString: w_column_text(stmt, 3)!),
+                String(cString: w_column_text(stmt, 4)!)))
+        }
+        _ = w_finalize(stmt)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows[0].0, "Clearance")
+        XCTAssertEqual(rows[0].1, "2.40 m")
+    }
 }

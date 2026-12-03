@@ -114,6 +114,11 @@ final class ProductAssembly: ObservableObject {
             SQLiteCaptureJournal(db: $0) }
         self.annotations = db.map {
             SQLiteAnnotationRepository(db: $0) }
+        // G08/J10: the measurement records ride the same
+        // production database (the memory fallback stays nil -
+        // the honest absence)
+        self.measurements = db.map {
+            SQLiteMeasurementRepository(db: $0) }
 
         // BREAKTHROUGH-01 A04: the idempotent startup recovery -
         // classify every in-flight capture journal row BEFORE
@@ -281,6 +286,13 @@ final class ProductAssembly: ObservableObject {
     /// the editor surfaces the honest refusal, never a fake
     /// save).
     private(set) var annotations: SQLiteAnnotationRepository?
+
+    /// FINAL-MARATHON-03 G08/J10: the measurement records' REAL
+    /// persistence (the v10 table) - the report composer's data
+    /// source. nil on the memory fallback: the measurement save
+    /// surfaces the honest refusal, the report composes with an
+    /// empty measurement set and says so.
+    private(set) var measurements: SQLiteMeasurementRepository?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16

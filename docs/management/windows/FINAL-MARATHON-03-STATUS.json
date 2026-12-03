@@ -489,13 +489,13 @@
   },
   {
    "id": "G07",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "distance/area/height/angle integration source ready (MeasurementView + MeasurementCore); DEVICE_PENDING the hardware"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "distance/area/height/angle integration source ready (MeasurementView four modes + MeasurementCore) AND now persisted through the G08 v10 store - the measurement no longer evaporates with the session; DEVICE_PENDING the hardware leg"
   },
   {
    "id": "G08",
-   "status": "NOT_STARTED",
-   "evidence": "measurement persistence + report association is THIS marathon's J10 chain"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the measurement records REAL persistence + the report association, the full chain: the v10 table (measurements; photo_id OPTIONAL, the FK refuses ghost projects AND ghost photos) in lockstep across the package twin + app LocalDatabase + the Python mirror (9/9 incl. the v10 column assertion); SQLiteMeasurementRepository (new, pbxproj-mounted 52/52); ProductAssembly wiring; MeasurementView Save (the honest refusals: no DB / no active project / nothing measured); ReportHomeView feeds the composer from the REAL store (measurements: [] hardcoded-empty era ends); the real engine pins the FK + NULL-photo + label/value round-trip (test_G08, 18/18); XCODE_PENDING the ARKit readout on device"
   },
   {
    "id": "G09",
@@ -679,8 +679,8 @@
   },
   {
    "id": "J10",
-   "status": "NOT_STARTED",
-   "evidence": "measurement records -> report chain (composer consumes measurement data; the measurement-save surface is the gap)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the measurement-records business chain closes at the source tier: MeasurementView Save -> SQLiteMeasurementRepository -> ReportContentComposer (the measurement report reads the REAL rows via ReportHomeView; the composer suite + the field matrix both pin the row surfacing); the ARKit value source itself is DEVICE_PENDING on Mac"
   },
   {
    "id": "J11",
