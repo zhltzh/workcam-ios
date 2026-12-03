@@ -719,18 +719,18 @@
   },
   {
    "id": "K03",
-   "status": "NOT_STARTED",
-   "evidence": "real SQLite + process-kill regression re-run (closing gate)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the real-SQLite + process-termination regression at the freeze: RealSQLiteStoreTests 18/18 (the v9/v10 ladders, C11 persistence + the red lines, G08 measurements FK, the mid-transaction rollback, the capture commit order, the WAL+busy pragmas, the backup API) + the E16 hard-kill leg (close-inside-transaction -> WAL replay: committed present, uncommitted absent, integrity ok) + the mirror suite 9/9"
   },
   {
    "id": "K04",
-   "status": "NOT_STARTED",
-   "evidence": "real two-client HTTP regression re-run (closing gate)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the real two-client HTTP regression at the freeze: test_h10_conflict_e2e + test_d10_two_client_e2e re-run green (the 47-test batch with W018 below; the server-DB assertions own the verdicts)"
   },
   {
    "id": "K05",
-   "status": "NOT_STARTED",
-   "evidence": "actual ZIP artifacts + W018 independent verification re-run (closing gate)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the ZIP artifacts + the W018 independent verification at the freeze: the ZIP suites re-ran within the 18/18 (layout signatures, UTF-8 names, duplicate refusal, ZIP64 >4GiB real bytes, the interrupted-export no-EOCD legs, the E19 hostile-name gate) + test_b02_w018_verifier 45/45 within the 47-test K04/K05 batch (106.9s)"
   },
   {
    "id": "K06",
@@ -739,13 +739,13 @@
   },
   {
    "id": "K07",
-   "status": "NOT_STARTED",
-   "evidence": "clean clone + reproducible build (closing gate)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the clean-clone reproducible build at the freeze: git clone --branch dev/windows-final-marathon-03 from the shared main repo -> HEAD b0effb8 verified -> a COLD swift test over a FRESH scratch (no incremental state): 519 executed / 513 passed / 6 skipped / 0 failures - the same suite green from zero; the clone + scratch dirs removed after (the disk discipline)"
   },
   {
    "id": "K08",
-   "status": "NOT_STARTED",
-   "evidence": "SBOM + license + security re-run (the RC2 SBOM is inherited; the closing gate re-scans at the freeze SHA)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the K08 re-scan at the freeze: FINAL-MARATHON-03-SBOM.json - 39 components (9 direct + 30 transitive), 39/39 licenses identified, 0 permissive-risk, OSV scan PERFORMED over the proxy (not the not-performed degradation): 0 known vulnerabilities at scan time; the pip 26.3 CVE cleanup from the RC2 lineage holds"
   },
   {
    "id": "K09",
@@ -754,8 +754,8 @@
   },
   {
    "id": "K10",
-   "status": "NOT_STARTED",
-   "evidence": "the WINDOWS-FINAL-MARATHON-RC3 freeze - the closing act after the B/J/E/I residue work"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "THE FREEZE: tag WINDOWS-FINAL-MARATHON-RC3 points at THIS commit - the K gates all green at this SHA (K01 pytest 2172/3sk, K02 swift 519/0 on the clean clone, K03 18/18 + E16, K04/K05 47/47, K06 55/55 parse + the audit, K07 clean-clone reproducible, K08 OSV 0 vulns, K09 the mac-ready trio); the candidate is a SOURCE freeze: 86 DV / 51 SI / 4 RR / 9 honest NS of 150 - the NS list (C06/C13/D12/E20/F07/G09/H03/H10) is recorded with real statuses, the Apple tiers stay XCODE_PENDING/DEVICE_PENDING, and NOTHING here claims device acceptance"
   }
  ]
 }
