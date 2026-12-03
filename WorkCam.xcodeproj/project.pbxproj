@@ -69,6 +69,8 @@ AAAAPROD010000000000062 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000063
 AAAAPROD010000000000064 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000065; };
 /* UO-01 L13: the branding KV repository */
 AAAAPROD010000000000066 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000067; };
+/* UO-01 H19: the calibration tool */
+AAAAPROD010000000000068 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000069; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -134,6 +136,7 @@ AAAAPROD010000000000061 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD010000000000063 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Annotations/DerivativeImageRenderer.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000065 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Setup/OnboardingView.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000067 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteBrandSettingsRepository.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000069 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Measurement/CalibrationToolView.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -195,6 +198,7 @@ AAAAPROD010000000000067 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000063 /* Features/Annotations/DerivativeImageRenderer.swift */,
 				AAAAPROD010000000000065 /* Features/Setup/OnboardingView.swift */,
 				AAAAPROD010000000000067 /* Core/Storage/SQLiteBrandSettingsRepository.swift */,
+				AAAAPROD010000000000069 /* Features/Measurement/CalibrationToolView.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
 				AAAAPROD01000000000002E /* Core/Sync/URLSessionSyncTransport.swift */,
 				AAAAPROD010000000000030 /* Core/Security/KeychainTokenStore.swift */,
@@ -382,6 +386,7 @@ AAAAPROD010000000000067 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000062 /* Features/Annotations/DerivativeImageRenderer.swift in Sources */,
 				AAAAPROD010000000000064 /* Features/Setup/OnboardingView.swift in Sources */,
 				AAAAPROD010000000000066 /* Core/Storage/SQLiteBrandSettingsRepository.swift in Sources */,
+				AAAAPROD010000000000068 /* Features/Measurement/CalibrationToolView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

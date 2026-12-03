@@ -134,10 +134,17 @@ struct MeasurementView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
-            Text("Uncalibrated - values are geometric, "
-                 + "not accuracy-certified")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            // H19: the three-mode calibration tool - the entry
+            // replaces the static text (the honest label stays:
+            // values remain "geometric" until a reviewed factor
+            // applies)
+            NavigationLink {
+                CalibrationToolView()
+            } label: {
+                Text("Calibrate")
+                    .font(.caption)
+            }
+            .accessibilityIdentifier("measurement_calibrate_entry")
         }
         .accessibilityIdentifier("measurement_calibration_row")
     }

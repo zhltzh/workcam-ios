@@ -128,9 +128,12 @@ struct PhotoDetailView: View {
                 .accessibilityIdentifier(
                     "photo_annotate_entry")
                 NavigationLink {
-                    // I04/I05: the human confirmation - the only
-                    // path into the searchable text store
-                    OCRConfirmSheet(photo: photo, candidates: [])
+                    // I04/I05 + J03: the nameplate flow's human
+                    // confirmation - the only path into the
+                    // searchable text store (the in-sheet Parse
+                    // runs the verified NameplateFlow; the Vision
+                    // candidates inject the same way)
+                    OCRConfirmSheet(photo: photo)
                         .environmentObject(assembly)
                 } label: {
                     Label("Confirm Text",

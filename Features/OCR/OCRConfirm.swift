@@ -11,6 +11,7 @@
 
 import SwiftUI
 import WorkCamModels
+import WorkCamGeometry
 import WorkCamSync
 
 /// I04: one photo's OCR confirmation sheet - the machine's
@@ -20,7 +21,7 @@ struct OCRConfirmSheet: View {
     let photo: PhotoRecord
     /// The machine candidates (the Apple Vision leg produces
     /// these on device - XCODE_PENDING; an empty list is honest).
-    let candidates: [(kind: String, text: String)]
+    var initialCandidates: [(kind: String, text: String)] = []
 
     var onConfirmed: (() -> Void)? = nil
 
@@ -30,6 +31,14 @@ struct OCRConfirmSheet: View {
     @State private var editedText = ""
     @State private var operatorName = ""
     @State private var resultText: String?
+    /// UO-01 J03 (the H03 residue): the nameplate flow's state -
+    /// the recognized text (the Vision injection or the manual
+    /// paste channel) parses into structured suggestions that
+    /// pre-fill the confirmation; NOTHING enters the store
+    /// without the explicit Confirm.
+    @State private var candidates: [(kind: String, text: String)] = []
+    @State private var recognizedText = ""
+    @State private var parseMessage: String?
 
     private let kinds = ["serial_number", "model_plate",
                          "measurement_reading", "location_label",
@@ -38,6 +47,30 @@ struct OCRConfirmSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Recognize (J03: the nameplate flow)") {
+                    // the paste channel - the honest pre-device
+                    // path AND the deterministic test channel; the
+                    // injected Vision candidates arrive the same
+                    // way through initialCandidates
+                    TextEditor(text: $recognizedText)
+                        .frame(minHeight: 60)
+                        .accessibilityIdentifier(
+                            "ocr_recognized_text")
+                    Button("Parse Suggestions") {
+                        parseSuggestions()
+                    }
+                    .disabled(recognizedText
+                        .trimmingCharacters(
+                            in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("ocr_parse_button")
+                    if let parseMessage {
+                        Text(parseMessage)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier(
+                                "ocr_parse_message")
+                    }
+                }
                 Section("Machine Suggestion") {
                     if candidates.isEmpty {
                         Text("No OCR candidates on this device "
@@ -111,6 +144,29 @@ struct OCRConfirmSheet: View {
             }
         }
         .accessibilityIdentifier("ocr_confirm_sheet")
+        .onAppear {
+            // the injected Vision candidates (the device leg)
+            // arrive through the same list the parse fills
+            if candidates.isEmpty {
+                candidates = initialCandidates
+            }
+        }
+    }
+
+    /// J03: the recognized text -> the structured suggestions.
+    /// The NameplateFlow (Windows-verified 4/4) does the parsing;
+    /// this keeps the store's red line: candidates are SUGGESTIONS
+    /// - the Confirm button stays the only path into the store.
+    private func parseSuggestions() {
+        let suggestions = NameplateFlow.suggestions(
+            fromRecognizedText: recognizedText)
+        candidates = suggestions.map {
+            (kind: $0.storeKind, text: $0.text) }
+        parseMessage = suggestions.isEmpty
+            ? "No nameplate patterns found in the recognized "
+              + "text - confirm a field manually below."
+            : "\(suggestions.count) suggestion(s) parsed - tap "
+              + "one to pre-fill, then Confirm."
     }
 
     private func confirm() {
