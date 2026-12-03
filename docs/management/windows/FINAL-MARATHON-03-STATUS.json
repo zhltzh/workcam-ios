@@ -454,8 +454,8 @@
   },
   {
    "id": "F10",
-   "status": "NOT_STARTED",
-   "evidence": "post-account-approval release checklist"
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "F10-RELEASE-CHECKLIST.md: the four-phase post-approval path (account day -> first real-device verification -> the RC mechanics -> the listing/submission human gates) with the standing red lines; ACCOUNT_PENDING today - nothing runs before approval, no pricing decision, no submission claim"
   },
   {
    "id": "G01",
@@ -704,8 +704,8 @@
   },
   {
    "id": "J15",
-   "status": "NOT_STARTED",
-   "evidence": "the formal call graph + five-scenario acceptance matrix document is the closing deliverable"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "FINAL-MARATHON-03-CALLGRAPH.md: the entry-to-persistence call graph (every major surface -> service -> verified core -> the REAL persistence, each edge annotated with its tier + the test that proves it) + the five engineering scenarios (capture/annotate+report/defect+remediation/measure/sync+conflict) with per-step verdicts; the honest remaining NS listed by id"
   },
   {
    "id": "K01",
