@@ -153,6 +153,14 @@ public final class StreamingZipArchive: @unchecked Sendable {
         guard name.utf8.count <= 0xFFFF else {
             throw StreamingZipError.nameTooLong(name)
         }
+        // E19: the hostile-name gate - path traversal, absolute
+        // paths, drive letters, control characters NEVER enter an
+        // archive (Zip Slip).
+        if let reason = ZipEntryNamePolicy.refusalReason(name) {
+            names.remove(name)
+            throw StreamingZipError.ioFailure(
+                "\(reason): \(name)")
+        }
         let entryOffset = offset
         let sizeOver32 = byteCount > 0xFFFF_FFFF
 

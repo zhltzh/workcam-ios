@@ -22,6 +22,9 @@ public enum ZipWriterError: Error, Equatable {
     case duplicateName(String)
     case emptyArchive
     case entryTooLarge(name: String, size: Int)
+    /// E19: the hostile-name gate (path traversal / absolute /
+    /// drive letters / control characters - Zip Slip).
+    case hostileName(name: String, reason: String)
 }
 
 /// A minimal, deterministic STORED-entry ZIP writer (single-pass:
@@ -40,10 +43,16 @@ public struct ZipWriter {
 
     public init() {}
 
-    /// Add one STORED entry. Duplicate names are refused (G07).
+    /// Add one STORED entry. Duplicate names are refused (G07);
+    /// hostile names are refused (E19 - Zip Slip).
     public mutating func addEntry(name: String, data: Data) throws {
         guard names.insert(name).inserted else {
             throw ZipWriterError.duplicateName(name)
+        }
+        if let reason = ZipEntryNamePolicy.refusalReason(name) {
+            names.remove(name)
+            throw ZipWriterError.hostileName(name: name,
+                                             reason: reason)
         }
         guard name.utf8.count <= 0xFFFF else {
             throw ZipWriterError.nameTooLong(name)
