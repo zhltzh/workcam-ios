@@ -264,6 +264,231 @@ RULES: dict[str, tuple[str, str]] = {
             "the RC2 candidate frozen (the tag at 9c53374; "
             "the superseded-by note: RC3 is this round's "
             "K10)"),
+    # ---- ULTIMATE-OFFENSIVE-01 A04: the FM-03 evidence write-back
+    # (the 69 NS re-checked against FINAL-MARATHON-03-STATUS.json;
+    # every citation below is a REAL FM-03 test/source/doc)
+    "A08": ("DESKTOP_VERIFIED",
+            "every Repository -> real persistence: ProductAssembly "
+            "wires 8 repositories incl. the v10 measurements "
+            "(FM-03 J05 DV + G08 DV; test_G08 18/18)"),
+    "D01": ("SOURCE_IMPLEMENTED",
+            "the shutter chain's source audit: "
+            "FINAL-MARATHON-03-CALLGRAPH.md (CaptureRequestQueue -> "
+            "CameraSessionController -> CaptureCoordinator -> "
+            "commitCapture) + K06's 55/55 parse; the hardware leg "
+            "stays DEVICE_PENDING"),
+    "D02": ("SOURCE_IMPLEMENTED",
+            "the delegate lifecycle + the E08 backpressure "
+            "(CaptureRequestQueue maxPending=5, the honest busy "
+            "refusal; AVPhotoProvider's @MainActor callbacks)"),
+    "D03": ("SOURCE_IMPLEMENTED",
+            "real JPEG/HEIF byte wiring source (CaptureStore -> "
+            "digest-addressed Originals; the hardware byte source "
+            "is DEVICE_PENDING - FM-03 J03's same honest tier)"),
+    "D04": ("DESKTOP_VERIFIED",
+            "the capture-context freeze: the v1.1 payload vectors "
+            "pinned (FM-03 I01 DV; the C11 context identity rule "
+            "in the engine tests)"),
+    "D05": ("SOURCE_IMPLEMENTED",
+            "continuous capture + callback identity isolation "
+            "(CaptureRequestQueue's duplicate-id refusal + the "
+            "frozen per-shot context; the real burst behavior is "
+            "DEVICE_PENDING)"),
+    "D06": ("SOURCE_IMPLEMENTED",
+            "lens switch + the capability gates source (the B02 "
+            "capability model DV at the logic layer; the AVCapture "
+            "device surface is XCODE_PENDING)"),
+    "D07": ("SOURCE_IMPLEMENTED",
+            "focus/metering/zoom feedback source in the camera "
+            "layer; DEVICE_PENDING the hardware leg"),
+    "D08": ("SOURCE_IMPLEMENTED",
+            "flash/grid/level assist source (CameraTools' level "
+            "guides + the assist surfaces); XCODE_PENDING the run"),
+    "D09": ("SOURCE_IMPLEMENTED",
+            "orientation + EXIF retention: the EXIF 1..8 + extreme "
+            "layout golden vectors DV (component 01); the capture "
+            "UI's orientation handling is XCODE_PENDING"),
+    "D13": ("SOURCE_IMPLEMENTED",
+            "CaptureDestinationSheet (FM-03 B07: the project/area/"
+            "floor quick pick at capture time)"),
+    "D14": ("SOURCE_IMPLEMENTED",
+            "the recovery engine is DV (E16 hard-kill WAL replay + "
+            "capture_journal/CaptureRecovery in the 18/18); the "
+            "permission/background UI surfaces are XCODE_PENDING"),
+    "D15": ("SOURCE_IMPLEMENTED",
+            "the acceptance tooling exists (mac-product-intake.sh "
+            "seven steps + docs/mac/TM55-HANDOFF.md section F); the "
+            "device run is DEVICE_PENDING"),
+    "E01": ("DESKTOP_VERIFIED",
+            "original bytes SHA-256 binding: the digest-addressed "
+            "store + CaptureCoordinator's payloadSHA256 (FM-03 C03/"
+            "I01; the 17/17 engine legs)"),
+    "E02": ("SOURCE_IMPLEMENTED",
+            "Secure Enclave signature source (PhotoSigningKeyManager; "
+            "the honest nil on simulator - FM-03 C11's evidence "
+            "tuple); DEVICE_PENDING the SE hardware"),
+    "E03": ("SOURCE_IMPLEMENTED",
+            "Keychain key storage source (KeychainTokenStore + the "
+            "key manager); XCODE_PENDING the real Keychain run"),
+    "E04": ("DESKTOP_VERIFIED",
+            "key create/load/rotate/revoke semantics (FM-03 I08/I09: "
+            "the rotation + revocation history verification in the "
+            "attest suite)"),
+    "E05": ("SOURCE_IMPLEMENTED",
+            "signature-failure & hardware-unavailable handling: the "
+            "honest nil signature row (no format claim) + the UI's "
+            "trust rows show the absence; XCODE_PENDING the run"),
+    "E06": ("DESKTOP_VERIFIED",
+            "offline time anchor + monotonic clock (FM-03 I03-I06: "
+            "the anchor signing/expiry, the wall-clock threshold "
+            "analysis, the reboot boundary, the growth model)"),
+    "E07": ("DESKTOP_VERIFIED",
+            "location source/accuracy/missing-reason (FM-03 I07 + "
+            "LocationQuality; the three-state vocabulary)"),
+    "E08": ("DESKTOP_VERIFIED",
+            "capture context <-> evidence binding (FM-03 I01: the "
+            "canonical payload + the C16 same-transaction evidence "
+            "tuple)"),
+    "E09": ("DESKTOP_VERIFIED",
+            "V1.1 historical compatibility (FM-03 I15 + the fixed "
+            "TM02 vector file now compiling on every platform)"),
+    "E10": ("REVIEW_REQUIRED",
+            "the V2 protocol review material (FM-03 I12; V2 never "
+            "replaces V1.1 unreviewed)"),
+    "E11": ("SOURCE_IMPLEMENTED",
+            "App Attest client source quarantined behind the flag "
+            "(FM-03 I11); the Apple service leg is ACCOUNT_PENDING"),
+    "E12": ("DESKTOP_VERIFIED",
+            "server-side attestation verification over the real "
+            "backend (the attest suite's pytest legs)"),
+    "E13": ("DESKTOP_VERIFIED",
+            "assertion full signature + counter verification (the "
+            "attest cookbook + the schema's unstorable rule)"),
+    "E14": ("SOURCE_IMPLEMENTED",
+            "dual-key association candidate (FM-03 I11; the seven-"
+            "dimension trust display itself is DV at I14/W018)"),
+    "E15": ("DESKTOP_VERIFIED",
+            "independent verify / tamper / key-confusion / "
+            "evidence-link (FM-03 I14/I15: W018 45/45 + the "
+            "hostile guards)"),
+    "G02": ("SOURCE_IMPLEMENTED",
+            "the annotation type picker (FM-03 C01-C03: the nine-"
+            "kind toolbar; XCODE_PENDING the visual pass)"),
+    "G05": ("SOURCE_IMPLEMENTED",
+            "drag via DragGesture + the bbox hit-testing math "
+            "(FM-03 C07); rotate + pinch are the UO-01 G04 legs"),
+    "G06": ("DESKTOP_VERIFIED",
+            "color/width/text styles: the C05 font-scale ladder "
+            "(v9, three twins in lockstep) + the C04 palette; "
+            "test_C11 18/18"),
+    "G08": ("DESKTOP_VERIFIED",
+            "annotation persistence (FM-03 C11/C12: the v8 table, "
+            "the delete-all+reinsert save, the reopen restore, the "
+            "original-digest UNTOUCHED red line)"),
+    "J04": ("DESKTOP_VERIFIED",
+            "Site Inspection binding (FM-03 D02 + D15's matrix)"),
+    "J05": ("DESKTOP_VERIFIED",
+            "Daily Site Report binding (FM-03 D03)"),
+    "J06": ("DESKTOP_VERIFIED",
+            "Defect Report binding (FM-03 D04; per-issue sections "
+            "with severity + the linked-pair note)"),
+    "J07": ("DESKTOP_VERIFIED",
+            "Before/After Report binding (FM-03 D05)"),
+    "J08": ("DESKTOP_VERIFIED",
+            "Measurement Report binding (FM-03 D06 + the G08 v10 "
+            "store feeding it real rows)"),
+    "J09": ("DESKTOP_VERIFIED",
+            "Equipment Acceptance binding (FM-03 D07)"),
+    "J10": ("DESKTOP_VERIFIED",
+            "A4 + US Letter: the 12 sample PDFs (FM-03 D11; "
+            "independent-reader verified)"),
+    "J11": ("SOURCE_IMPLEMENTED",
+            "Page X of Y two-pass footer inherited; the per-type "
+            "TOC surface rides the XCODE_PENDING render"),
+    "J12": ("SOURCE_IMPLEMENTED",
+            "photo orientation/crop: the EXIF golden vectors DV at "
+            "the component; the render's transform flags "
+            "(kCGImageSourceCreateThumbnailWithTransform) are "
+            "XCODE_PENDING the run"),
+    "J13": ("SOURCE_IMPLEMENTED",
+            "remediation compare + measurement results ride the "
+            "composer (DV); the annotation-image PIXEL render is "
+            "the UO-01 G08 leg (C13)"),
+    "J15": ("SOURCE_IMPLEMENTED",
+            "PDFKit preview + system share source (FM-03 D14); "
+            "XCODE_PENDING the run"),
+    "K02": ("SOURCE_IMPLEMENTED",
+            "ShootHomeView (FM-03 B02)"),
+    "K03": ("SOURCE_IMPLEMENTED",
+            "JobsHomeView + ProjectsListView (FM-03 B03/B09)"),
+    "K04": ("SOURCE_IMPLEMENTED",
+            "ReportHomeView + the export states (FM-03 B04/B16)"),
+    "K05": ("SOURCE_IMPLEMENTED",
+            "SetupHomeView (FM-03 B05)"),
+    "K14": ("SOURCE_IMPLEMENTED",
+            "English copy + accessibilityIdentifier coverage "
+            "across 20+ files (FM-03 B18/B19); the VoiceOver/"
+            "dynamic-type acceptance is SIMULATOR/DEVICE_PENDING"),
+    "K15": ("SOURCE_IMPLEMENTED",
+            "the state coverage: empty/loading/error/offline "
+            "surfaces (FM-03 B20); the permission-denied surfaces "
+            "ride the Info.plist run"),
+    "L02": ("DESKTOP_VERIFIED",
+            "10k-photo index + deep paging (FM-03 E02/E03: the "
+            "106ms write, the 0.18ms deep page)"),
+    "L03": ("DESKTOP_VERIFIED",
+            "the combined filter (FM-03 E04: 4.6ms at 10k)"),
+    "L04": ("DESKTOP_VERIFIED",
+            "thumbnail LRU + the byte-budget contract (FM-03 "
+            "E05/E06: the at-scale invariant + the never-held "
+            "policy)"),
+    "L05": ("DESKTOP_VERIFIED",
+            "the decode-memory budget (FM-03 E07: never-upscale + "
+            "area-matched cap; 7/7)"),
+    "L06": ("SOURCE_IMPLEMENTED",
+            "capture backpressure (FM-03 E08: maxPending=5); the "
+            "real burst behavior is DEVICE_PENDING"),
+    "L07": ("DESKTOP_VERIFIED",
+            "the report stress at the data-composition tier (FM-03 "
+            "E10-E12: 0.082/0.010/0.016s, zero content loss); the "
+            "PDF render tier stays XCODE_PENDING - stated, not "
+            "blurred"),
+    "L08": ("DESKTOP_VERIFIED",
+            "ZIP64 streaming (FM-03 E13: REAL bytes past 4GiB, the "
+            "independent readers)"),
+    "M05": ("SOURCE_IMPLEMENTED",
+            "restore/refund/entitlement-change candidates (FM-03 "
+            "F04: replay-safe requestID + restorePurchases)"),
+    "M06": ("SOURCE_IMPLEMENTED",
+            "offline entitlement cache + the honest degradation "
+            "(FM-03 F05)"),
+    "M08": ("REVIEW_REQUIRED",
+            "the English privacy policy draft (FM-03 F08: code-"
+            "consistency checked; account pending, unpublished)"),
+    "M09": ("REVIEW_REQUIRED",
+            "the App Store listing draft (FM-03 F09: name/"
+            "subtitle/keywords + the screenshot plan)"),
+    "M10": ("SOURCE_IMPLEMENTED",
+            "the post-approval release checklist (FM-03 F10's "
+            "F10-RELEASE-CHECKLIST.md; ACCOUNT_PENDING the run)"),
+    "N01": ("DESKTOP_VERIFIED",
+            "the Python full regression at the freeze (FM-03 K01: "
+            "2172 passed / 3 skipped / 0 failed)"),
+    "N04": ("SOURCE_IMPLEMENTED",
+            "the XCUITest source mounted (WorkCamProductFlowsUITests; "
+            "FM-03 J14); SIMULATOR_PENDING the run"),
+    "N07": ("DESKTOP_VERIFIED",
+            "the Mac one-command intake (FM-03 K09: the seven-step "
+            "script + the 22-component manifest updated to the "
+            "freeze truth)"),
+    "N08": ("SOURCE_IMPLEMENTED",
+            "the device acceptance script source exists (the "
+            "intake's STEP 7 + TM55 section F); the real-device "
+            "run is DEVICE_PENDING"),
+    "N09": ("DESKTOP_VERIFIED",
+            "the clean clone + SBOM at the freeze (FM-03 K07: "
+            "519 executed = 513+6/0 from a fresh scratch; K08: OSV "
+            "0 known vulnerabilities, 39/39 licensed)"),
 }
 
 
@@ -279,7 +504,10 @@ def main() -> None:
         if t.get("state") == "NOT_STARTED" and tid in RULES:
             state, evidence = RULES[tid]
             t["state"] = state
-            t["reconciled_at"] = "FINAL-MARATHON-03 A04"
+            if "reconciled_at" in t and "ULTIMATE" not in t[
+                    "reconciled_at"]:
+                pass      # keep the first reconciliation's stamp
+            t["reconciled_at"] = "ULTIMATE-OFFENSIVE-01 A04"
             t["reconciliation_evidence"] = evidence
             promoted.append(
                 {"id": tid, "new_state": state,

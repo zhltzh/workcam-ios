@@ -119,6 +119,9 @@ final class ProductAssembly: ObservableObject {
         // the honest absence)
         self.measurements = db.map {
             SQLiteMeasurementRepository(db: $0) }
+        // L13: the branding KV rides the same production database
+        self.brandSettings = db.map {
+            SQLiteBrandSettingsRepository(db: $0) }
 
         // BREAKTHROUGH-01 A04: the idempotent startup recovery -
         // classify every in-flight capture journal row BEFORE
@@ -293,6 +296,12 @@ final class ProductAssembly: ObservableObject {
     /// surfaces the honest refusal, the report composes with an
     /// empty measurement set and says so.
     private(set) var measurements: SQLiteMeasurementRepository?
+
+    /// UO-01 L13: the branding settings (the v11 KV) - the
+    /// company name / report prefix / logo digest reference.
+    /// nil on the memory fallback (the composer's branding rows
+    /// read the honest absence).
+    private(set) var brandSettings: SQLiteBrandSettingsRepository?
 
     /// G10: the defect-creation commit - the issue row AND the
     /// issue_create op land in ONE database transaction (the C16

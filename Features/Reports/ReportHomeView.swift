@@ -223,6 +223,15 @@ struct ReportHomeView: View {
         // empty set and says so)
         let measurementRows = assembly.measurements?.list(
             projectID: project.projectID) ?? []
+        // L13: the branding rows from the v11 KV (empty when
+        // unconfigured - the composer renders the legacy header)
+        let branding: [String: String] = {
+            var out: [String: String] = [:]
+            for row in assembly.brandSettings?.all() ?? [] {
+                out[row.key] = row.value
+            }
+            return out
+        }()
         let composed = ReportContent.compose(
             typeKey: reportType,
             inputs: ReportContent.Inputs(
@@ -235,7 +244,8 @@ struct ReportHomeView: View {
                     (label: $0.label, value: $0.valueText) },
                 confirmedText: confirmed.map {
                     (photoID: $0.photoID,
-                     kind: $0.fieldKind, text: $0.text) }))
+                     kind: $0.fieldKind, text: $0.text) },
+                branding: branding))
         do {
             let renderer = OfflineReportRenderer(
                 pageKind: pageSize)

@@ -1150,4 +1150,52 @@ final class RealSQLiteStoreTests: XCTestCase {
         XCTAssertEqual(rows[0].0, "Clearance")
         XCTAssertEqual(rows[0].1, "2.40 m")
     }
+
+    // 19. L13 (ULTIMATE-OFFENSIVE-01): the branding KV - the
+    // upsert replaces (one row per key), the absent key reads
+    // NULL, and the full listing stays sorted.
+    func test_L13_brand_settings_kv() {
+        for sql in LocalSchema.migrations { exec(sql) }
+        func upsert(_ key: String, _ value: String) {
+            let stmt = prepare(LocalSQL.upsertBrandSetting)!
+            w_bind_text(stmt, 1, key, -1, SQLITE_TRANSIENT)
+            w_bind_text(stmt, 2, value, -1, SQLITE_TRANSIENT)
+            w_bind_double(stmt, 3, 900)
+            XCTAssertEqual(w_step(stmt), DONE)
+            _ = w_finalize(stmt)
+        }
+        upsert("company_name", "Acme Civil Co")
+        upsert("report_prefix", "ACME")
+        // the replace semantics: a second write to the same key
+        upsert("company_name", "Acme Civil Ltd")
+        var stmt = prepare("SELECT COUNT(*) FROM brand_settings;")
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(w_column_int64(stmt!, 0), 2,
+            "the second write must REPLACE, not append")
+        _ = w_finalize(stmt!)
+
+        // the value read-back
+        stmt = prepare(LocalSQL.brandValue)
+        w_bind_text(stmt!, 1, "company_name", -1,
+                    SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), ROW)
+        XCTAssertEqual(String(cString: w_column_text(stmt!, 0)!),
+                       "Acme Civil Ltd")
+        _ = w_finalize(stmt!)
+
+        // the absent key reads nothing
+        stmt = prepare(LocalSQL.brandValue)
+        w_bind_text(stmt!, 1, "logo_digest", -1, SQLITE_TRANSIENT)
+        XCTAssertEqual(w_step(stmt!), DONE,
+            "an absent branding key must yield no row")
+
+        // the full listing, sorted by key
+        stmt = prepare(LocalSQL.allBrandSettings)
+        var keys: [String] = []
+        while w_step(stmt!) == ROW {
+            keys.append(String(cString: w_column_text(stmt!, 0)!))
+        }
+        _ = w_finalize(stmt!)
+        XCTAssertEqual(keys, ["company_name", "report_prefix"])
+    }
 }

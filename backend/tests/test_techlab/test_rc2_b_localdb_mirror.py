@@ -279,6 +279,19 @@ def migrate(conn: sqlite3.Connection) -> None:
         conn.execute("INSERT INTO schema_version(version) "
                      "VALUES (10);")
         conn.commit()
+    # v11 (ULTIMATE-OFFENSIVE-01 L13): the branding settings KV -
+    # the same rung as the Swift twins.
+    if current < 11:
+        conn.executescript("""
+            CREATE TABLE IF NOT EXISTS brand_settings (
+                key        TEXT PRIMARY KEY,
+                value      TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            );
+        """)
+        conn.execute("INSERT INTO schema_version(version) "
+                     "VALUES (11);")
+        conn.commit()
 
 
 class TestSchemaLadder:
@@ -318,7 +331,12 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 10
+        assert version == 11
+        # v11 (L13): the branding KV table exists
+        bcols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(brand_settings)")]
+        for col in ("key", "value", "updated_at"):
+            assert col in bcols, f"brand_settings.{col} missing"
         # v10 (G08/J10): the measurements table exists with the
         # full column set (photo_id optional, value_text required)
         mcols = [r[1] for r in conn.execute(
@@ -372,7 +390,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 10
+        assert version == 11
 
     def test_v1_file_migrates_to_v2_keeps_rows(self, tmp_path):
         """The B14 upgrade path: a v1 file with EXISTING photos
@@ -397,7 +415,7 @@ class TestSchemaLadder:
         version = conn.execute(
             "SELECT MAX(version) FROM schema_version"
         ).fetchone()[0]
-        assert version == 10
+        assert version == 11
         row = conn.execute(
             "SELECT state, location_display FROM photos "
             "WHERE photo_id='ph1'"

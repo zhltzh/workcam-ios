@@ -233,6 +233,18 @@ public enum LocalSchema {
             created_at    REAL NOT NULL
         );
         """,
+        // v11 (ULTIMATE-OFFENSIVE-01 L13, the D12 residue): the
+        // branding settings KV - the company name, the report-
+        // number prefix, and the logo's digest reference (the
+        // logo BYTES live in the digest-addressed store; only the
+        // reference rides here). One row per key, global scope.
+        """
+        CREATE TABLE IF NOT EXISTS brand_settings (
+            key        TEXT PRIMARY KEY,
+            value      TEXT NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        """,
     ]
 }
 
@@ -457,6 +469,23 @@ public enum LocalSQL {
            value_text, value_meters, measured_at, created_at
     FROM measurements WHERE project_id = ?
     ORDER BY created_at;
+    """
+
+    // MARK: L13 (ULTIMATE-OFFENSIVE-01) - the branding KV
+
+    public static let upsertBrandSetting = """
+    INSERT OR REPLACE INTO brand_settings
+    (key, value, updated_at)
+    VALUES (?,?,?);
+    """
+
+    public static let brandValue = """
+    SELECT value FROM brand_settings WHERE key = ?;
+    """
+
+    public static let allBrandSettings = """
+    SELECT key, value, updated_at FROM brand_settings
+    ORDER BY key;
     """
 }
 

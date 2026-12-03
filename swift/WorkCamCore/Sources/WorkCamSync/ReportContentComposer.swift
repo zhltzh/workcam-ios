@@ -91,21 +91,27 @@ public enum ReportContent {
                                    value: String)]
         /// The confirmed OCR text rows.
         public let confirmedText: [(photoID: String,
-                                    kind: String,
-                                    text: String)]
+                                     kind: String,
+                                     text: String)]
+        /// UO-01 L13: the branding rows (company_name /
+        /// report_prefix / logo_digest) from the v11 KV - empty
+        /// when unconfigured (the composer never fabricates a
+        /// company).
+        public let branding: [String: String]
 
         public init(project: ProjectRecord,
-                   photos: [PhotoRecord],
-                   reportNumber: String,
-                   issues: [IssueRecord] = [],
-                   issuePhotoLinks: [(issueID: String,
-                                      photoID: String,
-                                      role: String)] = [],
-                   measurements: [(label: String,
-                                    value: String)] = [],
-                   confirmedText: [(photoID: String,
-                                    kind: String,
-                                    text: String)] = []) {
+                    photos: [PhotoRecord],
+                    reportNumber: String,
+                    issues: [IssueRecord] = [],
+                    issuePhotoLinks: [(issueID: String,
+                                       photoID: String,
+                                       role: String)] = [],
+                    measurements: [(label: String,
+                                     value: String)] = [],
+                    confirmedText: [(photoID: String,
+                                     kind: String,
+                                     text: String)] = [],
+                    branding: [String: String] = [:]) {
             self.project = project
             self.photos = photos
             self.reportNumber = reportNumber
@@ -113,6 +119,7 @@ public enum ReportContent {
             self.issuePhotoLinks = issuePhotoLinks
             self.measurements = measurements
             self.confirmedText = confirmedText
+            self.branding = branding
         }
     }
 
@@ -130,16 +137,28 @@ public enum ReportContent {
     public static func compose(
             typeKey: String, inputs: Inputs) -> Composed {
         let project = inputs.project
-        // D08: the project header rows every type carries
+        // D08: the project header rows every type carries.
+        // L13: the branding rows ride the header when configured
+        // (the company name above the project; the report number
+        // gains the configured prefix) - unconfigured means the
+        // exact legacy layout, never a fabricated company.
+        let companyName = inputs.branding["company_name"]
+        let reportPrefix = inputs.branding["report_prefix"]
         func projectRows() -> [(String, String)] {
             var rows: [(String, String)] = [
                 ("Project", project.name),
                 ("Site", project.siteAddress.isEmpty
                     ? "-" : project.siteAddress),
-                ("Report No", inputs.reportNumber),
+                ("Report No",
+                 (reportPrefix?.isEmpty == false
+                  ? reportPrefix! + "-" : "") + inputs.reportNumber),
                 ("Date", ISO8601DateFormatter().string(
                     from: Date())),
             ]
+            if let companyName, !companyName.isEmpty {
+                rows.insert(("Prepared by", companyName),
+                            at: 0)
+            }
             return rows
         }
         func photoCountSection() -> Section {

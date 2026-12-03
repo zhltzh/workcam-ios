@@ -63,6 +63,12 @@ AAAAPROD01000000000005C = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005D
 AAAAPROD01000000000005E = {isa = PBXBuildFile; fileRef = AAAAPROD01000000000005F; };
 /* FM-03 G08/J10: the measurement repository */
 AAAAPROD010000000000060 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000061; };
+/* UO-01 G08: the derivative renderer */
+AAAAPROD010000000000062 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000063; };
+/* UO-01 M15: the onboarding */
+AAAAPROD010000000000064 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000065; };
+/* UO-01 L13: the branding KV repository */
+AAAAPROD010000000000066 = {isa = PBXBuildFile; fileRef = AAAAPROD010000000000067; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -125,6 +131,9 @@ AAAAPROD01000000000005B = {isa = PBXFileReference; lastKnownFileType = sourcecod
 AAAAPROD01000000000005D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/OCR/OCRConfirm.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD01000000000005F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteAnnotationRepository.swift; sourceTree = SOURCE_ROOT; };
 AAAAPROD010000000000061 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteMeasurementRepository.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000063 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Annotations/DerivativeImageRenderer.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000065 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Setup/OnboardingView.swift; sourceTree = SOURCE_ROOT; };
+AAAAPROD010000000000067 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Storage/SQLiteBrandSettingsRepository.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -183,6 +192,9 @@ AAAAPROD010000000000061 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				AAAAPROD010000000000061 /* Core/Storage/SQLiteMeasurementRepository.swift */,
 				AAAAPROD010000000000028 /* Features/Reports/OfflineReportRenderer.swift */,
 				AAAAPROD01000000000002A /* Features/Annotations/AnnotationEditorView.swift */,
+				AAAAPROD010000000000063 /* Features/Annotations/DerivativeImageRenderer.swift */,
+				AAAAPROD010000000000065 /* Features/Setup/OnboardingView.swift */,
+				AAAAPROD010000000000067 /* Core/Storage/SQLiteBrandSettingsRepository.swift */,
 				AAAAPROD01000000000002C /* Features/Reports/EvidenceZipExporter.swift */,
 				AAAAPROD01000000000002E /* Core/Sync/URLSessionSyncTransport.swift */,
 				AAAAPROD010000000000030 /* Core/Security/KeychainTokenStore.swift */,
@@ -367,6 +379,9 @@ AAAAPROD010000000000061 = {isa = PBXFileReference; lastKnownFileType = sourcecod
 				00000000000000000000000C /* WorkCamApp.swift in Sources */,
 				00000000000000000000000D /* ContentView.swift in Sources */,
 				AAAAPROD010000000000060 /* Core/Storage/SQLiteMeasurementRepository.swift in Sources */,
+				AAAAPROD010000000000062 /* Features/Annotations/DerivativeImageRenderer.swift in Sources */,
+				AAAAPROD010000000000064 /* Features/Setup/OnboardingView.swift in Sources */,
+				AAAAPROD010000000000066 /* Core/Storage/SQLiteBrandSettingsRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

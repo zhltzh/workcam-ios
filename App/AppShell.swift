@@ -24,8 +24,32 @@ struct AppShell: View {
     @EnvironmentObject var assembly: ProductAssembly
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
+    /// M15 (the F07 residue): the one-time first-launch gate -
+    /// @AppStorage so a completed onboarding survives restarts.
+    @AppStorage("onboarding_completed") private var
+        onboardingCompleted = false
 
     var body: some View {
+        Group {
+            if !onboardingCompleted {
+                OnboardingView()
+            } else {
+                mainTabs
+            }
+        }
+        // F04: the foreground drain - walking back online is the
+        // natural moment the queue empties (with a transport
+        // configured; offline it is a harmless no-op)
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                Task { try? await assembly.syncNow() }
+            }
+        }
+    }
+
+    /// M15: the tabs live behind the onboarding gate - the first
+    /// launch explains the app, then the product appears.
+    private var mainTabs: some View {
         TabView(selection: $appState.selectedTab) {
             ShootHomeView()
                 .tabItem { Label("Shoot", systemImage: "camera") }
@@ -41,14 +65,6 @@ struct AppShell: View {
                 .tabItem { Label("Setup",
                                  systemImage: "gearshape") }
                 .tag(AppTab.setup)
-        }
-        // F04: the foreground drain - walking back online is the
-        // natural moment the queue empties (with a transport
-        // configured; offline it is a harmless no-op)
-        .onChange(of: scenePhase) { phase in
-            if phase == .active {
-                Task { try? await assembly.syncNow() }
-            }
         }
     }
 }
@@ -127,8 +143,91 @@ struct SetupHomeView: View {
                 }
                 .accessibilityIdentifier(
                     "setup_text_search_entry")
+                // UO-01 L13: the branding settings (the company
+                // name / report prefix / logo reference ride the
+                // v11 KV; the composer reads them at report time)
+                NavigationLink {
+                    BrandingSettingsView()
+                        .environmentObject(assembly)
+                } label: {
+                    Label("Report Branding",
+                          systemImage: "paintbrush")
+                }
+                .accessibilityIdentifier(
+                    "setup_branding_entry")
             }
             .navigationTitle("Setup")
+        }
+    }
+}
+
+// MARK: - UO-01 L13 (the D12 residue): the branding editor
+
+/// The branding KV editor - the company name, the report-number
+/// prefix, and the logo's digest reference. Saves are REAL v11
+/// writes (the composer consumes them at the next report); a nil
+/// repository is the honest refusal.
+struct BrandingSettingsView: View {
+    @EnvironmentObject var assembly: ProductAssembly
+    @State private var companyName = ""
+    @State private var reportPrefix = ""
+    @State private var saveMessage: String?
+
+    var body: some View {
+        Form {
+            Section("Report Header") {
+                TextField("Company name (optional)",
+                          text: $companyName)
+                    .accessibilityIdentifier("brand_company_name")
+                TextField("Report number prefix (optional)",
+                          text: $reportPrefix)
+                    .accessibilityIdentifier("brand_report_prefix")
+            }
+            Section {
+                Button("Save") { save() }
+                    .disabled(assembly.brandSettings == nil)
+                    .accessibilityIdentifier("brand_save_button")
+                if let saveMessage {
+                    Text(saveMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("brand_save_message")
+                }
+            } footer: {
+                Text("The company name heads every report; the "
+                     + "prefix joins the report number (e.g. "
+                     + "ACME- \(reportNumberExample)). The "
+                     + "original photos and their evidence are "
+                     + "never touched.")
+            }
+        }
+        .navigationTitle("Report Branding")
+        .onAppear {
+            companyName = assembly.brandSettings?
+                .get(.companyName) ?? ""
+            reportPrefix = assembly.brandSettings?
+                .get(.reportPrefix) ?? ""
+        }
+    }
+
+    private var reportNumberExample: String {
+        "rpt-0001"
+    }
+
+    private func save() {
+        guard let repo = assembly.brandSettings else {
+            saveMessage = "The local database is unavailable - " +
+                "the branding was NOT saved."
+            return
+        }
+        do {
+            try repo.set(.companyName, companyName)
+            try repo.set(.reportPrefix, reportPrefix)
+            saveMessage = "Saved. The next report carries the " +
+                "branding."
+        } catch {
+            saveMessage = "Save failed: \(error). Nothing was " +
+                "written."
         }
     }
 }

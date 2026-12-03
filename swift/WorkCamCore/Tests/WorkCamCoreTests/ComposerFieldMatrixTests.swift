@@ -159,4 +159,38 @@ final class ComposerFieldMatrixTests: XCTestCase {
         XCTAssertTrue(found,
             "the acceptance type lost the confirmed plate text")
     }
+
+    // L13: the branding rows ride the header when configured -
+    // and the unconfigured case is the exact legacy layout
+    func test_L13_branding_rides_the_header() {
+        let base = fullInputs()
+        let branded = ReportContent.Inputs(
+            project: base.project,
+            photos: base.photos,
+            reportNumber: "R-001",
+            issues: base.issues,
+            issuePhotoLinks: base.issuePhotoLinks,
+            measurements: base.measurements,
+            confirmedText: base.confirmedText,
+            branding: ["company_name": "Acme Civil Ltd",
+                       "report_prefix": "ACME"])
+        let c = ReportContent.compose(typeKey: "inspection",
+                                       inputs: branded)
+        let rows = c.sections.flatMap(\.rows)
+        let prepared = rows.first { $0.0 == "Prepared by" }
+        XCTAssertEqual(prepared?.1, "Acme Civil Ltd",
+            "the company name must head the report")
+        let reportNo = rows.first { $0.0 == "Report No" }
+        XCTAssertEqual(reportNo?.1, "ACME-R-001",
+            "the report number must gain the prefix")
+        // the unconfigured case: no Prepared-by row, the legacy
+        // report number
+        let plain = ReportContent.compose(
+            typeKey: "inspection", inputs: fullInputs())
+        let plainRows = plain.sections.flatMap(\.rows)
+        XCTAssertNil(plainRows.first { $0.0 == "Prepared by" },
+            "an unconfigured report must never fabricate a company")
+        let plainNo = plainRows.first { $0.0 == "Report No" }
+        XCTAssertEqual(plainNo?.1, "R-001")
+    }
 }

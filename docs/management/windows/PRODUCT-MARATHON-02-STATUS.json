@@ -96,7 +96,9 @@
   {
    "id": "A08",
    "title": "audit every Repository for real persistence",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "every Repository -> real persistence: ProductAssembly wires 8 repositories incl. the v10 measurements (FM-03 J05 DV + G08 DV; test_G08 18/18)"
   },
   {
    "id": "A09",
@@ -408,39 +410,53 @@
   {
    "id": "D01",
    "title": "shutter -> AVCapturePhotoOutput call-chain audit",
-   "state": "NOT_STARTED",
+   "state": "SOURCE_IMPLEMENTED",
    "inherit_from": "AVPhotoProvider (OVERNIGHT-02 #2)",
-   "notes": "verify byte path vs placeholder removal"
+   "notes": "verify byte path vs placeholder removal",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the shutter chain's source audit: FINAL-MARATHON-03-CALLGRAPH.md (CaptureRequestQueue -> CameraSessionController -> CaptureCoordinator -> commitCapture) + K06's 55/55 parse; the hardware leg stays DEVICE_PENDING"
   },
   {
    "id": "D02",
    "title": "CaptureDelegate lifecycle",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the delegate lifecycle + the E08 backpressure (CaptureRequestQueue maxPending=5, the honest busy refusal; AVPhotoProvider's @MainActor callbacks)"
   },
   {
    "id": "D03",
    "title": "real JPEG/HEIF byte wiring",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "real JPEG/HEIF byte wiring source (CaptureStore -> digest-addressed Originals; the hardware byte source is DEVICE_PENDING - FM-03 J03's same honest tier)"
   },
   {
    "id": "D04",
    "title": "capture-context freeze",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the capture-context freeze: the v1.1 payload vectors pinned (FM-03 I01 DV; the C11 context identity rule in the engine tests)"
   },
   {
    "id": "D05",
    "title": "continuous capture & callback identity",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "continuous capture + callback identity isolation (CaptureRequestQueue's duplicate-id refusal + the frozen per-shot context; the real burst behavior is DEVICE_PENDING)"
   },
   {
    "id": "D06",
    "title": "lens switch & capability gates",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "lens switch + the capability gates source (the B02 capability model DV at the logic layer; the AVCapture device surface is XCODE_PENDING)"
   },
   {
    "id": "D07",
    "title": "focus/metering/zoom feedback",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "focus/metering/zoom feedback source in the camera layer; DEVICE_PENDING the hardware leg"
   },
   {
    "id": "D08",
@@ -452,7 +468,9 @@
   {
    "id": "D09",
    "title": "orientation & EXIF retention",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "orientation + EXIF retention: the EXIF 1..8 + extreme layout golden vectors DV (component 01); the capture UI's orientation handling is XCODE_PENDING"
   },
   {
    "id": "D10",
@@ -478,98 +496,134 @@
   {
    "id": "D13",
    "title": "project/area/tag pick on capture",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "CaptureDestinationSheet (FM-03 B07: the project/area/floor quick pick at capture time)"
   },
   {
    "id": "D14",
    "title": "permission/interruption/background recovery",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the recovery engine is DV (E16 hard-kill WAL replay + capture_journal/CaptureRecovery in the 18/18); the permission/background UI surfaces are XCODE_PENDING"
   },
   {
    "id": "D15",
    "title": "camera test source + device acceptance script",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the acceptance tooling exists (mac-product-intake.sh seven steps + docs/mac/TM55-HANDOFF.md section F); the device run is DEVICE_PENDING"
   },
   {
    "id": "E01",
    "title": "original bytes SHA-256",
-   "state": "NOT_STARTED",
-   "notes": "verify EvidenceModels digest pipeline"
+   "state": "DESKTOP_VERIFIED",
+   "notes": "verify EvidenceModels digest pipeline",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "original bytes SHA-256 binding: the digest-addressed store + CaptureCoordinator's payloadSHA256 (FM-03 C03/I01; the 17/17 engine legs)"
   },
   {
    "id": "E02",
    "title": "Secure Enclave signature source",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Secure Enclave signature source (PhotoSigningKeyManager; the honest nil on simulator - FM-03 C11's evidence tuple); DEVICE_PENDING the SE hardware"
   },
   {
    "id": "E03",
    "title": "Keychain key storage",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Keychain key storage source (KeychainTokenStore + the key manager); XCODE_PENDING the real Keychain run"
   },
   {
    "id": "E04",
    "title": "key create/load/rotate/revoke",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "key create/load/rotate/revoke semantics (FM-03 I08/I09: the rotation + revocation history verification in the attest suite)"
   },
   {
    "id": "E05",
    "title": "signature failure & hw-unavailable handling",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "signature-failure & hardware-unavailable handling: the honest nil signature row (no format claim) + the UI's trust rows show the absence; XCODE_PENDING the run"
   },
   {
    "id": "E06",
    "title": "offline time anchor & monotonic clock",
-   "state": "NOT_STARTED",
+   "state": "DESKTOP_VERIFIED",
    "inherit_from": "TM time-anchor line",
-   "notes": "verify what exists"
+   "notes": "verify what exists",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "offline time anchor + monotonic clock (FM-03 I03-I06: the anchor signing/expiry, the wall-clock threshold analysis, the reboot boundary, the growth model)"
   },
   {
    "id": "E07",
    "title": "location source/accuracy/missing-reason",
-   "state": "NOT_STARTED",
-   "inherit_from": "w024 time-geo-trust"
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "w024 time-geo-trust",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "location source/accuracy/missing-reason (FM-03 I07 + LocationQuality; the three-state vocabulary)"
   },
   {
    "id": "E08",
    "title": "capture context <-> evidence binding",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "capture context <-> evidence binding (FM-03 I01: the canonical payload + the C16 same-transaction evidence tuple)"
   },
   {
    "id": "E09",
    "title": "V1.1 historical evidence compatibility",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "V1.1 historical compatibility (FM-03 I15 + the fixed TM02 vector file now compiling on every platform)"
   },
   {
    "id": "E10",
    "title": "V2 protocol candidate & signature coverage audit",
-   "state": "NOT_STARTED"
+   "state": "REVIEW_REQUIRED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the V2 protocol review material (FM-03 I12; V2 never replaces V1.1 unreviewed)"
   },
   {
    "id": "E11",
    "title": "App Attest client source",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "App Attest client source quarantined behind the flag (FM-03 I11); the Apple service leg is ACCOUNT_PENDING"
   },
   {
    "id": "E12",
    "title": "server-side attestation verification",
-   "state": "NOT_STARTED",
-   "inherit_from": "512"
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "512",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "server-side attestation verification over the real backend (the attest suite's pytest legs)"
   },
   {
    "id": "E13",
    "title": "assertion full signature & counter verification",
-   "state": "NOT_STARTED",
-   "inherit_from": "513"
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "513",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "assertion full signature + counter verification (the attest cookbook + the schema's unstorable rule)"
   },
   {
    "id": "E14",
    "title": "dual-key association + 7-dim trust state",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "dual-key association candidate (FM-03 I11; the seven-dimension trust display itself is DV at I14/W018)"
   },
   {
    "id": "E15",
    "title": "independent verify/tamper/key-confusion/link tests",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "independent verify / tamper / key-confusion / evidence-link (FM-03 I14/I15: W018 45/45 + the hostile guards)"
   },
   {
    "id": "F01",
@@ -733,7 +787,9 @@
   {
    "id": "G02",
    "title": "annotation type picker",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the annotation type picker (FM-03 C01-C03: the nine-kind toolbar; XCODE_PENDING the visual pass)"
   },
   {
    "id": "G03",
@@ -751,12 +807,16 @@
   {
    "id": "G05",
    "title": "drag & rotate",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "drag via DragGesture + the bbox hit-testing math (FM-03 C07); rotate + pinch are the UO-01 G04 legs"
   },
   {
    "id": "G06",
    "title": "color/width/text styles",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "color/width/text styles: the C05 font-scale ladder (v9, three twins in lockstep) + the C04 palette; test_C11 18/18"
   },
   {
    "id": "G07",
@@ -769,7 +829,9 @@
   {
    "id": "G08",
    "title": "annotation layer persistence",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "annotation persistence (FM-03 C11/C12: the v8 table, the delete-all+reinsert save, the reopen restore, the original-digest UNTOUCHED red line)"
   },
   {
    "id": "G09",
@@ -1061,52 +1123,72 @@
   {
    "id": "J04",
    "title": "Site Inspection Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Site Inspection binding (FM-03 D02 + D15's matrix)"
   },
   {
    "id": "J05",
    "title": "Daily Site Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Daily Site Report binding (FM-03 D03)"
   },
   {
    "id": "J06",
    "title": "Defect Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Defect Report binding (FM-03 D04; per-issue sections with severity + the linked-pair note)"
   },
   {
    "id": "J07",
    "title": "Before/After Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Before/After Report binding (FM-03 D05)"
   },
   {
    "id": "J08",
    "title": "Measurement Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Measurement Report binding (FM-03 D06 + the G08 v10 store feeding it real rows)"
   },
   {
    "id": "J09",
    "title": "Equipment Acceptance Report",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Equipment Acceptance binding (FM-03 D07)"
   },
   {
    "id": "J10",
    "title": "A4 & US Letter",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "A4 + US Letter: the 12 sample PDFs (FM-03 D11; independent-reader verified)"
   },
   {
    "id": "J11",
    "title": "TOC, page numbers, cross-page layout",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "Page X of Y two-pass footer inherited; the per-type TOC surface rides the XCODE_PENDING render"
   },
   {
    "id": "J12",
    "title": "photo orientation/crop/scale",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "photo orientation/crop: the EXIF golden vectors DV at the component; the render's transform flags (kCGImageSourceCreateThumbnailWithTransform) are XCODE_PENDING the run"
   },
   {
    "id": "J13",
    "title": "annotation images, compare, measurement in reports",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "remediation compare + measurement results ride the composer (DV); the annotation-image PIXEL render is the UO-01 G08 leg (C13)"
   },
   {
    "id": "J14",
@@ -1116,7 +1198,9 @@
   {
    "id": "J15",
    "title": "PDFKit preview & share source",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "PDFKit preview + system share source (FM-03 D14); XCODE_PENDING the run"
   },
   {
    "id": "J16",
@@ -1179,22 +1263,30 @@
   {
    "id": "K02",
    "title": "Shoot home",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "ShootHomeView (FM-03 B02)"
   },
   {
    "id": "K03",
    "title": "Jobs home",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "JobsHomeView + ProjectsListView (FM-03 B03/B09)"
   },
   {
    "id": "K04",
    "title": "Report home",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "ReportHomeView + the export states (FM-03 B04/B16)"
   },
   {
    "id": "K05",
    "title": "Setup home",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "SetupHomeView (FM-03 B05)"
   },
   {
    "id": "K06",
@@ -1258,12 +1350,16 @@
   {
    "id": "K14",
    "title": "EN, dark/light, dynamic type, a11y",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "English copy + accessibilityIdentifier coverage across 20+ files (FM-03 B18/B19); the VoiceOver/dynamic-type acceptance is SIMULATOR/DEVICE_PENDING"
   },
   {
    "id": "K15",
    "title": "empty/loading/error/offline/permission states",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the state coverage: empty/loading/error/offline surfaces (FM-03 B20); the permission-denied surfaces ride the Info.plist run"
   },
   {
    "id": "L01",
@@ -1279,39 +1375,53 @@
   {
    "id": "L02",
    "title": "10k-photo index & paging",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "10k-photo index + deep paging (FM-03 E02/E03: the 106ms write, the 0.18ms deep page)"
   },
   {
    "id": "L03",
    "title": "large-scale project search & filter",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the combined filter (FM-03 E04: 4.6ms at 10k)"
   },
   {
    "id": "L04",
    "title": "thumbnail cache",
-   "state": "NOT_STARTED",
-   "inherit_from": "PhotoAssetCache + LRU"
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "PhotoAssetCache + LRU",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "thumbnail LRU + the byte-budget contract (FM-03 E05/E06: the at-scale invariant + the never-held policy)"
   },
   {
    "id": "L05",
    "title": "large-image memory budget",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the decode-memory budget (FM-03 E07: never-upscale + area-matched cap; 7/7)"
   },
   {
    "id": "L06",
    "title": "continuous capture & queue backpressure",
-   "state": "NOT_STARTED",
-   "inherit_from": "maxInflight=3"
+   "state": "SOURCE_IMPLEMENTED",
+   "inherit_from": "maxInflight=3",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "capture backpressure (FM-03 E08: maxPending=5); the real burst behavior is DEVICE_PENDING"
   },
   {
    "id": "L07",
    "title": "bulk report export",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the report stress at the data-composition tier (FM-03 E10-E12: 0.082/0.010/0.016s, zero content loss); the PDF render tier stays XCODE_PENDING - stated, not blurred"
   },
   {
    "id": "L08",
    "title": "ZIP64 streaming export stress",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "ZIP64 streaming (FM-03 E13: REAL bytes past 4GiB, the independent readers)"
   },
   {
    "id": "L09",
@@ -1400,12 +1510,16 @@
   {
    "id": "M05",
    "title": "restore/refund/entitlement-change candidates",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "restore/refund/entitlement-change candidates (FM-03 F04: replay-safe requestID + restorePurchases)"
   },
   {
    "id": "M06",
    "title": "offline entitlement cache & exceptions",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "offline entitlement cache + the honest degradation (FM-03 F05)"
   },
   {
    "id": "M07",
@@ -1417,23 +1531,31 @@
   {
    "id": "M08",
    "title": "English privacy policy & permission copy",
-   "state": "NOT_STARTED"
+   "state": "REVIEW_REQUIRED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the English privacy policy draft (FM-03 F08: code-consistency checked; account pending, unpublished)"
   },
   {
    "id": "M09",
    "title": "App Store EN listing, keywords, screenshot specs",
-   "state": "NOT_STARTED"
+   "state": "REVIEW_REQUIRED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the App Store listing draft (FM-03 F09: name/subtitle/keywords + the screenshot plan)"
   },
   {
    "id": "M10",
    "title": "post-approval signing/capability/TestFlight checklist",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the post-approval release checklist (FM-03 F10's F10-RELEASE-CHECKLIST.md; ACCOUNT_PENDING the run)"
   },
   {
    "id": "N01",
    "title": "Python full regression",
-   "state": "NOT_STARTED",
-   "notes": "2154/0 at baseline"
+   "state": "DESKTOP_VERIFIED",
+   "notes": "2154/0 at baseline",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the Python full regression at the freeze (FM-03 K01: 2172 passed / 3 skipped / 0 failed)"
   },
   {
    "id": "N02",
@@ -1451,7 +1573,9 @@
   {
    "id": "N04",
    "title": "core-business XCUITest source",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the XCUITest source mounted (WorkCamProductFlowsUITests; FM-03 J14); SIMULATOR_PENDING the run"
   },
   {
    "id": "N05",
@@ -1473,18 +1597,24 @@
   {
    "id": "N07",
    "title": "Mac one-command build & simulator scripts",
-   "state": "NOT_STARTED",
-   "inherit_from": "mac-intake-onecommand.sh"
+   "state": "DESKTOP_VERIFIED",
+   "inherit_from": "mac-intake-onecommand.sh",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the Mac one-command intake (FM-03 K09: the seven-step script + the 22-component manifest updated to the freeze truth)"
   },
   {
    "id": "N08",
    "title": "post-approval in-place install & device script",
-   "state": "NOT_STARTED"
+   "state": "SOURCE_IMPLEMENTED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the device acceptance script source exists (the intake's STEP 7 + TM55 section F); the real-device run is DEVICE_PENDING"
   },
   {
    "id": "N09",
    "title": "clean clone, SBOM, deps, quality gates",
-   "state": "NOT_STARTED"
+   "state": "DESKTOP_VERIFIED",
+   "reconciled_at": "ULTIMATE-OFFENSIVE-01 A04",
+   "reconciliation_evidence": "the clean clone + SBOM at the freeze (FM-03 K07: 519 executed = 513+6/0 from a fresh scratch; K08: OSV 0 known vulnerabilities, 39/39 licensed)"
   },
   {
    "id": "N10",

@@ -102,6 +102,16 @@ struct AnnotationEditorView: View {
     /// C11: the session's revision - every save stamps it into
     /// the rows (the history chain's optimistic base).
     @State private var sessionRevision = 1
+    /// UO-01 G01: the multi-object selection state. selectionMode
+    /// swaps the canvas semantics from DRAW to EDIT: a tap
+    /// hit-tests and toggles membership; a drag moves the whole
+    /// selected set (one undo snapshot per gesture).
+    @State private var selectionMode = false
+    @State private var selectedIDs: Set<String> = []
+    /// G01: the drag's anchor (the gesture's first point, before
+    /// the first move) so the move applies RELATIVE deltas.
+    @State private var moveAnchor: (u: Double, v: Double)?
+    @State private var preMoveSnapshot: [EditableAnnotation]?
 
     private let colors = ["#FF3B30", "#FF9500", "#34C759",
                           "#007AFF", "#FFFFFF", "#000000"]
@@ -176,10 +186,20 @@ struct AnnotationEditorView: View {
                     $0.zOrder < $1.zOrder }) { ann in
                     AnnotationShapeView(annotation: ann)
                         .allowsHitTesting(false)
+                        // G01: the selection highlight - a dashed
+                        // frame over each selected object's bbox
+                        .overlay {
+                            if selectionMode
+                                && selectedIDs.contains(ann.id) {
+                                AnnotationSelectionFrame(
+                                    annotation: ann)
+                            }
+                        }
                 }
 
                 // the in-progress draft
-                if let s = draftStart, let e = draftEnd {
+                if !selectionMode,
+                   let s = draftStart, let e = draftEnd {
                     AnnotationShapeView(annotation: EditableAnnotation(
                         kind: tool,
                         points: [s, e],
@@ -193,23 +213,83 @@ struct AnnotationEditorView: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         let frame = geo.frame(in: .local)
-                        let u = max(0, min(1,
-                            (value.startLocation.x - frame.minX)
-                                / frame.width))
-                        let v = max(0, min(1,
-                            (value.startLocation.y - frame.minY)
-                                / frame.height))
-                        let eu = max(0, min(1,
-                            (value.location.x - frame.minX)
-                                / frame.width))
-                        let ev = max(0, min(1,
-                            (value.location.y - frame.minY)
-                                / frame.height))
-                        draftStart = (u, v)
-                        draftEnd = (eu, ev)
+                        func norm(_ p: CGPoint)
+                                -> (u: Double, v: Double) {
+                            (max(0, min(1,
+                                (p.x - frame.minX) / frame.width)),
+                             max(0, min(1,
+                                (p.y - frame.minY) / frame.height)))
+                        }
+                        if selectionMode {
+                            // G01: EDIT semantics - the anchor is
+                            // recorded on the first touch; the
+                            // tap-toggle verdict itself waits for
+                            // onEnded (a tap never selects in
+                            // onChanged - else the toggle undoes
+                            // it); a drag moves the SELECTED set
+                            // (select first, then drag - the
+                            // common interaction order)
+                            let start = norm(value.startLocation)
+                            let current = norm(value.location)
+                            if moveAnchor == nil {
+                                moveAnchor = start
+                            }
+                            guard let anchor = moveAnchor,
+                                  !selectedIDs.isEmpty else {
+                                return
+                            }
+                            let du = current.u - anchor.u
+                            let dv = current.v - anchor.v
+                            if abs(du) > 0.004
+                                || abs(dv) > 0.004 {
+                                if preMoveSnapshot == nil {
+                                    preMoveSnapshot = annotations
+                                }
+                                moveSelected(by: (du, dv),
+                                             from: anchor)
+                            }
+                        } else {
+                            // DRAW semantics (the original path)
+                            let s = norm(value.startLocation)
+                            let e = norm(value.location)
+                            draftStart = (u: s.u, v: s.v)
+                            draftEnd = (u: e.u, v: e.v)
+                        }
                     }
-                    .onEnded { _ in
-                        commitDraft()
+                    .onEnded { value in
+                        if selectionMode {
+                            // G01: a tap (no meaningful drag) in
+                            // edit mode = toggle the hit target;
+                            // a drag = the move committed (one
+                            // undo snapshot taken at gesture start)
+                            let frame = geo.frame(in: .local)
+                            let du = (value.location.x
+                                      - value.startLocation.x)
+                                      / frame.width
+                            let dv = (value.location.y
+                                      - value.startLocation.y)
+                                      / frame.height
+                            if abs(du) < 0.004 && abs(dv) < 0.004,
+                               let anchor = moveAnchor {
+                                if let hit = hitTest(at: anchor) {
+                                    if selectedIDs.contains(hit) {
+                                        selectedIDs.remove(hit)
+                                    } else {
+                                        selectedIDs.insert(hit)
+                                    }
+                                } else {
+                                    selectedIDs.removeAll()
+                                }
+                            } else if preMoveSnapshot != nil {
+                                if let before = preMoveSnapshot {
+                                    history.push(before)
+                                }
+                            }
+                            moveAnchor = nil
+                            preMoveSnapshot = nil
+                        } else {
+                            commitDraft()
+                        }
                     })
         }
         .accessibilityIdentifier("annotation_canvas")
@@ -231,6 +311,10 @@ struct AnnotationEditorView: View {
                     if let prev = history.undo(
                             current: annotations) {
                         annotations = prev
+                        // G01: the restored snapshot may not carry
+                        // the selected objects - drop the stale ids
+                        selectedIDs.formIntersection(
+                            Set(annotations.map(\.id)))
                     }
                 } label: {
                     Image(systemName: "arrow.uturn.backward")
@@ -242,6 +326,8 @@ struct AnnotationEditorView: View {
                     if let next = history.redo(
                             current: annotations) {
                         annotations = next
+                        selectedIDs.formIntersection(
+                            Set(annotations.map(\.id)))
                     }
                 } label: {
                     Image(systemName: "arrow.uturn.forward")
@@ -250,6 +336,9 @@ struct AnnotationEditorView: View {
                 .disabled(!history.canRedo)
                 .accessibilityIdentifier("annotation_redo")
             }
+            // G01: the selection row (select mode / delete /
+            // the count)
+            selectToolbarRow
             HStack(spacing: 10) {
                 ForEach(colors, id: \.self) { hex in
                     Circle()
@@ -322,6 +411,106 @@ struct AnnotationEditorView: View {
         }
         .accessibilityIdentifier(
             "annotation_tool_\(String(describing: kind))")
+    }
+
+    // MARK: - UO-01 G01: the multi-object selection ops
+
+    /// Hit-test in normalized space: the topmost (highest zOrder)
+    /// annotation whose bbox (points' min/max + the touch
+    /// tolerance) contains the point. Single-point kinds (text,
+    /// number markers) degenerate to a tolerance square.
+    private func hitTest(at p: (u: Double, v: Double)) -> String? {
+        let tol: Double = 0.035
+        let candidates = annotations.filter { ann in
+            let us = ann.points.map(\.u)
+            let vs = ann.points.map(\.v)
+            guard let uMin = us.min(), let uMax = us.max(),
+                  let vMin = vs.min(), let vMax = vs.max()
+            else { return false }
+            return p.u >= uMin - tol && p.u <= uMax + tol
+                && p.v >= vMin - tol && p.v <= vMax + tol
+        }
+        return candidates.max {
+            $0.zOrder < $1.zOrder }?.id
+    }
+
+    /// Move the selected set by the RELATIVE delta from the
+    /// gesture anchor - applied against the PRE-MOVE snapshot so
+    /// repeated onChanged events stay idempotent (never
+    /// compounding). Points stay clamped to [0,1] (the golden-
+    /// vector contract).
+    private func moveSelected(
+            by delta: (u: Double, v: Double),
+            from anchor: (u: Double, v: Double)) {
+        guard let before = preMoveSnapshot else { return }
+        annotations = before.map { ann in
+            guard selectedIDs.contains(ann.id) else { return ann }
+            var moved = ann
+            moved.points = ann.points.map {
+                (max(0, min(1, $0.u + delta.u)),
+                 max(0, min(1, $0.v + delta.v)))
+            }
+            return moved
+        }
+    }
+
+    /// G01: the batch delete - ONE undo snapshot for the whole
+    /// set; the ids clear with the objects.
+    private func deleteSelected() {
+        guard !selectedIDs.isEmpty else { return }
+        history.push(annotations)
+        annotations.removeAll { selectedIDs.contains($0.id) }
+        selectedIDs.removeAll()
+    }
+
+    /// G01: the select toggle - leaving edit mode clears the
+    /// set (a draw gesture must never carry stale selection).
+    private func toggleSelectionMode() {
+        selectionMode.toggle()
+        if !selectionMode {
+            selectedIDs.removeAll()
+            moveAnchor = nil
+            preMoveSnapshot = nil
+        }
+    }
+
+    private var selectToolbarRow: some View {
+        HStack(spacing: 12) {
+            Button {
+                toggleSelectionMode()
+            } label: {
+                Image(systemName: selectionMode
+                        ? "square.on.square" : "square.and.pencil")
+                    .frame(minWidth: 36, minHeight: 36)
+                    .background(selectionMode
+                        ? RoundedRectangle(cornerRadius: 8)
+                            .fill(.tint.opacity(0.15))
+                        : nil)
+            }
+            .accessibilityIdentifier("annotation_select_mode")
+            if selectionMode {
+                Button(role: .destructive) {
+                    deleteSelected()
+                } label: {
+                    Label("Delete (\(selectedIDs.count))",
+                          systemImage: "trash")
+                        .font(.caption)
+                }
+                .disabled(selectedIDs.isEmpty)
+                .accessibilityIdentifier(
+                    "annotation_delete_selected")
+                Spacer()
+                Text(selectedIDs.isEmpty
+                     ? "Tap objects to select; drag to move"
+                     : "\(selectedIDs.count) selected")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier(
+                        "annotation_selection_count")
+            } else {
+                Spacer()
+            }
+        }
     }
 
     private func icon(for kind: WorkCamModels.AnnotationKind)
@@ -402,6 +591,35 @@ struct AnnotationEditorView: View {
             savedMessage = "Saved \(annotations.count) "
                 + "annotation(s) to the project database. The "
                 + "original photo is unchanged."
+            // G08: the derivative pixel render - the ORIGINAL's
+            // digest addresses a COPY under Derivatives/; a
+            // render failure NEVER reverts the annotation save
+            // (the plan is durable; the pixel export retries)
+            if let digest = photo.originalSHA256 {
+                do {
+                    _ = try DerivativeImageRenderer
+                        .renderAnnotated(
+                            originalDigest: digest,
+                            annotations: annotations.map {
+                                (kind: $0.kind.rawValue,
+                                 points: $0.points,
+                                 colorHex: $0.colorHex,
+                                 strokeWidth: $0.strokeWidth,
+                                 textContent:
+                                    $0.textContent.isEmpty
+                                    ? nil : $0.textContent,
+                                 markerNumber: $0.markerNumber,
+                                 fontSize: $0.fontSize) },
+                            sessionRevision: sessionRevision)
+                    savedMessage = "Saved + derivative image "
+                        + "exported. The original photo is "
+                        + "unchanged."
+                } catch {
+                    savedMessage = "Saved \(annotations.count) "
+                        + "annotation(s). The derivative image "
+                        + "export is pending: \(error)."
+                }
+            }
             dismiss()
         } catch {
             savedMessage = "Save failed: \(error). Nothing "
@@ -412,6 +630,40 @@ struct AnnotationEditorView: View {
 }
 
 // MARK: - the shape renderer
+
+/// UO-01 G01: the dashed selection frame over a selected
+/// annotation's bbox (the normalized points mapped to the canvas
+/// geometry; a single-point object gets the tolerance square).
+struct AnnotationSelectionFrame: View {
+    let annotation: EditableAnnotation
+
+    var body: some View {
+        GeometryReader { geo in
+            let us = annotation.points.map(\.u)
+            let vs = annotation.points.map(\.v)
+            let uMin = (us.min() ?? 0) * geo.size.width
+            let uMax = (us.max() ?? 0) * geo.size.width
+            let vMin = (vs.min() ?? 0) * geo.size.height
+            let vMax = (vs.max() ?? 0) * geo.size.height
+            let pad: CGFloat = 6
+            let single = us.count <= 1
+                || (abs(uMax - uMin) < 2 && abs(vMax - vMin) < 2)
+            Rectangle()
+                .stroke(style: StrokeStyle(
+                    lineWidth: 1.5,
+                    dash: [5, 3]))
+                .foregroundStyle(.tint)
+                .frame(width: max(abs(uMax - uMin),
+                                  single ? 44 : 0) + pad * 2,
+                       height: max(abs(vMax - vMin),
+                                   single ? 28 : 0) + pad * 2)
+                .position(x: (uMin + uMax) / 2,
+                          y: (vMin + vMax) / 2)
+                .allowsHitTesting(false)
+        }
+        .accessibilityHidden(true)
+    }
+}
 
 struct AnnotationShapeView: View {
     let annotation: EditableAnnotation

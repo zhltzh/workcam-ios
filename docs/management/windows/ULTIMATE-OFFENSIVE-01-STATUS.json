@@ -1,0 +1,81 @@
+{
+ "meta": {
+  "task": "WORKCAM-ULTIMATE-OFFENSIVE-01 (240 items)",
+  "branch": "dev/windows-ultimate-offensive-01",
+  "base": "2cae444 (WINDOWS-FINAL-MARATHON-RC3, tag c32dbc4)",
+  "rules": "the mandated discipline verbatim: DESKTOP_VERIFIED only with a Windows execution; SOURCE_IMPLEMENTED where the source exists but the tier is Apple-side/UI-level; no mechanical promotion; real defects get fixed + a regression, never silently patched",
+  "updated": "2026-12-04 session"
+ },
+ "items": [
+  {
+   "id": "A01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the RC3 150-item ledger re-read: 87 DV / 51 SI / 4 RR / 8 NS confirmed at 2cae444 (FINAL-MARATHON-03-STATUS.json)"
+  },
+  {
+   "id": "A02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 8 NS each got its completion path: C06=G01, C13=G08, D12=L13, E20=N20, F07=M15, G09=H19, H03=J03, H10=J15 (this QUEUE's mapping; the four PM-02 leftovers G03/G09/J14/L15 map to the same UO-01 ids)"
+  },
+  {
+   "id": "A03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 4 RR re-checked: F08/F09 (privacy + listing drafts, code-consistency checked, account pending), I12/I13 (V2 review + C2PA experiment records) - all carry their review material; nothing was published or submitted"
+  },
+  {
+   "id": "A04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the PM-02 200-item matrix reconciled: 65 items promoted with FM-03 evidence citations (reconcile_matrix.py ULTIMATE-OFFENSIVE-01 A04 rules; PRODUCT-MARATHON-02-STATUS.json now 85 DV / 100 SI / 3 RR / 4 honest NS / 8 inherited IP)"
+  },
+  {
+   "id": "A05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the technical-breakthrough history inherited via the RC2/RC3 freeze reports (the capability table in the RC3 report + the MAC-INTEGRATION-DASHBOARD's 34 auditable edges)"
+  },
+  {
+   "id": "A06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the defect ledger: FM-03 found+fixed the TM02 vector-file generator bug, the B10 main-thread decode, the defect-report photo-count silence, the misleading oversized-item comment - each with its regression test (the commits 1d9506e/79256fe/c8dbc43)"
+  },
+  {
+   "id": "A07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the app-source membership: 52/52 mounted at the freeze (check_pbx_membership.py); SQLiteMeasurementRepository added in FM-03 G08 was the 52nd"
+  },
+  {
+   "id": "A08",
+   "status": "IN_PROGRESS",
+   "evidence": "the formal call graph exists (FINAL-MARATHON-03-CALLGRAPH.md); this round's audit re-verifies it against every new surface as the queues land"
+  },
+  {
+   "id": "A09",
+   "status": "PENDING",
+   "evidence": "the unique product-function readiness list - the closing deliverable (PRODUCT-FUNCTION-READINESS.md, written with the P queue)"
+  },
+  {
+   "id": "A10",
+   "status": "PENDING",
+   "evidence": "the risk register + the Windows-executable task pool (WORKCAM-TECHNICAL-RISK-REGISTER.json, written with the P queue)"
+  },
+  {
+   "id": "G01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the RC3 C06 residue closed at the source: the editor gains selectionMode (the Select toggle), the tap-toggle hit-test (the topmost bbox at 0.035 tolerance), the dashed selection frames, the batch delete (ONE undo snapshot), the multi-object drag (a per-gesture preMoveSnapshot + relative deltas - idempotent across onChanged), and the undo/redo stale-id filter. Writing it caught a real interaction bug before commit: the onChanged hitTest would select and the onEnded toggle deselect - the tap verdict now belongs to onEnded alone. XCODE_PENDING the visual pass"
+  },
+  {
+   "id": "G08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the RC3 C13 residue closed in two halves: the PIXEL MATH is AnnotationRenderPlan (new, WorkCamGeometry) - the (u,v) rows become exact pixel primitives (shaft+arrowhead lines, normalized bboxes, font-scaled text/badges, polyline expansion) - Windows-verified 7/7 (an Equatable trap caught: the tuple associated values needed the hand-written ==, the same pattern Annotation carries); the UIKit half is DerivativeImageRenderer (new, app target) consuming the plan over a COPY (Derivatives/<shard>/<digest>-annot-<rev>.jpg, quality 0.92, the original never a write parameter) wired into save() - a render failure never reverts the annotation save. XCODE_PENDING the composite run"
+  },
+  {
+   "id": "L13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the RC3 D12 residue closed: the v11 brand_settings KV in lockstep (package twin + app LocalDatabase + the Python mirror 9/9 at version 11); SQLiteBrandSettingsRepository (new, mounted 55/55); the composer consumes the branding (Prepared-by header row + the report-number prefix; the unconfigured case is the exact legacy layout - pinned); BrandingSettingsView in Setup (the REAL v11 writes, the honest nil-repository refusal); ReportHomeView feeds the rows from the real KV; the real engine pins the replace-not-append semantics + the absent-key NULL + the sorted listing (RealSQLiteStoreTests #19; the 37-test group green)"
+  },
+  {
+   "id": "M15",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the RC3 F07 residue closed at the source: OnboardingView (new, mounted) - three honest panels (the evidence-grade camera, the camera+location permissions with their exact F08 scopes, the originals-never-modified red line) gated by the @AppStorage onboarding gate; AppShell routes through it before the tabs; the panels trigger NO permission prompts (the system surfaces them at first use). XCODE_PENDING the visual pass"
+  }
+ ]
+}

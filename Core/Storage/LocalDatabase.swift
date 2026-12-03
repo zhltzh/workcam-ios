@@ -264,6 +264,17 @@ final class LocalDatabase {
             created_at    REAL NOT NULL
         );
         """,
+        // v11 (ULTIMATE-OFFENSIVE-01 L13): the branding settings
+        // KV (company name / report-number prefix / logo digest
+        // reference). The package twin and the Python mirror
+        // carry the same rung.
+        """
+        CREATE TABLE IF NOT EXISTS brand_settings (
+            key        TEXT PRIMARY KEY,
+            value      TEXT NOT NULL,
+            updated_at REAL NOT NULL
+        );
+        """,
     ]
 
     init(path: URL) throws {
