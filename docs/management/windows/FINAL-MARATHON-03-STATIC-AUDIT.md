@@ -42,9 +42,12 @@ After the fix: 55/55 PARSE CLEAN.
 | `@Sendable` closure contracts | CameraController callbacks, PhotoByteUploader tokenLoader | healthy: cross-thread boundaries carry explicit `@Sendable` |
 
 No `nonisolated(unsafe)`, no unannotated global mutable state found in
-the app side. The remaining Swift-6-strict-concurrency warnings live in
-the package test scaffolding (ScriptedTransport/FailingOnce mutable
-storage), documented since TM-04 and outside this audit's blast radius.
+the app side. The Swift-6-strict-concurrency warnings split two ways:
+the app layer is clean; the PACKAGE sources still carry
+`StoreAdapter.swift` NSLock-in-async-context warnings (123/129/141)
+plus the known test-scaffolding mutable storage (ScriptedTransport /
+FailingOnce) — all warnings today (language mode 5), all queued for
+the cleanup pass; none span an `await` while held.
 
 ## 3. Apple API import distribution (architecture boundary check)
 

@@ -169,11 +169,18 @@ final class AVPhotoProvider: NSObject, PhotoProvider,
     }
 }
 
-// MARK: - the burst queue with dedup (C10)
+// MARK: - the burst queue with dedup (C10) and backpressure (E08)
 
 /// Serializes capture requests so burst shots each keep their OWN
 /// frozen context; duplicate photo-ids cannot enter (the C07
 /// identity rule enforced client-side too).
+///
+/// E08 backpressure: `maxPending` caps the un-processed queue. When
+/// the save path is slower than the shutter, the next tap is
+/// REFUSED (completion(false)) - the UI shows a brief busy state -
+/// instead of accumulating frozen contexts without bound. A refusal
+/// NEVER drops an already-captured shot; it only declines to START
+/// one more.
 @MainActor
 final class CaptureRequestQueue {
     private var pending: [CaptureRequest] = []
@@ -182,21 +189,34 @@ final class CaptureRequestQueue {
     private let onSave: @MainActor (CapturedPhoto,
                                     CaptureRequest) -> Void
     private var draining = false
+    /// E08: the un-captured request cap. 5 covers the fastest burst
+    /// a single thumb can produce; the save transaction (sign +
+    /// single SQLite commit) drains one per completion.
+    private let maxPending: Int
 
     init(provider: PhotoProvider,
+         maxPending: Int = 5,
          onSave: @escaping @MainActor (CapturedPhoto,
-                                       CaptureRequest) -> Void) {
+                                    CaptureRequest) -> Void) {
+        precondition(maxPending > 0, "maxPending must be positive")
         self.provider = provider
+        self.maxPending = maxPending
         self.onSave = onSave
     }
 
     /// Enqueue ONE shot. Duplicate ids (a double-tap racing the
     /// same id) are refused - the second tap gets its own id from
     /// the caller in practice; this guard is the safety net.
+    /// E08: a FULL queue is refused the same way - busy, not
+    /// bloated.
     func enqueue(_ request: CaptureRequest,
                  completion: ((Bool) -> Void)? = nil) {
         guard !activeIDs.contains(request.id) else {
             completion?(false)
+            return
+        }
+        guard pending.count < maxPending else {
+            completion?(false)      // E08: the honest busy refusal
             return
         }
         activeIDs.insert(request.id)

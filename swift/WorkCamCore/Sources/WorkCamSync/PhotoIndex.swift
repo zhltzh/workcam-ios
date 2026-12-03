@@ -106,11 +106,16 @@ public final class PhotoAssetCache: @unchecked Sendable {
         while currentBytes > byteBudget {
             guard let (key, _) = store.min(by: {
                 $0.value.lastUsed < $1.value.lastUsed }) else {
-                return     // single oversized item: kept, caller
-            }             // sized the budget - named at init
+                return     // unreachable while store is non-empty:
+            }             // stated for clarity only
             let old = store.removeValue(forKey: key)!
             currentBytes -= old.asset.byteCount
         }
+        // FM-03 E06 note: an asset LARGER than the whole budget is
+        // inserted then immediately evicted by this loop - the cache
+        // NEVER holds an entry that busts the budget, and the next
+        // get() honestly misses (the caller owns the source of
+        // truth; the cache only ever declines to cache).
     }
 }
 

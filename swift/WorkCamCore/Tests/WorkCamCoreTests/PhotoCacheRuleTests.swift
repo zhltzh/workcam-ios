@@ -58,6 +58,63 @@ final class PhotoCacheRuleTests: XCTestCase {
             originalish != kind
         })
     }
+
+    // FM-03 E06: the oversized-item policy is a CONTRACT, not an
+    // accident - an asset bigger than the whole budget can never be
+    // HELD: it is inserted, immediately evicted, and the next get()
+    // honestly misses. The cache never busts the budget, not even
+    // transiently observable via its counters.
+    func test_oversized_item_is_never_held() {
+        let cache = PhotoAssetCache(byteBudget: 100)
+        // 200 bytes > the 100-byte budget: refused by eviction
+        cache.insert(CachedPhotoAsset(
+            photoID: "huge", kind: .reportPreview,
+            data: Data(repeating: 7, count: 200)))
+        XCTAssertEqual(cache.entryCount, 0)
+        XCTAssertEqual(cache.currentByteCount, 0)
+        XCTAssertNil(
+            cache.get(CacheKey(photoID: "huge", kind: .reportPreview)))
+        // normal items below the budget flow as usual
+        cache.insert(CachedPhotoAsset(
+            photoID: "small", kind: .thumbnail,
+            data: Data(repeating: 1, count: 40)))
+        XCTAssertEqual(cache.entryCount, 1)
+        XCTAssertEqual(cache.currentByteCount, 40)
+        cache.insert(CachedPhotoAsset(
+            photoID: "small2", kind: .thumbnail,
+            data: Data(repeating: 2, count: 40)))
+        XCTAssertEqual(cache.currentByteCount, 80)
+        XCTAssertNotNil(
+            cache.get(CacheKey(photoID: "small", kind: .thumbnail)))
+    }
+
+    // FM-03 E05/E06: at scale the budget is an invariant, not an
+    // aspiration - 2000 inserts into a 10-entry budget leave exactly
+    // the 10 most-recently-used, never a byte over.
+    func test_lru_budget_holds_at_scale() {
+        let cache = PhotoAssetCache(byteBudget: 1000)
+        for i in 0..<2000 {
+            cache.insert(CachedPhotoAsset(
+                photoID: "ph-\(i)", kind: .thumbnail,
+                data: Data(repeating: UInt8(i % 251), count: 100)))
+            // the invariant after EVERY insert
+            XCTAssertLessThanOrEqual(cache.entryCount, 10)
+            XCTAssertLessThanOrEqual(cache.currentByteCount, 1000)
+        }
+        XCTAssertEqual(cache.entryCount, 10)
+        XCTAssertEqual(cache.currentByteCount, 1000)
+        // the survivors are exactly the last 10 by LRU order
+        for i in 1990..<2000 {
+            XCTAssertNotNil(
+                cache.get(CacheKey(photoID: "ph-\(i)", kind: .thumbnail)),
+                "ph-\(i) should have survived")
+        }
+        for i in 0..<1990 {
+            XCTAssertNil(
+                cache.get(CacheKey(photoID: "ph-\(i)", kind: .thumbnail)),
+                "ph-\(i) should have been evicted")
+        }
+    }
 }
 
 extension CachedPhotoAsset.Kind: CaseIterable {
