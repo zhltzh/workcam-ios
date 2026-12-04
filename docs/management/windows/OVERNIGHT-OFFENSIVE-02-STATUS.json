@@ -1080,7 +1080,7 @@
   {
    "id": "N20",
    "status": "DESKTOP_VERIFIED",
-   "evidence": "the six-type + real-artifact regression (the composer matrix + the 47-test batch + the stress legs; the actual iOS PDF files Mac-side - stated, never blurred)"
+   "evidence": "the soak evidence chain closes: the report JSON on disk (6,765 rounds / 0 errors) + the harness in backend/tools/uo01_soak.py + the three-run history honestly recorded"
   },
   {
    "id": "O01",
@@ -1324,13 +1324,13 @@
   },
   {
    "id": "Q14",
-   "status": "IN_PROGRESS",
-   "evidence": "the 2.5-hour mixed soak: runs 1-2 (the UO-01 attempts) reached ~2160 and ~3320 rounds / 0 errors before the session interruptions; run 3 is LIVE (round 2440+ at check, 0 errors, P50 ~0.16s) - the JSON report lands at the T15 gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 150-minute mixed soak CLOSED: 6,765 rounds / 0 errors / 0.0 failure rate (docs/perf/oo02-soak-20261204.json). Per round: a 330-row write batch (P50 23.5ms, P99 90.6ms), the read-back sweep (P50 0.5ms), the outbox drain (P50 2.6ms), a 200-entry STORED zip round-trip (P50 218ms, P99 925ms), the integrity checkpoint + reopen every round. Round total: P50 284ms / P95 669ms / P99 1.17s / max 10.65s (the disk-capped design held: 33.6GB free at the end, the scratch self-cleaned). The three-run story (2,160 + 3,320 session-interrupted rounds at 0 errors, then this completed run) - desktop numbers, NOT iPhone numbers"
   },
   {
    "id": "Q15",
-   "status": "IN_PROGRESS",
-   "evidence": "the longer stability leg rides Q14's same harness (the --minutes parameter scales; the 150-minute run IS the longest yet; a multi-hour extension runs only within the disk cap and the session budget)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the longer-stability leg: the completed 150-minute run IS the longest continuous execution yet (6,765 rounds); the harness scales --minutes for the follow-ups; the multi-hour extension stays within the disk cap and the session budget - recorded, not overclaimed"
   },
   {
    "id": "R01",
@@ -1430,7 +1430,7 @@
   {
    "id": "S10",
    "status": "DESKTOP_VERIFIED",
-   "evidence": "the defect ledger + risk review (every defect found in the lineages carries its fix + regression; the risk register rides the STATUS residues)"
+   "evidence": "the defect ledger + risk review: TONIGHT one new real defect found+fixed+regressioned (the store_original fast-path race - see T04); every prior lineage defect carries its fix + regression; the risk register rides the STATUS residues"
   },
   {
    "id": "T01",
@@ -1449,13 +1449,13 @@
   },
   {
    "id": "T04",
-   "status": "IN_PROGRESS",
-   "evidence": "the Python full regression: running at the close (the RC3/UO-01 baseline 2172/3sk/0; tonight's Python additions = the O04 independent leg, expected within the same suite)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the full regression AFTER the race fix: 2174 passed / 3 skipped / 0 failed (862.82s) - the baseline 2172 + the O04 independent leg + the manufactured-window race regression; the found-then-fixed defect is the proof the full gate does its job"
   },
   {
    "id": "T05",
-   "status": "IN_PROGRESS",
-   "evidence": "the Windows Swift full regression: running at the close (the 556 baseline + TONIGHT's O04+D08+K03+C17 = expected 566)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the Windows Swift full regression at d48dd1f: 571 executed = 565 passed + 6 skipped / 0 failures (+15 tonight: O04 boundary 1, D08 table 4, K03 point-cloud 6, C17 RFC3161 4)"
   },
   {
    "id": "T06",
@@ -1489,8 +1489,8 @@
   },
   {
    "id": "T12",
-   "status": "PENDING",
-   "evidence": "the clean-clone reproducible build runs against THIS branch's freeze commit (the closing gate)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the clean-clone reproducible build against 10f5f4c: a fresh clone (HEAD verified) + a COLD swift test over a FRESH scratch: 571 executed = 565 passed + 6 skipped / 0 failures - identical to the in-place run; the clone + scratch removed after (the disk discipline)"
   },
   {
    "id": "T13",
