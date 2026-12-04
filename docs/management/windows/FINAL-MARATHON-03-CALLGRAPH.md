@@ -1,5 +1,16 @@
 # FINAL-MARATHON-03 — J15: the formal product call graph + the five engineering-scenario acceptance matrix
 
+> **UO-01 AMENDMENT (2026-12-04)**: the graph below gains these
+> edges this round - OnboardingView before the tabs (M15);
+> AnnotationEditorView's selection mode + the derivative render
+> (G01/G08: save() -> DerivativeImageRenderer -> the plan);
+> SetupHomeView -> BrandingSettingsView -> the v11 KV ->
+> ReportHomeView's composer inputs (L13); MeasurementView ->
+> CalibrationToolView -> the per-mode CSV (H19); PhotoManagement
+> -> OCRConfirmSheet's Recognize section -> NameplateFlow ->
+> the confirmation (J03). The five scenarios' verdicts below
+> hold at the UO-01 freeze with the suite at 540/534/6/0.
+
 Branch `dev/windows-final-marathon-03` @ `e8beb01`. This is the
 closing deliverable of the J queue: the formal entry-to-persistence
 call graph (every major surface), and the five engineering

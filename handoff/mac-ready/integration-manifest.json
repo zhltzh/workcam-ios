@@ -1,9 +1,9 @@
 {
  "manifest_version": "mac-ready/1.0",
  "candidate": {
-   "branch": "dev/windows-final-marathon-03",
-   "sha": "77480b9 (FM-03; the base is the RC2 freeze 9c53374 + tag WINDOWS-TECHNICAL-BREAKTHROUGH-RC2)",
-   "status": "FINAL-MARATHON-03: WorkCamCore 486/0 on the Windows Swift 6.4.3 toolchain, the K01 full Python re-run 2172 passed/3 skipped/0 failed; the matrix reconciled to 56 DV / 67 SI / 69 NS (A04); the annotation editor writes REAL (18), the six reports bind REAL data (19), the three depth detectors landed (20), the 10k-photo perf floor is set (21), the English launch copy is drafted REVIEW_REQUIRED (22)"
+   "branch": "dev/windows-ultimate-offensive-01",
+   "sha": "the UO-01 freeze (this branch's closing commit; the base is the FM-03 freeze 2cae444 + tag WINDOWS-FINAL-MARATHON-RC3)",
+   "status": "ULTIMATE-OFFENSIVE-01: the four RC3 product gaps closed (multi-select G01, the pixel render G08, the branding KV L13, the onboarding M15) + the three-mode calibration tool H19 + the nameplate flow J03; the PM-02 matrix reconciled to 4 honest NS; the suite 540 executed = 534+6/0; the 120-minute disk-capped soak ran green; see ULTIMATE-OFFENSIVE-01-STATUS.json for the 240-item ledger"
   },
  "components": [
   {
@@ -348,6 +348,56 @@
     "verify_status": "REVIEW_REQUIRED drafts, code-consistency checked: camera/location permissions only, zero third-party deps, SE key non-extraction, local-by-default",
     "integration": "the listing carries the name/subtitle/keywords/privacy declaration + the screenshot plan; nothing submits while the developer account is pending",
     "known_limits": "no pricing decisions; no submission; App Review wording is Mac's call",
+    "mac_needed": true,
+    "device_needed": false
+   },
+   {
+    "id": "23-annotation-tools-uo01",
+    "name": "Multi-object selection + the derivative pixel render (UO-01)",
+    "paths": [
+     "Features/Annotations/AnnotationEditorView.swift",
+     "swift/WorkCamCore/Sources/WorkCamGeometry/AnnotationRenderPlan.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/AnnotationRenderPlanTests.swift",
+     "Features/Annotations/DerivativeImageRenderer.swift"
+    ],
+    "dependency": "the v8/v9 annotation store (component 18)",
+    "verify_status": "the PIXEL MATH Windows-verified 7/7 (the (u,v)->px plan: shaft+arrowhead, normalized bboxes, font-scaled text/badges, polyline expansion); the UIKit composite + the selection gestures are XCODE_PENDING the Mac run",
+    "integration": "save() renders the derivative (Derivatives/<shard>/<digest>-annot-<rev>.jpg) - a render failure NEVER reverts the save; the selection mode: tap toggles the topmost bbox, drag moves the set with ONE undo snapshot per gesture",
+    "known_limits": "the derivative is a presentation copy - the original bytes/digest/signature are never write parameters; rotate/scale-per-object remains the residue",
+    "mac_needed": true,
+    "device_needed": false
+   },
+   {
+    "id": "24-branding-calibration-ocr-uo01",
+    "name": "The v11 branding KV + the three-mode calibration tool + the nameplate flow (UO-01)",
+    "paths": [
+     "Core/Storage/SQLiteBrandSettingsRepository.swift",
+     "swift/WorkCamCore/Sources/WorkCamSync/LocalStoreContract.swift",
+     "swift/WorkCamCore/Sources/WorkCamGeometry/MeasurementCalibration.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/MeasurementCalibrationTests.swift",
+     "Features/Measurement/CalibrationToolView.swift",
+     "swift/WorkCamCore/Sources/WorkCamGeometry/NameplateFlow.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/NameplateFlowTests.swift",
+     "Features/OCR/OCRConfirm.swift"
+    ],
+    "dependency": "the v11 schema rung (three twins in lockstep; the mirror at version 11)",
+    "verify_status": "DESKTOP_VERIFIED on Windows: the branding KV on the real engine (replace-not-append, absent-key NULL, sorted listing; the composer's Prepared-by/prefix with the unconfigured case pinned); the calibration model 8/8 (three independent modes, median-relative RMSE gates, the robust median factor, degenerate legs refused); the nameplate flow 4/4 (the closed-vocabulary mapping with provenance on every row); the 540-test suite green",
+    "integration": "BrandingSettingsView in Setup writes the REAL v11 rows; ReportHomeView feeds the composer; the calibration tool exports the B19 CSV but NEVER auto-applies a factor; OCRConfirmSheet's Parse runs the verified flow - Confirm stays the only path into the searchable store",
+    "known_limits": "no accuracy claims from synthetic calibration; the Vision recognition candidates inject through the same channel (XCODE_PENDING the device leg); nothing auto-applies",
+    "mac_needed": true,
+    "device_needed": true
+   },
+   {
+    "id": "25-onboarding-uo01",
+    "name": "The first-launch onboarding (the F07 residue)",
+    "paths": [
+     "Features/Setup/OnboardingView.swift",
+     "App/AppShell.swift"
+    ],
+    "dependency": "none",
+    "verify_status": "SOURCE_IMPLEMENTED: three honest panels behind the @AppStorage gate; the permission scopes stated match the F08 policy verbatim (camera + location ONLY)",
+    "integration": "AppShell routes through it before the tabs; the panels trigger NO permission prompts (the system surfaces them at first use)",
+    "known_limits": "the visual pass is XCODE_PENDING; a reinstall resets the gate (the honest fresh-start)",
     "mac_needed": true,
     "device_needed": false
    }
