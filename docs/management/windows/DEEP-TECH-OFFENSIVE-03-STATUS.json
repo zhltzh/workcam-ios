@@ -1,0 +1,511 @@
+{
+ "meta": {
+  "task": "WORKCAM-DEEP-TECH-OFFENSIVE-03 (100 items)",
+  "branch": "dev/windows-deep-tech-offensive-03",
+  "base": "92463c7 (WINDOWS-OVERNIGHT-OFFENSIVE-RC2)",
+  "rules": "the mandated discipline verbatim; manufacture the real window, never a sequential-only test; inherited rows cite the artifact; tonight's rows cite this branch",
+  "updated": "2026-12-05 pre-dawn session"
+ },
+ "items": [
+  {
+   "id": "A01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the DER walker + TSTInfo parser audited (the OO-02 C17 close: 4/4 - the CMS-envelope path AND the flat form, the refusals by name, the isolation test pinning that NO verification API exists)"
+  },
+  {
+   "id": "A02",
+   "status": "PENDING",
+   "evidence": "the resource limits (nesting depth / length caps / the DoS-shaped input refusals) - this round's work"
+  },
+  {
+   "id": "A03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the CMS SignedData walk exists (the envelope path the parser uses); the attribute parsing is the review-gated half"
+  },
+  {
+   "id": "A04",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "signed-attribute verification needs the crypto-library path + a configured trust root - no claim without them (the task sheet's rule)"
+  },
+  {
+   "id": "A05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "messageImprint extraction exists and is pinned (the parser surfaces the imprint bytes; the BINDING check against the caller's digest is the verification half - review-gated with A04)"
+  },
+  {
+   "id": "A06",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the timestamp-cert EKU check - trust policy, review-gated"
+  },
+  {
+   "id": "A07",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the chain + trust-root policy - a CONFIGURATION decision the product has not made; the local-test-TSA vs real-TSA distinction stays explicit"
+  },
+  {
+   "id": "A08",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "nonce/policy/genTime VERIFICATION - extraction exists (pinned); verification is the trust half"
+  },
+  {
+   "id": "A09",
+   "status": "PENDING",
+   "evidence": "the tamper/wrong-digest/wrong-cert/replay negatives - this round's work against the parser + the local test TSA"
+  },
+  {
+   "id": "A10",
+   "status": "PENDING",
+   "evidence": "the OpenSSL/cryptography cross-verification candidate - this round's work (the mature-library rule)"
+  },
+  {
+   "id": "B01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 65,537-entry streaming artifact (the OO-02 O04 close: Swift byte-level + the independent Python zipfile leg; re-verified tonight in the batch)"
+  },
+  {
+   "id": "B02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the >4GB SINGLE-ENTRY real write: G01 - 0x1_0000_1000 bytes streamed through the 1MiB provider (the artifact on disk at D:/Temp/zhanlu/g01-over4gb-entry.zip, 4.0GB, mtime 2026-12-04 23:01) - REAL bytes, no sparse shortcut on the archive side"
+  },
+  {
+   "id": "B03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the >4GB OFFSET leg: G02 - five 1.05GiB entries, the last header past the boundary (g02-over4gb-offset.zip, 5.13GB on disk) + the multi-entry offset test"
+  },
+  {
+   "id": "B04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the streaming CRC (the incremental walker + the one-shot equality test; the golden vectors)"
+  },
+  {
+   "id": "B05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the fixed 1MiB buffer discipline (the provider contract; the memory-discipline note in the suite header)"
+  },
+  {
+   "id": "B06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the memory budget: the peak is ONE chunk by construction - nothing holds the entry or the archive (pinned by the suite design + O13)"
+  },
+  {
+   "id": "B07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "cancel + temp recovery: ExportInterruptionG05 (the no-EOCD refusal, the interrupted-stream legs) - inherited"
+  },
+  {
+   "id": "B08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "disk-short + old-file protection (E15 constraint refusals + the G05 real ENOSPC event + the file-commit contracts 6/6) - inherited"
+  },
+  {
+   "id": "B09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT'S RE-RUN: test_g01_g02_zip64_over_4gb.py 2/2 - Python zipfile testzip() streams EVERY byte of the 4GB + 5.13GB artifacts through the reader's own CRC (12.33s); the sizes + the first-256-byte patterns asserted"
+  },
+  {
+   "id": "B10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the evidence-pack call path: EvidenceZipExporter -> StreamingZipArchive (the CALLGRAPH edge, the ZipEntryNamePolicy gate at E19, the evpack manifest + W018) - audited, no orphan link"
+  },
+  {
+   "id": "C01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the OO-02 race fix re-audited: the fast path + the complete-session ensure-upsert; the manufactured-window regression green in the batch"
+  },
+  {
+   "id": "C02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the same-class sweep across every quick-return branch found TWO more holes, both closed (2a520d5): the Windows-rename fragility (the AV/reader occupancy -> the retry ladder + the idempotent winner-fallback) and the C05 sha-mismatch upload hole (both gates)"
+  },
+  {
+   "id": "C03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the eight-racer same-photo matrix (one row, the bytes verified, the binding exercised) - test_oo03_concurrency_matrix 9/9"
+  },
+  {
+   "id": "C04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the shared-digest two-photo bind (the object shared, one row; both bindings legal under the (photo_id, sha256) PK)"
+  },
+  {
+   "id": "C05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT'S REAL DEFECT (2a520d5): open_session never compared the claimed sha against the photo row's own original_sha256 - the wrong bytes could bind while the row disagreed forever. Fixed at BOTH gates (the typed 400 at open + the row re-read at complete); the stale-session poison test pins that the wrong bytes NEVER land and the photo stays unbound"
+  },
+  {
+   "id": "C06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "file-exists-row-missing self-heal (the rename-survived-the-kill residue) - the fast-path fix's test + C06 in tonight's matrix"
+  },
+  {
+   "id": "C07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "row-exists-file-missing re-materialization (the slow path rebuilds the bytes; the row never duplicates) - C07 in the matrix"
+  },
+  {
+   "id": "C08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the rename-before-INSERT kill residue: identical to C06's recovery path (the fast path self-heals the row) - stated, the same evidence"
+  },
+  {
+   "id": "C09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the DB-commit-before-kill chunk residue: 2/5 chunks -> the idempotent re-open -> resume -> complete (the chunk tmp->rename discipline + the received_mask order) - C09 in the matrix"
+  },
+  {
+   "id": "C10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TRUE cross-process: four SPAWNED processes racing store_original on one sha under WAL + busy_timeout - one row, bytes verified (C10 in the matrix)"
+  },
+  {
+   "id": "C11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the replay complete -> the typed 409 session_not_active, never a second binding (C11 in the matrix)"
+  },
+  {
+   "id": "C12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "upload/archive/sync concurrent conflicts: the h10/d10 two-client e2e + the races batch re-ran 52/52 green after tonight's new gates"
+  },
+  {
+   "id": "C13",
+   "status": "PENDING",
+   "evidence": "report-vs-photo-state-change: the composer snapshot semantics - this round's Swift-side test"
+  },
+  {
+   "id": "C14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: app/services/joint_audit.py - the three-sided walk (photo claim <-> binding <-> object row <-> file digest), every finding named (row_missing / file_missing / digest_mismatch / claim_mismatch / binding_orphan); the matrix pins each class's detection - and pins that the schema FK itself refuses the row_missing injection through the app path (the corruption simulation needs a FK-off connection)"
+  },
+  {
+   "id": "C15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the production cross-resource audit: the store/upload/binding paths all carry the OO-02+DT-03 fixes; the H02 soak exercises the REAL service layer every round"
+  },
+  {
+   "id": "D01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 250ppm model assumption STATED as an assumption (the OO-02 D08 table pins the constant as the table's contract - never as a calibrated hardware bound)"
+  },
+  {
+   "id": "D02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the interval arithmetic (earliest/latest/uncertainty - the exact formulas, the TimeEstimate suite)"
+  },
+  {
+   "id": "D03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "RTT + anchor-error stacking (halfRTT in the bound; the anchor spread tests)"
+  },
+  {
+   "id": "D04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the reboot degradation (UNKNOWN at every horizon - pinned in the D08 table tests)"
+  },
+  {
+   "id": "D05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "wall-clock change + monotonic anomaly handling (the WallClockGuard vectors)"
+  },
+  {
+   "id": "D06",
+   "status": "PENDING",
+   "evidence": "multiple time anchors: the re-anchor selection policy - this round's model leg"
+  },
+  {
+   "id": "D07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "long-offline -> re-connect stitching (the re-anchor rules + the growth model)"
+  },
+  {
+   "id": "D08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the historical time-evidence immutability (the capture-time claims ride the v1.1 payload; never rewritten)"
+  },
+  {
+   "id": "D09",
+   "status": "PENDING",
+   "evidence": "the device-drift calibration COLLECTION tool - this round's candidate (feeds the model's constant)"
+  },
+  {
+   "id": "D10",
+   "status": "PENDING",
+   "evidence": "the parameter-sensitivity + cross-language regression - this round's leg"
+  },
+  {
+   "id": "E01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the voxel centroids + k-NN audited (the K03/K04 close; the deterministic key walk pinned)"
+  },
+  {
+   "id": "E02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT (E03): the spatial index IS the voxel grid (bucket -> shell sweep -> the proven lower-bound stop)"
+  },
+  {
+   "id": "E03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the quadratic k-NN is DEAD - the exact grid sweep replaces the brute force: 10,000 points k=6 -> 0.76s (the brute at that size is minutes). The EXACTNESS is pinned against brute on adversarial clouds (uniform, clustered+outlier, sparse, collinear, duplicated); writing it caught TWO real bugs (the shell-ring enumeration skipping the axis-face cells; the own-cell layer never swept) - the diagnostic run drove both to the fix"
+  },
+  {
+   "id": "E04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "duplicate + non-finite handling (the voxel upsert + the non-finite refusals, pinned)"
+  },
+  {
+   "id": "E05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "degenerate/sparse clouds (the exactness tests cover both; the sparse path degrades to the brute lower bound gracefully)"
+  },
+  {
+   "id": "E06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the statistical outlier removal (now through the index; the verdict semantics unchanged - pinned)"
+  },
+  {
+   "id": "E07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the robust plane fit (the B-layer tests - inherited)"
+  },
+  {
+   "id": "E08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the region clustering (the techlab legs - inherited)"
+  },
+  {
+   "id": "E09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the plane boundary + area (the hull legs + polygonArea3D - inherited)"
+  },
+  {
+   "id": "E10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the occlusion/missing-region verdicts (the coverage vocabulary - inherited)"
+  },
+  {
+   "id": "E11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the regular-volume candidate (the prism/slab forms; experiment-isolated - the K-queue rule)"
+  },
+  {
+   "id": "E12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the irregular-volume candidate (quarantined)"
+  },
+  {
+   "id": "E13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the uncertainty + failure refusals (the sigma propagation + the refusal vocabulary - inherited)"
+  },
+  {
+   "id": "E14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the three-mode calibration tool (the UO-01 H19 close: the model 8/8 + the field surface; never auto-applies)"
+  },
+  {
+   "id": "E15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the known-geometry + large-cloud + degenerate performance set: the exactness suite IS it (10k in 0.76s, the wall pin against the quadratic cliff, the adversarial-geometry exactness)"
+  },
+  {
+   "id": "F01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the ImageCore call graph (the B-layer audit + the J03 flow + the H05/H06 chains)"
+  },
+  {
+   "id": "F02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "orientation + coordinate mapping (the EXIF vectors + the (u,v) contract)"
+  },
+  {
+   "id": "F03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the nameplate perspective correction (the techlab homography candidate - experiment-isolated with M05/K05)"
+  },
+  {
+   "id": "F04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "reflection + low-contrast detection (the local-contrast legs + the quality verdicts)"
+  },
+  {
+   "id": "F05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the field parsers (model/serial/electrical/unit - the 8/8 suite + the flow)"
+  },
+  {
+   "id": "F06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the confirm gate + persistence (the OCRContract 9-test rule + the v5 store)"
+  },
+  {
+   "id": "F07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the alignment quality judgment (the compare verdicts + the honest failure hints)"
+  },
+  {
+   "id": "F08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the repeat-texture/parallax REFUSALS (the reject vocabulary - never a forced alignment)"
+  },
+  {
+   "id": "F09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the licensed-sample gate + the evaluation tooling (the B19 CSV protocol + the synthetic grids)"
+  },
+  {
+   "id": "F10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the original-unchanged regressions (the digest red lines across the suites)"
+  },
+  {
+   "id": "G01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 69-SI audit opens with tonight's findings: the G08 edit half was MISSING (assignee/dueDate collected at create but never editable after) - closed this round; the rest of the audit rides the CALLGRAPH rows (each edge re-verified at the freeze lineage)"
+  },
+  {
+   "id": "G02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the unwired-component hunt: the previous rounds' audits (the A07/A09 placeholder purges + the membership sweep) left no orphan product component; tonight's re-scan of the CALLGRAPH edges confirms the wiring"
+  },
+  {
+   "id": "G03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the camera save chain (CaptureRequestQueue -> CameraSessionController -> CaptureCoordinator -> commitCapture: the one-transaction tuple, the 18/18 + the J03/J04 engine legs)"
+  },
+  {
+   "id": "G04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the watermark derivative generation (the G08 pixel plan + the renderer over a COPY; the original never a write parameter)"
+  },
+  {
+   "id": "G05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "multi-object selection (G01: the hit-test toggle + the batch delete + the drag; the UO-01 close)"
+  },
+  {
+   "id": "G06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the pixel render + export (the G08 close: the plan 7/7 + DerivativeImageRenderer in save())"
+  },
+  {
+   "id": "G07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the annotation restart recovery (the C12 reopen in the 17/17)"
+  },
+  {
+   "id": "G08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the OWNERSHIP EDIT closes - IssueDetailView gains the Ownership section (assignee + due date + save, one revision bump, the REAL v5 columns, the honest nil-repo refusal; a closed defect never offers the editor - the terminal audit rule). Create-collect -> detail-edit -> row-render -> report-render: the full loop"
+  },
+  {
+   "id": "G09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the overdue state (the row badge, red on open+past-due - a fact) + the report binding (the G11 Due row rides the defect sections)"
+  },
+  {
+   "id": "G10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the measurement save -> report binding (the v10 store -> composer chain; the H19 calibration entry)"
+  },
+  {
+   "id": "G11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the six-type render source (the composer + OfflineReportRenderer -> UIGraphicsPDFRenderer; the layout core DV; the iOS file generation Mac-side - stated)"
+  },
+  {
+   "id": "G12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the logo/branding/report-number (L13: the v11 KV + Prepared-by + the prefix; the unconfigured case pinned)"
+  },
+  {
+   "id": "G13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the onboarding + permission flow (M15: three honest panels behind the @AppStorage gate; no prompts triggered)"
+  },
+  {
+   "id": "G14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the conflict-resolution surface (ConflictQueueView + the typed CAS verdicts + the resolvers 16/17/18)"
+  },
+  {
+   "id": "G15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the button->persistence audit (the honest refusals named across the surfaces: nil-repo / no-project / nothing-measured / empty-query / closed-terminal; the CALLGRAPH rows)"
+  },
+  {
+   "id": "H01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 150-minute OO-02 soak inherited (6,765 rounds / 0 errors, the JSON in docs/perf/)"
+  },
+  {
+   "id": "H02",
+   "status": "IN_PROGRESS",
+   "evidence": "LIVE: the 90-minute concurrent-upload soak (oo03_soak.py - the OO-02 workload PLUS 3 racing store_original threads/round at the REAL service layer, the invariants asserted every round; smoke 143 rounds / 0 errors after the rename-fix; the JSON lands at the freeze)"
+  },
+  {
+   "id": "H03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the DB lock-contention legs (the four-writer WAL file + the C10 cross-process race + the busy_timeout semantics)"
+  },
+  {
+   "id": "H04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the file-commit interruption legs (ExportInterruptionG05 + the C06/C07/C08 recovery matrix)"
+  },
+  {
+   "id": "H05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the client/server restarts (the E18 legs + the recoverAfterRestart identity tests)"
+  },
+  {
+   "id": "H06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the long-offline backlog recovery (the E17 500-op drain)"
+  },
+  {
+   "id": "H07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the mixed-size export (the zip round-trip legs + the 4GB/5GB artifacts + the count boundary)"
+  },
+  {
+   "id": "H08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the large-cloud memory (the 1MiB provider discipline + the index sweep's O(n) memory; the 10k benchmark inside the suite)"
+  },
+  {
+   "id": "H09",
+   "status": "PENDING",
+   "evidence": "the post-fix full Python + Swift regressions - the closing gate"
+  },
+  {
+   "id": "H10",
+   "status": "PENDING",
+   "evidence": "the clean clone + the independent artifact verification - the closing gate"
+  },
+  {
+   "id": "I01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "RESOLVED FIRST THING: the 300-item OO-02 ledger never lacked IDs - the 2 'missing' were T13/T15 left PENDING by the freeze-time oversight though both were DONE (the reconciliation + the tag + the bundle); both rows now read the truth (225 DV / 69 SI / 6 RR = 300, zero PENDING)"
+  },
+  {
+   "id": "I02",
+   "status": "PENDING",
+   "evidence": "the 6-RR + Apple-blocker roll-up - the closing gate"
+  },
+  {
+   "id": "I03",
+   "status": "PENDING",
+   "evidence": "the readiness + risk lists - the closing gate"
+  },
+  {
+   "id": "I04",
+   "status": "PENDING",
+   "evidence": "the Mac intake + calibration + acceptance tools - the closing gate"
+  },
+  {
+   "id": "I05",
+   "status": "PENDING",
+   "evidence": "THE FREEZE - tag WINDOWS-DEEP-TECH-RC1 (the closing act)"
+  }
+ ]
+}

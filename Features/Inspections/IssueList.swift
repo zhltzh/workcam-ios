@@ -210,6 +210,13 @@ struct IssueDetailView: View {
     @State private var photos: [PhotoRecord] = []
     @State private var linkRole = "before"
     @State private var linkPhotoID = ""
+    /// DT-03 G08: the ownership EDIT half - assignee + due date
+    /// stay editable while the defect is open (a closed defect's
+    /// audit trail is final, matching the state machine).
+    @State private var assignee = ""
+    @State private var hasDueDate = false
+    @State private var dueDate = Date()
+    @State private var ownershipSaved: String?
 
     private let roles = ["before", "progress", "after"]
 
@@ -245,6 +252,37 @@ struct IssueDetailView: View {
                     .frame(minHeight: 80)
                     .accessibilityIdentifier(
                         "issue_note_editor")
+            }
+            // DT-03 G08: the ownership editor - the close of the
+            // loop (create collected them; the detail EDITs them;
+            // the row + the report render them)
+            if issue.status != .closed {
+                Section("Ownership") {
+                    TextField("Assignee", text: $assignee)
+                        .accessibilityIdentifier(
+                            "issue_assignee_field")
+                    Toggle("Has due date", isOn: $hasDueDate)
+                        .accessibilityIdentifier(
+                            "issue_has_due_toggle")
+                    if hasDueDate {
+                        DatePicker("Due", selection: $dueDate,
+                                   displayedComponents: .date)
+                            .accessibilityIdentifier(
+                                "issue_due_picker")
+                    }
+                    Button("Save Ownership") {
+                        saveOwnership()
+                    }
+                    .accessibilityIdentifier(
+                        "issue_ownership_save")
+                    if let ownershipSaved {
+                        Text(ownershipSaved)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier(
+                                "issue_ownership_result")
+                    }
+                }
             }
             Section("Remediation Photos (G12)") {
                 ForEach(links, id: \.self) { link in
@@ -344,6 +382,11 @@ struct IssueDetailView: View {
         .navigationTitle("Defect")
         .onAppear {
             note = issue.remediationNote
+            assignee = issue.assignee
+            if let d = issue.dueDate {
+                hasDueDate = true
+                dueDate = d
+            }
             reloadLinks()
         }
         .accessibilityIdentifier("issue_detail_screen")
@@ -401,6 +444,36 @@ struct IssueDetailView: View {
             reloadLinks()
         } catch {
             errorText = "Not unlinked: \(error)."
+        }
+    }
+
+    /// DT-03 G08: the ownership write-back - one revision bump,
+    /// the REAL v5 columns (assignee / due_date), the honest
+    /// nil-repository refusal. A closed defect never renders
+    /// the editor (terminal audit trail), so no guard needed
+    /// here beyond the repository check.
+    private func saveOwnership() {
+        guard let repo = assembly.issues else {
+            ownershipSaved = "The local database is " +
+                "unavailable - the ownership was NOT saved."
+            return
+        }
+        var updated = issue
+        updated.assignee = assignee.trimmingCharacters(
+            in: .whitespaces)
+        updated.dueDate = hasDueDate
+            ? IssueRow.dueFormatter.date(
+                  from: IssueRow.dueFormatter.string(from: dueDate))
+            : nil
+        updated.revision += 1
+        do {
+            try repo.save(updated)
+            ownershipSaved = "Saved. Revision is now "
+                + "\(updated.revision)."
+            onChanged?()
+        } catch {
+            ownershipSaved = "Not saved: \(error). Nothing " +
+                "was written."
         }
     }
 
