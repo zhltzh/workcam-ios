@@ -354,8 +354,8 @@
   },
   {
    "id": "E06",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "orphan-file detection: the digest-addressed store + the referenced-digest sweep exist at the sweep level (the CaptureRecovery input set); a dedicated scanner is the honest residue"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the named residue CLOSED (post-RC1, commit a8812e9): OrphanFileAudit (new, WorkCamSync, 5/5) - the classifier (orphans / dangling / malformed / the healthy count, the 64-lowercase-hex digest-name contract) + the SAFE QUARANTINE (REAL file moves in the tests: the manifest hand-undo record, idempotent, missing-source reported, NOTHING ever deleted - the task-sheet red line); the app surface: StorageAuditView in Setup (off-main scan, the MANUAL quarantine button, the nil-database honest refusal); ProductAssembly.storageAuditDigests() feeds it"
   },
   {
    "id": "E07",
@@ -489,8 +489,8 @@
   },
   {
    "id": "G04",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "the G01 move + the normalized coordinate mapping; scale/rotate per-object is the honest residue (XCODE_PENDING the gesture pass)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the per-object residue CLOSED (post-RC1, commit a6a5d0a): AnnotationTransforms (new, WorkCamGeometry, 8/8) - scale (factor clamped 0.2..5, result clamped [0,1], degenerate factors are no-ops never collapses), rotate (clockwise-on-screen in the (u,v) space, radius invariant pinned), the centroid anchor; the editor wires simultaneous pinch+rotate gestures in the selection mode (the pre-gesture-snapshot idempotency rule, ONE undo snapshot per gesture, inert in draw mode)"
   },
   {
    "id": "G05",
@@ -519,8 +519,8 @@
   },
   {
    "id": "G11",
-   "status": "SOURCE_IMPLEMENTED",
-   "evidence": "severity/owner/deadline fields (severity + title ride the schema; the owner/deadline columns are the honest residue - recorded, not claimed)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the ownership residue CLOSED (post-RC1, commit cc436e1): the columns existed since v5 and the editor collected them, but IssueRecord had NO fields so save() hard-coded \"\" and 0 (line 447) - the foreman's assignment evaporated between the form and the file. IssueRecord gains assignee + dueDate (the pre-G11 JSON decodes as honest defaults - pinned); save() binds the REAL values (nil date binds NULL); mapRow maps NULL-or-epoch-0 to nil; the composer renders Owner/Due WHEN SET, NEITHER when absent (pinned); DefectCreateView passes its collected values (3/3 + the composer groups 21/21)"
   },
   {
    "id": "G12",
@@ -1135,7 +1135,7 @@
   {
    "id": "P04",
    "status": "DESKTOP_VERIFIED",
-   "evidence": "the Windows Swift full regression: 540 executed = 534 passed + 6 skipped + 0 failures (+21 new tests: calibration 8, nameplate flow 4, pixel plan 7, branding 2)"
+   "evidence": "the Windows Swift full regression re-ran AFTER the post-RC1 batches: 556 executed = 550 passed + 6 skipped / 0 failures (+16 new tests: orphan 5, ownership 3, transforms 8) - the in-place run at a6a5d0a"
   },
   {
    "id": "P05",
@@ -1205,7 +1205,7 @@
   {
    "id": "N20",
    "status": "IN_PROGRESS",
-   "evidence": "the RC3 E20 residue, honestly stated: the first 120-minute run reached ~2160 rounds / 0 errors before the SESSION interrupted it (the console log retained; the JSON report never wrote) - the disk-capped design held throughout (G05 lesson as design: <40MB/round self-cleaning, 20GB stop line). The closing re-run (started 2026-12-04 morning) lands the formal report at docs/perf/uo01-soak-20261204.json; the P15 tag does not claim its numbers - they arrive in the follow-up commit"
+   "evidence": "the honest state, third run live: run 1 reached ~2160 rounds / 0 errors before the session interrupted it; run 2 reached round 3320 / 0 errors before the 11:24 session interruption (both console logs retained; both JSON reports never wrote - stated, not papered). The third run (150 minutes, started 22:00 tonight, the OVERNIGHT-OFFENSIVE-02 Q14 leg) carries the closing evidence; the disk-capped design held in every run (~0.15s/round P50, zero errors, the disk stable)"
   }
  ]
 }
