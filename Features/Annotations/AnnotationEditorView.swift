@@ -14,6 +14,7 @@
 
 import SwiftUI
 import WorkCamModels
+import WorkCamGeometry
 
 // MARK: - the editable annotation state (H02..H05)
 
@@ -112,6 +113,12 @@ struct AnnotationEditorView: View {
     /// the first move) so the move applies RELATIVE deltas.
     @State private var moveAnchor: (u: Double, v: Double)?
     @State private var preMoveSnapshot: [EditableAnnotation]?
+    /// G04: the pinch/rotate transform state - the same
+    /// pre-gesture-snapshot idempotency rule as the move (the
+    /// repeated gesture events recompute from the SNAPSHOT,
+    /// never compounding).
+    @State private var preTransformSnapshot: [EditableAnnotation]?
+    @State private var pinchAnchorSet = false
 
     private let colors = ["#FF3B30", "#FF9500", "#34C759",
                           "#007AFF", "#FFFFFF", "#000000"]
@@ -291,6 +298,13 @@ struct AnnotationEditorView: View {
                             commitDraft()
                         }
                     })
+            // G04: the pinch/rotate transforms - active only in
+            // the selection mode with a live selection (in draw
+            // mode they stay inert so the draw drag never races)
+            .simultaneousGesture(
+                selectionMode && !selectedIDs.isEmpty
+                    ? transformGestures
+                    : MagnificationGesture())   // the inert stub
         }
         .accessibilityIdentifier("annotation_canvas")
     }
@@ -471,7 +485,74 @@ struct AnnotationEditorView: View {
             selectedIDs.removeAll()
             moveAnchor = nil
             preMoveSnapshot = nil
+            preTransformSnapshot = nil
+            pinchAnchorSet = false
         }
+    }
+
+    // MARK: - UO-01 G04: the per-object scale/rotate (the math
+    // is WorkCamGeometry's AnnotationTransforms, 8/8 verified)
+
+    /// Apply the pinch factor to the selected set - from the
+    /// PRE-GESTURE snapshot (the G01 idempotency rule), around
+    /// the selection's centroid.
+    private func applyPinch(factor: CGFloat) {
+        guard !selectedIDs.isEmpty else { return }
+        if preTransformSnapshot == nil {
+            preTransformSnapshot = annotations
+        }
+        guard let before = preTransformSnapshot else { return }
+        annotations = before.map { ann in
+            guard selectedIDs.contains(ann.id) else { return ann }
+            var moved = ann
+            moved.points = AnnotationTransforms.scaled(
+                points: ann.points, factor: Double(factor),
+                anchor: AnnotationTransforms.centroid(
+                    of: ann.points))
+            return moved
+        }
+    }
+
+    /// Apply the rotation to the selected set - same snapshot
+    /// rule, same centroid anchor.
+    private func applyRotation(degrees: Angle) {
+        guard !selectedIDs.isEmpty else { return }
+        if preTransformSnapshot == nil {
+            preTransformSnapshot = annotations
+        }
+        guard let before = preTransformSnapshot else { return }
+        annotations = before.map { ann in
+            guard selectedIDs.contains(ann.id) else { return ann }
+            var moved = ann
+            moved.points = AnnotationTransforms.rotated(
+                points: ann.points, degrees: degrees.degrees,
+                anchor: AnnotationTransforms.centroid(
+                    of: ann.points))
+            return moved
+        }
+    }
+
+    /// The gesture end: ONE undo snapshot per gesture (the
+    /// pre-gesture state), then the transform state resets.
+    private func endTransformGesture() {
+        if let before = preTransformSnapshot {
+            history.push(before)
+        }
+        preTransformSnapshot = nil
+        pinchAnchorSet = false
+    }
+
+    /// The simultaneous pinch + rotate gestures - ACTIVE ONLY in
+    /// the selection mode with a non-empty selection (in draw
+    /// mode they stay inert so the drag never races them).
+    private var transformGestures: some Gesture {
+        MagnificationGesture()
+            .onChanged { applyPinch(factor: $0) }
+            .onEnded { _ in endTransformGesture() }
+            .simultaneously(with:
+                RotationGesture()
+                    .onChanged { applyRotation(degrees: $0) }
+                    .onEnded { _ in endTransformGesture() })
     }
 
     private var selectToolbarRow: some View {
