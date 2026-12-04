@@ -69,9 +69,14 @@ def store_original(data: bytes, claimed_sha256: str) -> dict:
 
     target = object_path(claimed_sha256)
 
-    # fast path: object already stored AND content-verified
+    # fast path: object already stored AND content-verified.
+    # The read is the occupancy-tolerant one (the C03 matrix
+    # caught THIS open too - the same AV/reader window); a read
+    # that never closes falls through to the slow path, which
+    # re-writes the bytes it has and is idempotent by the
+    # digest - the honest outcome either way.
     if target.exists():
-        actual = _hash_file(target)
+        actual = _hash_file_retry(target, claimed_sha256)
         if actual == claimed_sha256:
             _touch_verified(claimed_sha256)
             # OO02 race fix (the T04 finding): the fast path used to
@@ -132,38 +137,56 @@ def store_original(data: bytes, claimed_sha256: str) -> dict:
         # exists and hashes to the claim, the racing writer won -
         # OUR tmp is dropped and the store is the idempotent
         # success it always semantically was.
-        renamed = False
-        for attempt in range(5):
+        # DT-03 C02/C03 final form: under concurrent SAME-TARGET
+        # stores Windows may fail one racer's os.replace with
+        # PermissionError while the other's rename lands - that
+        # is the FILESYSTEM's own semantics, not an error: the
+        # loser's bytes are identical (both sides verified the
+        # claim against the digest), so the loser's correct
+        # outcome is the idempotent one. The loop ALTERNATES:
+        # try the replace -> on failure immediately check
+        # whether the winner's target is in place and reads to
+        # the claim (the AV window also closes fastest when the
+        # check, not the replace, is retried).
+        stored_idempotent = False
+        for attempt in range(6):
             try:
                 os.replace(tmp, target)
                 renamed = True
                 break
             except PermissionError:
-                time.sleep(0.02 * (attempt + 1))
+                # is the winner already there?
+                if target.exists():
+                    hashed = _hash_file_retry(
+                        target, claimed_sha256)
+                    if hashed == claimed_sha256:
+                        stored_idempotent = True
+                        break
+                time.sleep(0.02)
+        if stored_idempotent:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            now = utc_now()
+            with db() as conn:
+                conn.execute(
+                    "INSERT INTO mvp_originals (sha256, "
+                    "byte_size, status, stored_at, verified_at) "
+                    "VALUES (?,?, 'stored', ?, ?) "
+                    "ON CONFLICT(sha256) DO NOTHING",
+                    (claimed_sha256, target.stat().st_size,
+                     now, now))
+            return {"sha256": claimed_sha256,
+                    "byte_size": target.stat().st_size,
+                    "status": "stored",
+                    "idempotent_replay": True}
         if not renamed:
-            if target.exists() and _hash_file(target) \
-                    == claimed_sha256:
-                try:
-                    os.unlink(tmp)
-                except OSError:
-                    pass
-                now = utc_now()
-                with db() as conn:
-                    conn.execute(
-                        "INSERT INTO mvp_originals (sha256, "
-                        "byte_size, status, stored_at, verified_at) "
-                        "VALUES (?,?, 'stored', ?, ?) "
-                        "ON CONFLICT(sha256) DO NOTHING",
-                        (claimed_sha256, target.stat().st_size,
-                         now, now))
-                return {"sha256": claimed_sha256,
-                        "byte_size": target.stat().st_size,
-                        "status": "stored",
-                        "idempotent_replay": True}
-            # nothing usable landed: re-raise through the cleanup
+            # nothing landed - neither our replace nor a racer's
+            # verifiable target: the honest failure
             raise PermissionError(
-                "the atomic rename could not complete and the "
-                "existing target does not match the claim")
+                "the atomic rename could not complete and no "
+                "racing writer left a verifiable target")
     except Exception:
         try:
             os.unlink(tmp)
@@ -188,6 +211,23 @@ def _hash_file(path: Path) -> str:
         while block := f.read(_CHUNK):
             hasher.update(block)
     return hasher.hexdigest()
+
+
+def _hash_file_retry(path: Path, sha: str) -> str | None:
+    """The Windows-occupancy-tolerant read: the same AV/reader
+    window that hits the atomic replace hits this open (the
+    DT-03 matrix caught the FAST path's first read too). A few
+    short retries; None means the window never closed - the
+    caller decides the honest outcome."""
+    for wait in (0.05, 0.10, 0.20, 0.40, 0.80, 1.60):
+        try:
+            return _hash_file(path)
+        except PermissionError:
+            time.sleep(wait)
+    try:
+        return _hash_file(path)
+    except PermissionError:
+        return None
 
 
 def _touch_verified(sha256: str) -> None:

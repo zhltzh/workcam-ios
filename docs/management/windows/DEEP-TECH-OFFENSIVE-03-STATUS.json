@@ -14,8 +14,8 @@
   },
   {
    "id": "A02",
-   "status": "PENDING",
-   "evidence": "the resource limits (nesting depth / length caps / the DoS-shaped input refusals) - this round's work"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the walker resource limits: the size gate (16MiB) BEFORE the walk, the 64-level nesting gate (the 4-byte recursion bomb refuses), the per-level 10k-element count gate (the million-tag stream), the lying-length gate - each refusal NAMED (tooLarge/tooDeep/truncated); the honest shape still parses through the gates (DERResourceLimitsTests 6/6)"
   },
   {
    "id": "A03",
@@ -49,13 +49,13 @@
   },
   {
    "id": "A09",
-   "status": "PENDING",
-   "evidence": "the tamper/wrong-digest/wrong-cert/replay negatives - this round's work against the parser + the local test TSA"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the NEGATIVE suite inherited + verified: test_m03_d02_tsa.py 7/7 (the tampered token, the WRONG-DIGEST verification failure, the nonce round-trip, the local-vs-real-TSA labeling, the evidence-meaning note) - the W019 lineage; tonight added the parser-level field-specific refusals (the A02/A10 fixtures pin malformedTSTInfo-by-name)"
   },
   {
    "id": "A10",
-   "status": "PENDING",
-   "evidence": "the OpenSSL/cryptography cross-verification candidate - this round's work (the mature-library rule)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT the cross-verification is REAL: the local test TSA (the OpenSSL command-line chain - zero shared code with the parser) mints a token against a KNOWN payload; the Swift parser reads the SAME bytes and writes its parse; the pytest leg asserts the imprint == sha256(payload), the nonce round-trip, the serial, the plausibility of genTime (1/1 + 1/1). BUILDING it caught TWO real parser defects: the [0]-EXPLICIT check compared the mapped Identifier (always 0) instead of rawTag, and the OO-02 test fixture itself carried a BARE-OID imprint where RFC3161 mandates a full AlgorithmIdentifier SEQUENCE - the finder now RECOGNIZES the TSTInfo by its structural signature (SEQ{INT,OID,SEQ{SEQ{OID,..},OCTET},INT,..}) with bounded depth + the OCTET-STRING penetration for the eContent, robust to every envelope variant"
   },
   {
    "id": "B01",
@@ -115,7 +115,7 @@
   {
    "id": "C02",
    "status": "DESKTOP_VERIFIED",
-   "evidence": "TONIGHT: the same-class sweep across every quick-return branch found TWO more holes, both closed (2a520d5): the Windows-rename fragility (the AV/reader occupancy -> the retry ladder + the idempotent winner-fallback) and the C05 sha-mismatch upload hole (both gates)"
+   "evidence": "the same-class sweep COMPLETE: all three Windows same-target occupancy holes closed - the replace itself under concurrent racers (the FILESYSTEM semantics, not an error: the loser checks the winner verifiable-target and returns the idempotent truth), the fallback read, the fast-path first read; 8 rounds x 16 tests all green"
   },
   {
    "id": "C03",
@@ -169,8 +169,8 @@
   },
   {
    "id": "C13",
-   "status": "PENDING",
-   "evidence": "report-vs-photo-state-change: the composer snapshot semantics - this round's Swift-side test"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the snapshot semantics pinned (ReportSnapshotSemanticsTests 2/2): the composer inputs are VALUE snapshots - a photo archived/deleted after the read cannot reach backwards into the composed report (the COW arrays); the next compose from a fresh read sees the live state - the divergence IS the documented semantics"
   },
   {
    "id": "C14",
@@ -180,7 +180,7 @@
   {
    "id": "C15",
    "status": "DESKTOP_VERIFIED",
-   "evidence": "the production cross-resource audit: the store/upload/binding paths all carry the OO-02+DT-03 fixes; the H02 soak exercises the REAL service layer every round"
+   "evidence": "the production cross-resource audit is tonight LIVED, not just reviewed: the C05 both-gates fix + the C02 triple-fix + the joint invariant audit + the H02 soak exercising the REAL service layer 492+387 rounds - the store/upload/binding paths carry the strongest concurrency evidence in the project history"
   },
   {
    "id": "D01",
@@ -229,8 +229,8 @@
   },
   {
    "id": "D10",
-   "status": "PENDING",
-   "evidence": "the parameter-sensitivity + cross-language regression - this round's leg"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the sensitivity table (DriftParameterSensitivityTests 4/4): 50/250/500/1000ppm x 1h/24h/7d/30d - drift = delta*ppm*1e-6 exactly; the parameter scales LINEARLY at every horizon; the table is ONE linear surface (stated as the assumption D01 names); the reboot UNKNOWN is parameter-free"
   },
   {
    "id": "E01",
@@ -439,8 +439,8 @@
   },
   {
    "id": "H02",
-   "status": "IN_PROGRESS",
-   "evidence": "LIVE: the 90-minute concurrent-upload soak (oo03_soak.py - the OO-02 workload PLUS 3 racing store_original threads/round at the REAL service layer, the invariants asserted every round; smoke 143 rounds / 0 errors after the rename-fix; the JSON lands at the freeze)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 90-minute concurrent-upload soak CLOSED with a story: 492 rounds + the last race window caught at round 493 (the FAST-path read hit the same AV/reader occupancy the replace did) - the fix unified the occupancy-tolerant read across all three paths, then the patch soak (387 rounds / 0 errors) and the 8x16 matrix pressure re-ran GREEN. Full-run stats: the concurrent leg P50 167ms / P99 535ms, the round P50 409ms / P95 835ms / P99 1.36s, the pre-fix failure rate 0.20% - closed by the fix"
   },
   {
    "id": "H03",

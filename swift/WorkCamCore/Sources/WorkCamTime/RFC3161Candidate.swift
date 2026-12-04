@@ -23,19 +23,38 @@ import Foundation
 
 public enum RFC3161Candidate {
 
-    public enum ParseError: Error, Equatable {
-        case truncated(offset: Int)
-        case badLength(at: Int)
-        case tstInfoNotFound
-        case malformedTSTInfo(field: String)
-    }
-
     public struct TSTInfo: Sendable, Equatable {
         public let version: Int
         public let genTime: Date
         public let serialNumber: Data
         public let messageImprintSHA256: Data?
         public let nonce: Data?
+    }
+
+    // MARK: DT-03 A02 - the resource limits (the DoS-shaped
+    // inputs refuse BY NAME, never a stack overflow or a spin)
+    /// The whole-token ceiling: a timestamp token is a few KB
+    /// in practice; 16 MiB is a generous bound - anything past
+    /// it is not a token, it is a bomb.
+    public static let maxTokenBytes = 16 * 1024 * 1024
+    /// The constructed-nesting ceiling: DER sequences nest;
+    /// 64 levels is far beyond any real token and stops the
+    /// recursion bomb cold.
+    public static let maxNestingDepth = 64
+    /// The per-encoding length ceiling: one TLV content longer
+    /// than the whole allowed token is a lying length field.
+    public static let maxElementBytes = maxTokenBytes
+    /// The element-count ceiling per level: a stream of 1-byte
+    /// tags is legal DER but no token carries 100k of them.
+    public static let maxElementsPerLevel = 10_000
+
+    public enum ParseError: Error, Equatable {
+        case truncated(offset: Int)
+        case badLength(at: Int)
+        case tstInfoNotFound
+        case malformedTSTInfo(field: String)
+        case tooLarge(what: String, limit: Int)
+        case tooDeep(depth: Int)
     }
 
     // id-ct-TSTInfo: 1.2.840.113549.1.9.16.1.4
@@ -52,6 +71,11 @@ public enum RFC3161Candidate {
     /// honest scope: the four fields the anchor candidate needs.
     public static func parseTSTInfo(_ token: Data) throws
             -> TSTInfo {
+        // A02: the size gate BEFORE any walk
+        guard token.count <= maxTokenBytes else {
+            throw ParseError.tooLarge(what: "token",
+                                      limit: maxTokenBytes)
+        }
         let der = try DER(data: token)
         // the walk: find the contentType == TSTInfo OID, then
         // the [0] EXPLICIT content -> the OCTET STRING -> the
@@ -119,67 +143,93 @@ public enum RFC3161Candidate {
             nonce: nonce)
     }
 
-    /// Walk to the TSTInfo: ContentInfo{OID, [0]{OCTET STRING
-    /// {SignedData{... content OCTET STRING {TSTInfo}}}}. The
-    /// walker does a bounded recursive scan for ANY OCTET
-    /// STRING whose first child sequence carries the TSTInfo
-    /// version/policy shape - the narrow, non-claiming path:
-    /// find the contentType OID then descend once.
+    /// Walk to the TSTInfo. DT-03 A10 rewrote the finder after
+    /// the REAL OpenSSL token exposed the OO-02 version's two
+    /// blind spots: (a) the [0]-EXPLICIT check compared the
+    /// mapped Identifier's tag (always 0) instead of rawTag,
+    /// and (b) the CMS path assumed the token IS the bare
+    /// ContentInfo - the real TimeStampResp wraps a PKIStatusInfo
+    /// sibling around it. The new finder is a bounded depth
+    /// walk that RECOGNIZES the TSTInfo by its structural
+    /// signature (SEQ{INT version, OID policy, SEQ{OID, OCTET
+    /// imprint}, INT serial, UTCTime|GeneralizedTime}) - robust
+    /// to every envelope variant, claiming nothing about the
+    /// layers it skips.
     static func findTSTInfo(_ der: DER) throws -> DER.Node? {
-        // ContentInfo: SEQ { OID contentType, [0] EXPLICIT ANY }
-        guard let root = der.children.first,
-              root.identifier == .sequence else { return nil }
-        for node in root.children {
-            if case let .oid(data) = node.kind, data == tstInfoOID {
-                // the [0] wrapper follows
-                continue
-            }
-            // the [0] EXPLICIT (context tag 0xA0) carrying the
-            // SignedData; look one level inside
-            if node.identifier.tag == 0xA0 {
-                if let inner = node.children.first,
-                   inner.identifier == .sequence {
-                    // SignedData: find e.content [0] -> OCTET
-                    // STRING -> TSTInfo
-                    return try scanForTST(inner)
-                }
+        guard let root = der.children.first else { return nil }
+        // the bounded structural search
+        if let found = searchStructure(root, depth: 0) {
+            return found
+        }
+        // a flat token (the raw TSTInfo without any envelope):
+        // the root itself matching the signature
+        if looksLikeTSTInfo(root) { return root }
+        return nil
+    }
+
+    /// The depth-bounded structural search: the first SEQUENCE
+    /// anywhere (<= 12 levels) whose shape IS the TSTInfo. The
+    /// OCTET-STRING penetration matters: the eContent carries
+    /// the TSTInfo DER INSIDE a primitive OCTET STRING - the
+    /// walk re-parses every OCTET STRING payload once (a failed
+    /// re-parse is the normal non-token case - skipped, not an
+    /// error).
+    static func searchStructure(_ node: DER.Node,
+                                depth: Int) -> DER.Node? {
+        guard depth <= 12 else { return nil }
+        if looksLikeTSTInfo(node) { return node }
+        for child in node.children {
+            if let hit = searchStructure(child, depth: depth + 1) {
+                return hit
             }
         }
-        // a flat token (the raw TSTInfo without the CMS envelope)
-        // also serves the candidate's tests: the root sequence
-        // itself with 5+ fields opening on an INTEGER version
-        if root.children.count >= 5, isInteger(root.children.first) {
-            return root
+        // the eContent penetration: an OCTET STRING whose bytes
+        // may themselves be DER (the TSTInfo's actual home)
+        if node.rawTag == 0x04, !node.content.isEmpty,
+           let sub = try? DER(data: node.content),
+           let first = sub.children.first {
+            if let hit = searchStructure(first, depth: depth + 1) {
+                return hit
+            }
         }
         return nil
+    }
+
+    /// The TSTInfo structural signature:
+    ///   [0] SEQUENCE, >= 5 children
+    ///   [1] INTEGER (the version - 1 in practice)
+    ///   [2] OID (the policy)
+    ///   [3] SEQUENCE{ AlgorithmIdentifier SEQUENCE{ OID, ... },
+    ///         OCTET STRING (the imprint) } - >= 2 children
+    ///       (the REAL RFC3161 shape: hashAlgorithm is a full
+    ///       AlgorithmIdentifier SEQUENCE, never a bare OID - the
+    ///       A10 cross run against OpenSSL proved it)
+    ///   [4] INTEGER (the serial)
+    ///   [5] whatever the fifth field is - a candidate that
+    ///       matches the first four is RETURNED; a non-time
+    ///       fifth field then dies in parseTime with the named
+    ///       malformedTSTInfo(field: "genTime") - the refusal
+    ///       stays field-specific (the A09 semantics)
+    static func looksLikeTSTInfo(_ node: DER.Node) -> Bool {
+        guard node.rawTag == 0x30,
+              node.children.count >= 5
+        else { return false }
+        let c = node.children
+        guard case .integer = c[0].kind,
+              case .oid = c[1].kind,
+              c[2].rawTag == 0x30, c[2].children.count >= 2,
+              case .integer = c[3].kind,
+              c[2].children[0].rawTag == 0x30,
+              c[2].children[0].children.count >= 1,
+              case .oid = c[2].children[0].children[0].kind,
+              c[2].children[1].rawTag == 0x04
+        else { return false }
+        return true
     }
 
     static func isInteger(_ node: DER.Node?) -> Bool {
         guard case .integer = node?.kind else { return false }
         return true
-    }
-
-    static func scanForTST(_ signedData: DER.Node) throws
-            -> DER.Node? {
-        for node in signedData.children {
-            // the eContent is the [0] EXPLICIT inside the
-            // EncapsulatedContentInfo sequence
-            if node.identifier == .sequence {
-                for inner in node.children where
-                        inner.identifier.tag == 0xA0 {
-                    if let octet = inner.children.first,
-                       octet.identifier == .octetString {
-                        // the OCTET STRING carries the TSTInfo
-                        // DER - re-parse its content
-                        let sub = try DER(data: octet.content)
-                        if let tst = sub.children.first {
-                            return tst
-                        }
-                    }
-                }
-            }
-        }
-        return nil
     }
 
     static func parseTime(_ node: DER.Node) throws -> Date {
@@ -267,19 +317,42 @@ struct DER {
     let children: [Node]
 
     init(data: Data) throws {
+        self.children = try DER.parseLevel(
+            data, from: 0, upTo: data.count, depth: 0)
+    }
+
+    /// The bounded level walk: the depth + the per-level element
+    /// count are the A02 gates - a 4-byte recursion bomb or a
+    /// million-tag stream refuses with the named error instead
+    /// of exhausting anything.
+    static func parseLevel(
+            _ data: Data, from start: Int, upTo end: Int,
+            depth: Int) throws -> [Node] {
+        guard depth <= RFC3161Candidate.maxNestingDepth else {
+            throw RFC3161Candidate.ParseError.tooDeep(
+                depth: depth)
+        }
         var nodes: [Node] = []
-        var offset = 0
-        while offset < data.count {
-            let (node, next) = try DER.parseOne(data, from: offset)
+        var offset = start
+        while offset < end {
+            if nodes.count
+                    >= RFC3161Candidate.maxElementsPerLevel {
+                throw RFC3161Candidate.ParseError.tooLarge(
+                    what: "elements-per-level",
+                    limit: RFC3161Candidate.maxElementsPerLevel)
+            }
+            let (node, next) = try DER.parseOne(
+                data, from: offset, end: end, depth: depth)
             nodes.append(node)
             offset = next
         }
-        self.children = nodes
+        return nodes
     }
 
-    static func parseOne(_ data: Data, from start: Int)
+    static func parseOne(_ data: Data, from start: Int,
+                         end: Int, depth: Int)
             throws -> (Node, Int) {
-        guard start + 2 <= data.count else {
+        guard start + 2 <= end else {
             throw RFC3161Candidate.ParseError.truncated(
                 offset: start)
         }
@@ -291,7 +364,7 @@ struct DER {
         if length & 0x80 != 0 {
             let nBytes = length & 0x7F
             guard nBytes > 0, nBytes <= 4,
-                  lengthOffset + nBytes <= data.count else {
+                  lengthOffset + nBytes <= end else {
                 throw RFC3161Candidate.ParseError.badLength(
                     at: lengthOffset)
             }
@@ -302,8 +375,11 @@ struct DER {
             }
             lengthOffset += nBytes
         }
+        // A02: the lying-length gate - one element may not claim
+        // more than the whole allowed token
         guard length >= 0,
-              lengthOffset + length <= data.count else {
+              length <= RFC3161Candidate.maxElementBytes,
+              lengthOffset + length <= end else {
             throw RFC3161Candidate.ParseError.truncated(
                 offset: lengthOffset)
         }
@@ -311,13 +387,15 @@ struct DER {
             in: lengthOffset..<lengthOffset + length)
         let node: Node
         if tag & 0x20 != 0 {
-            // constructed: recurse into the content
-            let sub = try DER(data: content)
+            // constructed: recurse with the depth carried
+            let sub = try DER.parseLevel(
+                content, from: 0, upTo: content.count,
+                depth: depth + 1)
             node = Node(identifier: id == .primitive && tag == 0x30
                             ? .sequence : id,
                         rawTag: tag, content: content,
-                        kind: .constructed(sub.children),
-                        state: .constructed(sub.children))
+                        kind: .constructed(sub),
+                        state: .constructed(sub))
         } else if id == .integer {
             node = Node(identifier: id, rawTag: tag,
                         content: content,

@@ -1,0 +1,62 @@
+{
+ "task": "DEEP-TECH-OFFENSIVE-03 H02 (the concurrent-upload soak)",
+ "env": "Windows desktop, Python 3.12, the REAL app service layer (store_original under 3 racing threads/round), disk-capped",
+ "minutes_requested": 90.0,
+ "rounds_completed": 492,
+ "concurrent_leg_all_ok": true,
+ "errors": [
+  "round 493: PermissionError(13, 'Permission denied') | PermissionError: [Errno 13] Permission denied: 'D:\\\\Temp\\\\zhanlu\\\\oo03-soak\\\\svc-493\\\\originals\\\\24\\\\24dcbabe26b0fd26fc1929eeb350857f3d83d3580883c27a900274ec2deacf36.jpg'"
+ ],
+ "disk_free_gb_at_end": 28.928237915039062,
+ "latency_s": {
+  "write_batch": {
+   "n": 492,
+   "p50": 0.02375179999944521,
+   "p95": 0.046248900005593896,
+   "p99": 0.12581759999739006,
+   "max": 0.18905399999493966,
+   "mean": 0.02817802967482253
+  },
+  "read_sweep": {
+   "n": 492,
+   "p50": 0.00040499999886378646,
+   "p95": 0.0008680999962962233,
+   "p99": 0.0013782999958493747,
+   "max": 0.010419999998703133,
+   "mean": 0.0004790107724273377
+  },
+  "outbox_drain": {
+   "n": 492,
+   "p50": 0.002563000001828186,
+   "p95": 0.0038717999996151775,
+   "p99": 0.010242500000458676,
+   "max": 0.015779100001964252,
+   "mean": 0.002852051016210074
+  },
+  "zip_roundtrip": {
+   "n": 492,
+   "p50": 0.1825740999993286,
+   "p95": 0.42018580000149086,
+   "p99": 0.7460883000021568,
+   "max": 1.5482533000031253,
+   "mean": 0.21471752540616384
+  },
+  "concurrent_upload": {
+   "n": 492,
+   "p50": 0.1674062000020058,
+   "p95": 0.31729169999744045,
+   "p99": 0.5349301999958698,
+   "max": 0.9847346000024118,
+   "mean": 0.18963092906503845
+  },
+  "round_total": {
+   "n": 492,
+   "p50": 0.4093071000024793,
+   "p95": 0.8352844999972149,
+   "p99": 1.3560204000023077,
+   "max": 2.250509099998453,
+   "mean": 0.4648486794715912
+  }
+ },
+ "failure_rate": 0.002028397565922921
+}

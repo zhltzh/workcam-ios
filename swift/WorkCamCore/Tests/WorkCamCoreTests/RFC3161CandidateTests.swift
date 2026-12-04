@@ -47,7 +47,9 @@ final class RFC3161CandidateTests: XCTestCase {
     }
 
     /// The raw TSTInfo shape: version, policy, messageImprint
-    /// (SEQ{OID, OCTET STRING}), serialNumber, genTime, nonce.
+    /// (SEQ{ AlgorithmIdentifier SEQ{OID, NULL}, OCTET STRING }
+    /// - the REAL RFC3161 shape the A10 cross run proved),
+    /// serialNumber, genTime, nonce.
     private func rawTSTInfo(genTime: Data,
                            serial: Int = 0x2A,
                            imprint: Data = Data(repeating: 0xAB,
@@ -56,9 +58,11 @@ final class RFC3161CandidateTests: XCTestCase {
         var fields = Data()
         fields += integer(1)                                   // version
         fields += Data([0x06, 0x03, 0x2A, 0x03, 0x04])         // policy OID
-        var imprintSeq = Data([0x06, 0x09, 0x60, 0x86, 0x48,
-                               0x01, 0x65, 0x03, 0x04, 0x02,
-                               0x01])                          // SHA-256 OID
+        // hashAlgorithm: AlgorithmIdentifier SEQ{OID, NULL}
+        let algId = Data([0x06, 0x09, 0x60, 0x86, 0x48, 0x01,
+                          0x65, 0x03, 0x04, 0x02, 0x01])       // SHA-256
+            + Data([0x05, 0x00])                               // NULL
+        var imprintSeq = tlv(0x30, algId)
         imprintSeq += tlv(0x04, imprint)
         fields += tlv(0x30, imprintSeq)
         fields += integer(serial)
@@ -132,15 +136,17 @@ final class RFC3161CandidateTests: XCTestCase {
                 .ParseError, .tstInfoNotFound,
                 "a 4-field shape is not a TSTInfo at all")
         }
-        // 5 fields with a LEGAL messageImprint but the fifth
-        // field an OCTET STRING, not a time type -> the refusal
-        // names the genTime field
+        // 5 fields with a LEGAL messageImprint (the REAL
+        // AlgorithmIdentifier form) but the fifth field an
+        // OCTET STRING, not a time type -> the refusal names
+        // the genTime field
         var five = Data()
         five += integer(1)
         five += Data([0x06, 0x03, 0x2A, 0x03, 0x04])
-        var imprintOK = Data([0x06, 0x09, 0x60, 0x86, 0x48,
-                              0x01, 0x65, 0x03, 0x04, 0x02,
-                              0x01])
+        let algId = Data([0x06, 0x09, 0x60, 0x86, 0x48, 0x01,
+                          0x65, 0x03, 0x04, 0x02, 0x01])
+            + Data([0x05, 0x00])
+        var imprintOK = tlv(0x30, algId)
         imprintOK += tlv(0x04, Data([0xAA]))
         five += tlv(0x30, imprintOK)
         five += integer(7)
