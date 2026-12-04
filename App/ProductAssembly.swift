@@ -123,6 +123,7 @@ final class ProductAssembly: ObservableObject {
         self.brandSettings = db.map {
             SQLiteBrandSettingsRepository(db: $0) }
 
+
         // BREAKTHROUGH-01 A04: the idempotent startup recovery -
         // classify every in-flight capture journal row BEFORE
         // any UI claims a state (the committed ones resolve;
@@ -428,4 +429,35 @@ final class ProductAssembly: ObservableObject {
     func nextID(prefix: String) -> String {
         "\(prefix)-\(uuids.next())"
     }
+
+    /// UO-01 E06: the storage-audit digest read - the read-only
+    /// input for the orphan scan. Returns (every original digest
+    /// referenced by a photo row, the subset claiming on-disk
+    /// bytes). A nil db (the memory fallback) is the honest
+    /// empty sets - the audit surface reports "database
+    /// unavailable", never fabricating an empty bill of health.
+    func storageAuditDigests()
+            -> (referenced: Set<String>,
+                claimingOnDisk: Set<String>) {
+        guard let db = localDB else { return ([], []) }
+        let referenced: Set<String> = db.query(
+            "SELECT original_sha256 FROM photos "
+            + "WHERE original_sha256 IS NOT NULL;",
+            map: { stmt in
+                sqlite3_column_text(stmt, 0).map {
+                    String(cString: $0) } })
+        let claiming: Set<String> = db.query(
+            "SELECT original_sha256 FROM photos "
+            + "WHERE has_original_on_disk = 1 "
+            + "AND original_sha256 IS NOT NULL;",
+            map: { stmt in
+                sqlite3_column_text(stmt, 0).map {
+                    String(cString: $0) } })
+        return (Set(referenced), Set(claiming))
+    }
+
+    /// UO-01 E06: the production database handle for the audit's
+    /// read-only queries (the quarantine itself goes through the
+    /// package's OrphanFileAudit with an injected file manager).
+    var auditDatabase: LocalDatabase? { localDB }
 }

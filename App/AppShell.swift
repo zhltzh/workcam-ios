@@ -155,6 +155,18 @@ struct SetupHomeView: View {
                 }
                 .accessibilityIdentifier(
                     "setup_branding_entry")
+                // UO-01 E06: the storage audit - the orphan-file
+                // report + the MANUAL quarantine (the red line:
+                // quarantine moves, never deletes)
+                NavigationLink {
+                    StorageAuditView()
+                        .environmentObject(assembly)
+                } label: {
+                    Label("Storage Audit",
+                          systemImage: "internaldrive")
+                }
+                .accessibilityIdentifier(
+                    "setup_storage_audit_entry")
             }
             .navigationTitle("Setup")
         }
