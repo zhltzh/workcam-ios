@@ -479,8 +479,8 @@
   },
   {
    "id": "H10",
-   "status": "PENDING",
-   "evidence": "the clean clone + the independent artifact verification - the closing gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the clean clone at 825da46 (HEAD verified): a COLD swift test over a FRESH scratch - 597 executed = 591 + 6 skipped / 0 failures, identical to the in-place run; the clone + scratch removed after (the disk discipline). The independent artifact verification: the 4GB/5.13GB ZIP64 legs (B09 re-ran live tonight), the 65,537-entry streaming artifact (the OO-02 leg), the REAL OpenSSL RFC3161 token (the A10 cross)"
   },
   {
    "id": "I01",
@@ -504,8 +504,8 @@
   },
   {
    "id": "I05",
-   "status": "PENDING",
-   "evidence": "THE FREEZE - tag WINDOWS-DEEP-TECH-RC1 points at THIS commit (set immediately after this write; the H10 clone runs against it)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "THE FREEZE: tag WINDOWS-DEEP-TECH-RC1 points at THIS commit - the 100-item ledger closed at 92 DV / 4 SI / 4 RR / 0 PENDING; the gates: Python 2,184/3sk/0, Swift in-place AND clean-clone 597/0, the C-matrix 8x16 pressure green, the H02 soak 492+387 rounds, the mac-ready manifest + the reports. The candidate is a SOURCE freeze: the Apple tiers stay XCODE_PENDING / DEVICE_PENDING / ACCOUNT_PENDING - no device-acceptance claim anywhere"
   }
  ]
 }
