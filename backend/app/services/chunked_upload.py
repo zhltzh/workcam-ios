@@ -102,12 +102,28 @@ def open_session(photo_id: str, owner: str, claimed_sha256: str,
     now = utc_now()
     with db() as conn:
         photo = conn.execute(
-            "SELECT p.project_id FROM mvp_photos p "
+            "SELECT p.project_id, p.original_sha256 FROM mvp_photos p "
             "JOIN mvp_projects pr ON p.project_id = pr.project_id "
             "WHERE p.photo_id = ? AND pr.owner_token = ?",
             (photo_id, owner)).fetchone()
         if photo is None:
             raise ApiError(404, "not_found", "photo not found")
+        # DT-03 C05 (the evidence-integrity gap): the session's
+        # claimed digest MUST equal the photo row's own
+        # original_sha256 - before this check a client could open
+        # a session claiming sha-B against a photo whose row says
+        # sha-A, upload DIFFERENT bytes, and complete would bind
+        # the wrong object to the photo (the row and the bound
+        # object disagreeing forever, silently).
+        if photo["original_sha256"] != claimed_sha256:
+            raise ApiError(400, "sha_mismatch",
+                           "the session's claimed_sha256 does not "
+                           "equal the photo row's original_sha256 - "
+                           "a photo's original bytes are claimed "
+                           "once, at capture", {
+                               "photo_sha256":
+                                   photo["original_sha256"],
+                               "claimed_sha256": claimed_sha256})
         existing = conn.execute(
             "SELECT * FROM mvp_upload_sessions WHERE photo_id = ? "
             "AND status = 'active'", (photo_id,)).fetchone()
@@ -241,6 +257,25 @@ def complete_session(photo_id: str, upload_id: str,
                            f"{'...' if len(missing) > 32 else ''}",
                            {"missing_chunks": missing})
         claimed = s["claimed_sha256"]
+        # DT-03 C05 second gate (defense in depth): re-read the
+        # photo row's own claim at COMPLETE time - the open gate
+        # pinned the equality, but the binding below must never
+        # trust a session field over the row's evidence contract
+        # (the row is the capture-time claim; the session is a
+        # transport artifact).
+        photo_row = conn.execute(
+            "SELECT original_sha256 FROM mvp_photos "
+            "WHERE photo_id = ?", (photo_id,)).fetchone()
+        photo_sha = photo_row["original_sha256"] \
+            if photo_row is not None else None
+        if photo_row is None or photo_sha != claimed:
+            raise ApiError(409, "sha_mismatch",
+                           "the photo row's original_sha256 and the "
+                           "session's claim disagree - the session "
+                           "is stale; re-open against the photo's "
+                           "current claim",
+                           {"photo_sha256": photo_sha,
+                            "claimed_sha256": claimed})
     d = _session_dir(upload_id)
     # stream-assemble into a hash-while-reading verification pass
     h = hashlib.sha256()

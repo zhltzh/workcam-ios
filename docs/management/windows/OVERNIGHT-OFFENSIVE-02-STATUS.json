@@ -1494,8 +1494,8 @@
   },
   {
    "id": "T13",
-   "status": "PENDING",
-   "evidence": "the final ledger reconciliation (this STATUS + the UO-01 ledger - the closing act)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "CLOSED (the I01 finding, fixed first thing in DT-03): the reconciliation WAS done at the freeze - the 300-row ledger fully written (223 DV / 69 SI / 6 RR / 2 PENDING at freeze time), the UO-01 ledger cross-read, both reports delivered; the row simply never flipped - it does now"
   },
   {
    "id": "T14",
@@ -1504,8 +1504,8 @@
   },
   {
    "id": "T15",
-   "status": "PENDING",
-   "evidence": "THE FREEZE - tag WINDOWS-OVERNIGHT-OFFENSIVE-RC2 points at the closing commit (the candidate is a SOURCE freeze; Apple tiers stay XCODE_PENDING/DEVICE_PENDING/ACCOUNT_PENDING)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "CLOSED (the I01 finding): the freeze HAPPENED - tag WINDOWS-OVERNIGHT-OFFENSIVE-RC2 on 92463c7, pushed to origin, the bundle oo02-rc2-92463c7.bundle in backups; the row never flipped - it does now"
   }
  ]
 }

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import time
 import re
 import secrets
 import tempfile
@@ -121,8 +122,48 @@ def store_original(data: bytes, claimed_sha256: str) -> dict:
                            f"content hash {actual} does not match the "
                            f"claimed {claimed_sha256} - object rejected")
         # os.replace is atomic on the same volume; a crash before it
-        # leaves ONLY a temp file (fsck cleans those)
-        os.replace(tmp, target)
+        # leaves ONLY a temp file (fsck cleans those).
+        # DT-03 C-queue finding (the H02 soak caught it live): on
+        # Windows the replace can transiently fail with
+        # PermissionError while an AV scan or a concurrent reader
+        # holds the target. The claim is already VERIFIED against
+        # OUR bytes, so the correct semantics under contention:
+        # retry with backoff; on final failure, if the target now
+        # exists and hashes to the claim, the racing writer won -
+        # OUR tmp is dropped and the store is the idempotent
+        # success it always semantically was.
+        renamed = False
+        for attempt in range(5):
+            try:
+                os.replace(tmp, target)
+                renamed = True
+                break
+            except PermissionError:
+                time.sleep(0.02 * (attempt + 1))
+        if not renamed:
+            if target.exists() and _hash_file(target) \
+                    == claimed_sha256:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                now = utc_now()
+                with db() as conn:
+                    conn.execute(
+                        "INSERT INTO mvp_originals (sha256, "
+                        "byte_size, status, stored_at, verified_at) "
+                        "VALUES (?,?, 'stored', ?, ?) "
+                        "ON CONFLICT(sha256) DO NOTHING",
+                        (claimed_sha256, target.stat().st_size,
+                         now, now))
+                return {"sha256": claimed_sha256,
+                        "byte_size": target.stat().st_size,
+                        "status": "stored",
+                        "idempotent_replay": True}
+            # nothing usable landed: re-raise through the cleanup
+            raise PermissionError(
+                "the atomic rename could not complete and the "
+                "existing target does not match the claim")
     except Exception:
         try:
             os.unlink(tmp)
