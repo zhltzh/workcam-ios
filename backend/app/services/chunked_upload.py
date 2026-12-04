@@ -274,8 +274,18 @@ def complete_session(photo_id: str, upload_id: str,
             "UPDATE mvp_upload_sessions SET status='completed', "
             "updated_at=? WHERE upload_id=?",
             (utc_now(), upload_id))
-    # bind the photo (idempotent; owner comes from the session row)
+    # bind the photo (idempotent; owner comes from the session row).
+    # OO02 race fix: the sha256 FK points at mvp_originals - the
+    # ensure-upsert makes THIS transaction independent of the
+    # store_original timing (a racing first-store's commit may
+    # still be in flight; the idempotent upsert closes the
+    # window from the binding side too).
     with db() as conn:
+        conn.execute(
+            "INSERT INTO mvp_originals (sha256, byte_size, status, "
+            "stored_at, verified_at) VALUES (?,?, 'stored', ?, ?) "
+            "ON CONFLICT(sha256) DO NOTHING",
+            (claimed, len(data), utc_now(), utc_now()))
         conn.execute(
             "INSERT OR IGNORE INTO mvp_photo_originals (photo_id, "
             "sha256, owner_token, bound_at) VALUES (?,?,?,?)",

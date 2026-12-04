@@ -73,6 +73,27 @@ def store_original(data: bytes, claimed_sha256: str) -> dict:
         actual = _hash_file(target)
         if actual == claimed_sha256:
             _touch_verified(claimed_sha256)
+            # OO02 race fix (the T04 finding): the fast path used to
+            # return WITHOUT ensuring the mvp_originals row exists.
+            # The store order is file-first/DB-second; a concurrent
+            # first-store can have the FILE renamed but its
+            # INSERT-into-mvp_originals transaction not yet
+            # committed - so THIS replay saw the file, skipped the
+            # insert, and the caller's photo-binding then hit a
+            # bare FK IntegrityError on sha256 (a 500, not the
+            # typed 409 the contract promises). The row-upsert is
+            # idempotent (ON CONFLICT DO NOTHING): the first
+            # committer wins, the replayer's upsert is the
+            # no-op it always should have been.
+            now = utc_now()
+            with db() as conn:
+                conn.execute(
+                    "INSERT INTO mvp_originals (sha256, byte_size, "
+                    "status, stored_at, verified_at) VALUES "
+                    "(?,?, 'stored', ?, ?) "
+                    "ON CONFLICT(sha256) DO NOTHING",
+                    (claimed_sha256, target.stat().st_size,
+                     now, now))
             return {"sha256": claimed_sha256, "byte_size": target.stat().st_size,
                     "status": "stored", "idempotent_replay": True}
         # exists but CORRUPTED: report, never overwrite (P0 immutability)

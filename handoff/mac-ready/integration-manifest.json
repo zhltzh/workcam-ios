@@ -400,6 +400,22 @@
     "known_limits": "the visual pass is XCODE_PENDING; a reinstall resets the gate (the honest fresh-start)",
     "mac_needed": true,
     "device_needed": false
+   },
+   {
+    "id": "26-oo02-crypto-and-cloud",
+    "name": "The overnight batch: the RFC3161 parser candidate + the Swift point-cloud leg + the streaming count boundary",
+    "paths": [
+     "swift/WorkCamCore/Sources/WorkCamTime/RFC3161Candidate.swift",
+     "swift/WorkCamCore/Sources/WorkCamGeometry/PointCloudOps.swift",
+     "swift/WorkCamCore/Tests/WorkCamCoreTests/StreamingZipCountBoundaryTests.swift",
+     "Features/Inspections/IssueList.swift"
+    ],
+    "dependency": "none (pure Foundation); the RFC3161 leg rides the offline-time-trust lineage",
+    "verify_status": "DESKTOP_VERIFIED on Windows: RFC3161Candidate 4/4 (the DER walk + the TSTInfo extraction - UTCTime + GeneralizedTime, the refusals by name; the isolation test pins that NO verification API exists), PointCloudOps 6/6 (the voxel grid-average centroids + the k-NN outlier removal with counted/named reports), StreamingZipCountBoundary 1/1 + the independent Python zipfile leg 1/1 (65,537 REAL streaming entries: the EOCD64 tail byte-level, the counts exact at offsets 24/32); the full suite at the branch: 571 = 565 + 6 / 0",
+    "integration": "EXPERIMENT-ISOLATED: the RFC3161 parser is the external-checkpoint anchor's extraction leg - it PARSES bytes and verifies NOTHING (the trust root + the CMS signature verification remain review-gated); the point-cloud ops feed the techlab evaluation path (no product accuracy claim); the ownership UI (IssueRow assignee/due) is product-facing",
+    "known_limits": "no RFC3161 token's genTime is evidence until the protocol review accepts the anchor design AND a configured trust root; the point-cloud accuracy claims are DEVICE_PENDING the real captures; the soak (Q14) runs disk-capped and lands its JSON at the freeze",
+    "mac_needed": true,
+    "device_needed": true
    }
   ],
  "decision_required": [
