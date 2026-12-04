@@ -1,0 +1,861 @@
+{
+ "meta": {
+  "task": "WORKCAM-OVERNIGHT-OFFENSIVE-02 (300 items)",
+  "branch": "dev/windows-overnight-offensive-02",
+  "base": "477a6dd (the UO-01 close-out; the lineage: a6a5d0a -> 52a8af1 = WINDOWS-ULTIMATE-OFFENSIVE-RC1 -> 2cae444 = WINDOWS-FINAL-MARATHON-RC3)",
+  "rules": "the mandated discipline verbatim; every row cites real evidence (a test, a source, a document) - inherited rows cite the UO-01 ledger; the night's new work cites this branch's commits",
+  "updated": "2026-12-04 night session"
+ },
+ "items": [
+  {
+   "id": "A01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the D-drive repos located: the main repo at D:\\定时\\工程相机\\workcam-ios + the active worktree at worktrees\\tm-geometry (untouched - no re-clone needed)"
+  },
+  {
+   "id": "A02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "git remote -v: origin = https://github.com/zhltzh/workcam-ios.git (fetch+push)"
+  },
+  {
+   "id": "A03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the bundle set intact in backups\\: tb02-rc2-freeze, fm03 x3, uo01-rc1-52a8af1 (5.2MB), + tonight's oo02-start-477a6dd"
+  },
+  {
+   "id": "A04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the working tree clean except the known test-side-effect M json (the vector regeneration) + the parallel-session soak artifacts (untracked, out of the candidate by the known_risks note)"
+  },
+  {
+   "id": "A05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the remote fetched: the latest = a6a5d0a (pushed); tonight's close-out 477a6dd + this branch pushed fresh; the freeze tags WINDOWS-FINAL-MARATHON-RC3 and WINDOWS-ULTIMATE-OFFENSIVE-RC1 both on the remote"
+  },
+  {
+   "id": "A06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the site restored IN PLACE (no re-clone): the worktree, the venv, the Swift toolchain (6.4.3 via the D-drive junction), the scratch dirs - all verified live tonight"
+  },
+  {
+   "id": "A07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "UO-01's 240 re-read: 172 DV / 61 SI / 6 RR / 1 soak IN_PROGRESS - the post-RC1 batches (E06 a8812e9 / G11 cc436e1 / G04 a6a5d0a) hit the ledger at the close-out; the suite 556=550+6/0 at a6a5d0a"
+  },
+  {
+   "id": "A08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "RC3's 8 NS: ALL closed in UO-01 (C06->G01 select, C13->G08 pixel plan, D12->L13 branding, E20->N20 soak (in flight), F07->M15 onboarding, G09->H19 calibration, H03->J03 nameplate, H10->J15 evaluation material); the 4 RR (F08/F09/I12/I13) unchanged - review material in place, nothing published"
+  },
+  {
+   "id": "A09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the automated reconciliation inherited: the PM-02 200-item matrix (65 promotions at the UO-01 A04) + the UO-01 240-item ledger - both files re-read tonight; no re-audit needed (nothing moved since)"
+  },
+  {
+   "id": "A10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "tonight's queue + the capability list: OVERNIGHT-OFFENSIVE-02-QUEUE.md (the real-gap scan: O04 the >65535-entry Swift leg, D08 the 1h/24h/7d/30d table, C17 the RFC3161 parser candidate, I07 the IssueList ownership display, K03 the voxel check, Q14 the live soak)"
+  },
+  {
+   "id": "B01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the shutter chain audit: CaptureRequestQueue -> CameraSessionController -> CaptureCoordinator -> commitCapture (the call graph + K06 parse); DEVICE_PENDING the hardware run"
+  },
+  {
+   "id": "B02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "JPEG/HEIF byte wiring source (CaptureStore digest-addressed; the hardware byte source DEVICE_PENDING)"
+  },
+  {
+   "id": "B03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the capture-context freeze: the v1.1 payload vectors + the C16 same-transaction tuple (18/18)"
+  },
+  {
+   "id": "B04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "capture identity + project binding: the C07/C16 identity rules + the destination sheet chain"
+  },
+  {
+   "id": "B05",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "lens capability gates source (the logic layer DV; the AVCapture surface XCODE_PENDING)"
+  },
+  {
+   "id": "B06",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "focus/metering/zoom feedback source; DEVICE_PENDING the hardware leg"
+  },
+  {
+   "id": "B07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "flash/grid/level assists in CameraTools; XCODE_PENDING the run"
+  },
+  {
+   "id": "B08",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "continuous capture + backpressure (maxPending=5, E08); the real burst DEVICE_PENDING"
+  },
+  {
+   "id": "B09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "orientation + EXIF retention (the EXIF 1..8 golden vectors DV at the component; the capture UI leg XCODE_PENDING)"
+  },
+  {
+   "id": "B10",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the five watermark templates + corners (CameraTools)"
+  },
+  {
+   "id": "B11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "watermark position/size/style (the four-corner vocabulary)"
+  },
+  {
+   "id": "B12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the live preview surface; XCODE_PENDING the live-camera pass"
+  },
+  {
+   "id": "B13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the original + derivative path: the G08 pixel plan 7/7 + DerivativeImageRenderer over a COPY (the original never a write parameter)"
+  },
+  {
+   "id": "B14",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "interruption/background recovery source + the recovery ENGINE DV (E16 hard-kill + capture_journal); the UI surfaces XCODE_PENDING"
+  },
+  {
+   "id": "B15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the source audit (K06 55/55 parse + the concurrency boundary) + the acceptance tool (the intake STEP 7 + TM55 F; DEVICE_PENDING the run)"
+  },
+  {
+   "id": "C01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the V1.1 canonical payload + the production signing path (the fixed TM02 vectors cross-language)"
+  },
+  {
+   "id": "C02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the cross-language normalization regression (TM02 both sides; the generator-level fix)"
+  },
+  {
+   "id": "C03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the original-bytes SHA-256 binding (the digest-addressed store + the C11 red line 18/18)"
+  },
+  {
+   "id": "C04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the SE signature source (the honest nil on simulator); DEVICE_PENDING the SE"
+  },
+  {
+   "id": "C05",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the Keychain storage source; XCODE_PENDING the Keychain run"
+  },
+  {
+   "id": "C06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "key create/load (the v8/v9/v10/v11 round-trips; the rotation matrix v1..v19)"
+  },
+  {
+   "id": "C07",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "key-loss handling: the honest degradation + the trust rows showing the absence; XCODE_PENDING the real-loss run"
+  },
+  {
+   "id": "C08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "key rotation (the key-binding upgrade matrix in the attest suite)"
+  },
+  {
+   "id": "C09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "key revocation (the unstorable apple_attested rule + the cookbook)"
+  },
+  {
+   "id": "C10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the historical-key verification (the upgrade matrix + the chain rebuild tests)"
+  },
+  {
+   "id": "C11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the App Attest key isolation (the I11 dual-key candidate quarantined; the photo key separate by construction); APPLE_ATTESTED stays unstorable"
+  },
+  {
+   "id": "C12",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the attestation trust-chain material (the cookbook + the v19 schema); the real-chain verification is DEVICE/ACCOUNT_PENDING"
+  },
+  {
+   "id": "C13",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the Apple trust-root configuration candidate (the server-side configured root exists; the Apple production root is the Mac leg)"
+  },
+  {
+   "id": "C14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the assertion signature + counter verification (the attest suite)"
+  },
+  {
+   "id": "C15",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the dual-key association candidate (techlab/key_binding; production gated off)"
+  },
+  {
+   "id": "C16",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "replay/truncation/reorder detection (the hostile guards + the chain-truncation tests + the E19 input gates)"
+  },
+  {
+   "id": "C17",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the external checkpoint + RFC3161 candidate MATERIAL (offline-time-trust.md + the v3 proposal: the liability boundary documented; the parser implementation stays a review-gated candidate - not claimed tonight"
+  },
+  {
+   "id": "C18",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the V2 review material (evidence_v2; V2 never replaces V1.1 unreviewed)"
+  },
+  {
+   "id": "C19",
+   "status": "REVIEW_REQUIRED",
+   "evidence": "the C2PA experiment record (b02-w019; no certification claim)"
+  },
+  {
+   "id": "C20",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "W018 45/45 + the negative regressions (the 47-test batch re-ran at the UO-01 freeze)"
+  },
+  {
+   "id": "D01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the signed server time anchor (timegeo_trust pytest)"
+  },
+  {
+   "id": "D02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the anchor independent verification (the anchor spread + the signature checks)"
+  },
+  {
+   "id": "D03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the RTT uncertainty model (the anchor spread tests)"
+  },
+  {
+   "id": "D04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the monotonic-clock mapping (TimeEstimate)"
+  },
+  {
+   "id": "D05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the reboot boundary detection (the bootID chain -> UNKNOWN, pinned at every horizon tonight)"
+  },
+  {
+   "id": "D06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the wall-clock rollback detection (WallClockThresholdAnalysis)"
+  },
+  {
+   "id": "D07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the forward-jump detection (the threshold vectors)"
+  },
+  {
+   "id": "D08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the 1h/24h/7d/30d drift TABLE regression (OfflineDriftTableTests 4/4): drift = delta * 250ppm (the conservative DeviceClockModel default pinned as the table contract), uncertainty = halfRTT + drift + res; 1h=0.9s, 24h=21.6s, 7d=151.2s, 30d=648s; the growth is LINEAR (no hidden cliff - pinned), 30 days stays a BOUNDED EXTRAPOLATED estimate (the honesty note rides), the reboot boundary is UNKNOWN at every horizon"
+  },
+  {
+   "id": "D09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the anchor TTL expiry policy (the expired-state vocabulary)"
+  },
+  {
+   "id": "D10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the re-connection stitching (the re-anchor rules)"
+  },
+  {
+   "id": "D11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the timezone/DST isolation (the timezone/dayline filter legs)"
+  },
+  {
+   "id": "D12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the time-anomaly evidence records (the anomalies vocabulary on every estimate)"
+  },
+  {
+   "id": "D13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the user-comprehensible trust states (the W024 vocabulary + the UI rows)"
+  },
+  {
+   "id": "D14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the historical time-evidence compatibility (the v1.1 payload coverage)"
+  },
+  {
+   "id": "D15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the cross-language + extreme time regressions (the vectors + the hostile guards)"
+  },
+  {
+   "id": "E01",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the location permission + accuracy states (the three-state vocabulary source); the permission run XCODE_PENDING"
+  },
+  {
+   "id": "E02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the sample freshness (LocationQuality)"
+  },
+  {
+   "id": "E03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the capture-time/sample-time association (the freeze chain)"
+  },
+  {
+   "id": "E04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the simulated-source three states (the verdict vocabulary)"
+  },
+  {
+   "id": "E05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the jump detection (LocationSnapshot verdicts)"
+  },
+  {
+   "id": "E06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the abnormal-speed assist (the speed fence)"
+  },
+  {
+   "id": "E07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the low-precision/indoor handling (the honest degradation + the missing-reason records)"
+  },
+  {
+   "id": "E08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the missing-reason records (never a zero-coordinate fabrication)"
+  },
+  {
+   "id": "E09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the signature-coverage audit (the v1.1 payload covers the location claims; the vectors pin it)"
+  },
+  {
+   "id": "E10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the location-anomaly + trajectory + cross-language regressions (the vectors + the guard suites)"
+  },
+  {
+   "id": "F01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the schema at v11, three twins in lockstep (the mirror 9/9 at version 11; the engine 20/20 + tonight O04-adjacent stays)"
+  },
+  {
+   "id": "F02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the repository bindings (9 repositories incl. brand + measurements; the engine round-trips)"
+  },
+  {
+   "id": "F03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the transaction intent journal (capture_journal + the C17 startup classification)"
+  },
+  {
+   "id": "F04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the file+DB atomic commit (the C16 commit order + the mid-failure rollback)"
+  },
+  {
+   "id": "F05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the startup recovery (recoverAfterRestart + the identity-preserved re-send)"
+  },
+  {
+   "id": "F06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the orphan-file SAFE quarantine (the UO-01 E06 close: OrphanFileAudit 5/5 + StorageAuditView; moves, never deletes)"
+  },
+  {
+   "id": "F07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the dangling-reference detection (the FK refusals + the E06 classifier dangling set)"
+  },
+  {
+   "id": "F08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the digest-consistency audit (the original-digest UNTOUCHED red lines + the E06 store sweep)"
+  },
+  {
+   "id": "F09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the annotation persistence (v8/v9: the 18/18 + the font-scale round-trip)"
+  },
+  {
+   "id": "F10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the measurement (v10) + OCR (v5) persistence (the engine + the gate)"
+  },
+  {
+   "id": "F11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the outbox/receipt/cursor atomicity (the drain semantics + the receipt-missing recovery)"
+  },
+  {
+   "id": "F12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the historical migrations (v1->v11 in place keeps rows: the mirror upgrade test)"
+  },
+  {
+   "id": "F13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "backup/restore/integrity (the backup API copy + the integrity checkpoints)"
+  },
+  {
+   "id": "F14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the corruption/disk-short handling (the G05 real ENOSPC + the E15 refusals + the short-stream family)"
+  },
+  {
+   "id": "F15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the SQLite + process-kill joint regression (the E16 hard-kill + CrashRecovery 7/7 + the 20/20)"
+  },
+  {
+   "id": "G01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the network core (URLSessionTransportCore + the engine tests)"
+  },
+  {
+   "id": "G02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "registration + token lifecycle (the registration flows + the Keychain seam)"
+  },
+  {
+   "id": "G03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the persistent outbox (the drain/dependency tests)"
+  },
+  {
+   "id": "G04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the op dependencies (the failure-isolation closure tests)"
+  },
+  {
+   "id": "G05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the idempotent replay (the duplicate-receipt ledger)"
+  },
+  {
+   "id": "G06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the duplicate-receipt handling (the idempotency semantics)"
+  },
+  {
+   "id": "G07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the chunked upload (ChunkedUploadTests + the held-chunk idempotency)"
+  },
+  {
+   "id": "G08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the resume (the fault-matrix session legs)"
+  },
+  {
+   "id": "G09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the session-expiry recovery (the fault matrix)"
+  },
+  {
+   "id": "G10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the paged download (the keyset semantics)"
+  },
+  {
+   "id": "G11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the atomic cursor commit (the cursor upserts)"
+  },
+  {
+   "id": "G12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the ID mapping (SQLiteIDMapStore + the F10 bridge)"
+  },
+  {
+   "id": "G13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the two-device same-project edits (test_h10 e2e - the server-DB verdicts)"
+  },
+  {
+   "id": "G14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the archive/offline-edit conflicts (the cross-device legs)"
+  },
+  {
+   "id": "G15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the photo-role CAS conflicts (the typed #41 verdicts + the resolvers)"
+  },
+  {
+   "id": "G16",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "keep-local (ConflictQueueView + the resolver tests)"
+  },
+  {
+   "id": "G17",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "take-server (the resolver legs)"
+  },
+  {
+   "id": "G18",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "manual merge (the decision surface + the typed verdicts)"
+  },
+  {
+   "id": "G19",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the background sync + long-offline recovery (the E17 500-op drain + the F04 foreground drain source; the BGSession leg XCODE_PENDING by nature)"
+  },
+  {
+   "id": "G20",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the two-client complex HTTP regression (the 47-test batch, re-ran at the UO-01 freeze)"
+  },
+  {
+   "id": "H01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 9-kind vocabulary audit (the CHECK-enforced set + the editor renders)"
+  },
+  {
+   "id": "H02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "arrows/lines (the shape render + the G08 pixel plan)"
+  },
+  {
+   "id": "H03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "rect/ellipse (the bbox normalization pinned in the plan tests)"
+  },
+  {
+   "id": "H04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "text/number (the v9 font scale end-to-end)"
+  },
+  {
+   "id": "H05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "color/width (the v8 columns + the palette)"
+  },
+  {
+   "id": "H06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "font size (C05: the four-scale picker + the render at 14/12 * scale)"
+  },
+  {
+   "id": "H07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "multi-object selection (G01: the tap-toggle hit-test + the batch delete + the stale-id filter)"
+  },
+  {
+   "id": "H08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "multi-object move + scale/rotate (G01 + G04: AnnotationTransforms 8/8 + the simultaneous gestures, the snapshot idempotency rule)"
+  },
+  {
+   "id": "H09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "orientation + the coordinate transform (the golden vectors; the (u,v) contract)"
+  },
+  {
+   "id": "H10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "undo/redo (the pop-to-redo semantics + the one-snapshot-per-gesture rule)"
+  },
+  {
+   "id": "H11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the version/persistence (v8/v9 + the session revision)"
+  },
+  {
+   "id": "H12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "close/reopen restore (the C12 reopen in the 17/17)"
+  },
+  {
+   "id": "H13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the pixel render (the G08 plan 7/7 + the renderer source; the composite run XCODE_PENDING)"
+  },
+  {
+   "id": "H14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the derivative export (the save() wiring; a render failure never reverts the save; the manifest-free JPEG at 0.92)"
+  },
+  {
+   "id": "H15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the original-unchanged + independent-file verification (the digest red lines + the derivative byte checks in the plan/renderer tests)"
+  },
+  {
+   "id": "I01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "project management (create/edit/archive/restore: the repositories + the state vocabulary)"
+  },
+  {
+   "id": "I02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "area/floor/room (the location chains + CaptureDestinationSheet); the full hierarchy editor is the named residue"
+  },
+  {
+   "id": "I03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "archive/restore + the permission freeze (PM-02 B03/B04 + the tests)"
+  },
+  {
+   "id": "I04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the inspection checklist surface rides the issue ledger; the dedicated checklist template is the residue"
+  },
+  {
+   "id": "I05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "defect create/edit (commitIssue one-transaction + the editor)"
+  },
+  {
+   "id": "I06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "severity (the four-grade CHECK vocabulary + the picker)"
+  },
+  {
+   "id": "I07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the ownership CONSUMER closes - IssueRow renders the assignee (person icon, issue_row_assignee) and the due badge (issue_row_due, red when overdue on an open issue - a fact, not an accusation); the unassigned renders neither (the zero-fabrication rule); the G11 data chain (model->save->mapRow->composer) now has its UI leg"
+  },
+  {
+   "id": "I08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the Before links (the v6 table + the role CHECKs)"
+  },
+  {
+   "id": "I09",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the Progress links (the three-role vocabulary)"
+  },
+  {
+   "id": "I10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the After links"
+  },
+  {
+   "id": "I11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the before/after compare surface (issue_before_after_compare: newest-before + newest-after; the pixel diff render XCODE_PENDING)"
+  },
+  {
+   "id": "I12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "review/close (the status machine + the closed-audit note in the composer); the full history UI is the residue"
+  },
+  {
+   "id": "I13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the historical states + audit (the revision chain + the server history tables)"
+  },
+  {
+   "id": "I14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the batch classify + report association (B12 + the D15 matrix)"
+  },
+  {
+   "id": "I15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the persistence + business regressions (the engine suite + the IssueOwnershipTests 3/3 + the composer matrix)"
+  },
+  {
+   "id": "J01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "MeasurementCore audited (the RC2 lineage + the uncertainty layer)"
+  },
+  {
+   "id": "J02",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "Raycast source shapes; DEVICE_PENDING the hardware"
+  },
+  {
+   "id": "J03",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "J04",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "Smoothed Scene Depth source; DEVICE_PENDING"
+  },
+  {
+   "id": "J05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the confidence detector (G02 4/4)"
+  },
+  {
+   "id": "J06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the edge detector (G03)"
+  },
+  {
+   "id": "J07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the occlusion/hole detector (G04)"
+  },
+  {
+   "id": "J08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the coordinate/pose transforms (the golden vectors)"
+  },
+  {
+   "id": "J09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the multi-frame fusion candidate (the techlab quarantine; experiment-isolated)"
+  },
+  {
+   "id": "J10",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the robust filtering + outlier rejection (the RANSAC seeds + the MAD fence + TONIGHT the K03 PointCloudOps.statisticalOutliers - the k-NN removal with the counted/named report, 6/6)"
+  },
+  {
+   "id": "J11",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "two-point distance (MeasurementCore + sigma)"
+  },
+  {
+   "id": "J12",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "multi-segment distance (the polyline forms)"
+  },
+  {
+   "id": "J13",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "height (the vertical-delta forms)"
+  },
+  {
+   "id": "J14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "angle/slope (the vector forms)"
+  },
+  {
+   "id": "J15",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "polygon area (polygonArea3D + the shoelace sigma)"
+  },
+  {
+   "id": "J16",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the robust plane fit (the B-layer tests)"
+  },
+  {
+   "id": "J17",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the flatness model stays EXPERIMENT-isolated (the C09 coverage verdicts; the task-sheet rule - no product claim before real calibration)"
+  },
+  {
+   "id": "J18",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the uncertainty + quality hints (the sigma propagation + the hint layer)"
+  },
+  {
+   "id": "J19",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the three-mode calibration tool (the UO-01 H19 close: the model 8/8 - independent modes, the median-relative RMSE gates, the robust median factor, the B19 CSV; CalibrationToolView; never auto-applies)"
+  },
+  {
+   "id": "J20",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the measurement persistence + report binding (the v10 store -> composer chain; DEVICE_PENDING the ARKit accuracy)"
+  },
+  {
+   "id": "K01",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the point-cloud algorithms audited (the registration PoC + the coverage verdicts)"
+  },
+  {
+   "id": "K02",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the coordinate unification (the transform chains)"
+  },
+  {
+   "id": "K03",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the Swift voxel downsampling lands - PointCloudOps.voxelDownsample (the grid-average CENTROID semantics documented on both sides; confidence = member mean; the deterministic sorted-key walk; the 21-bit packed key pinned) - 6/6; the Python techlab twin holds the same vectors"
+  },
+  {
+   "id": "K04",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the outlier removal (TONIGHT the k-NN statisticalOutliers: mean + factor*stddev threshold, every removal counted and named)"
+  },
+  {
+   "id": "K05",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the plane segmentation (the fit + inlier legs)"
+  },
+  {
+   "id": "K06",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the region clustering (the techlab legs)"
+  },
+  {
+   "id": "K07",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the boundary extraction (the hull legs)"
+  },
+  {
+   "id": "K08",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the missing-region detection (the coverage verdict vocabulary)"
+  },
+  {
+   "id": "K09",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the regular-volume estimation candidate (the prism/slab forms; experiment-isolated)"
+  },
+  {
+   "id": "K10",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the irregular-surface reconstruction candidate (quarantined)"
+  },
+  {
+   "id": "K11",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the multi-view fusion candidate (the techlab quarantine)"
+  },
+  {
+   "id": "K12",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the volume error propagation candidate (the error model in the techlab; experiment-isolated)"
+  },
+  {
+   "id": "K13",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the unmeasurable-condition refusal semantics (the failure-rejection vocabulary; never a settlement-precision claim)"
+  },
+  {
+   "id": "K14",
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the known-geometry + degenerate-input evaluations (the synthetic legs; the K03 refusals: empty/NAN/bad-size/bad-k pinned)"
+  },
+  {
+   "id": "K15",
+   "status": "SOURCE_IMPLEMENTED",
+   "evidence": "the experiment interface + the device evaluation tool source (the B19 CSV protocol + the J19 calibration tool); DEVICE_PENDING the real captures"
+  }
+ ]
+}

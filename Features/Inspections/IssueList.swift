@@ -111,6 +111,18 @@ struct IssueRow: View {
                 Text("rev \(issue.revision)")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
+                // I07 (UO-01 G11's consumer): the ownership rides
+                // the row WHEN SET - an unassigned issue renders
+                // neither (never a fabricated owner)
+                if !issue.assignee.isEmpty {
+                    Label(issue.assignee,
+                          systemImage: "person.crop.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier(
+                            "issue_row_assignee")
+                }
                 Spacer()
                 Text(issue.status.rawValue.replacingOccurrences(
                         of: "_", with: " ").capitalized)
@@ -121,9 +133,34 @@ struct IssueRow: View {
                         statusColor.opacity(0.15)))
                     .foregroundStyle(statusColor)
             }
+            // I07: the due date badge - red when overdue (the
+            // status stays honest: open+past-due is a fact, not
+            // an accusation)
+            if let due = issue.dueDate {
+                let overdue = issue.status != .closed
+                    && issue.status != .resolved
+                    && due < Date()
+                Label(Self.dueFormatter.string(from: due),
+                      systemImage: overdue
+                        ? "clock.badge.exclamationmark"
+                        : "calendar")
+                    .font(.caption2)
+                    .foregroundStyle(overdue ? .red : .secondary)
+                    .accessibilityIdentifier(
+                        "issue_row_due")
+            }
         }
         .padding(.vertical, 2)
     }
+
+    /// The shared due-date formatter (the composer's date row and
+    /// this badge draw the same yyyy-MM-dd).
+    static let dueFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "yyyy-MM-dd"
+        df.timeZone = TimeZone(identifier: "UTC")
+        return df
+    }()
 
     private var severityIcon: String {
         switch issue.severity {
