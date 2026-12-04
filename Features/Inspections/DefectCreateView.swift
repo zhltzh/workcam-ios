@@ -121,7 +121,8 @@ struct DefectCreateView: View {
             in: .whitespaces)
 
         // the local row FIRST (offline-first: the defect exists
-        // on site the moment the foreman taps Create - G10)
+        // on site the moment the foreman taps Create - G10;
+        // G11: the assignee + the optional due date ride the row)
         let record = IssueRecord(
             issueID: issueID,
             projectID: project.projectID,
@@ -129,6 +130,9 @@ struct DefectCreateView: View {
             severity: severity,
             status: .open,
             remediationNote: note,
+            assignee: assignee.trimmingCharacters(
+                in: .whitespaces),
+            dueDate: hasDueDate ? dueDate : nil,
             revision: 1,
             createdAt: Date())
 

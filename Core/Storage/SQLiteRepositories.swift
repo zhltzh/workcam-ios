@@ -444,8 +444,17 @@ final class SQLiteIssueRepository: @unchecked Sendable {
                               SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 4, record.severity, -1,
                               SQLITE_TRANSIENT)
-            sqlite3_bind_text(stmt, 5, "", -1, SQLITE_TRANSIENT)
-            sqlite3_bind_double(stmt, 6, 0)
+            // G11: the REAL ownership - the editor's assignee and
+            // due date ride the write (the hardcoded empty/0 era
+            // ends; nil date binds NULL, never epoch)
+            sqlite3_bind_text(stmt, 5, record.assignee, -1,
+                              SQLITE_TRANSIENT)
+            if let due = record.dueDate {
+                sqlite3_bind_double(stmt, 6,
+                    due.timeIntervalSince1970)
+            } else {
+                sqlite3_bind_null(stmt, 6)
+            }
             sqlite3_bind_text(stmt, 7, record.remediationNote,
                               -1, SQLITE_TRANSIENT)
             sqlite3_bind_text(stmt, 8, record.status.rawValue,
@@ -483,6 +492,14 @@ final class SQLiteIssueRepository: @unchecked Sendable {
         else { return nil }
         let severity = sqlite3_column_text(stmt, 3)
             .map { String(cString: $0) } ?? "medium"
+        // G11: the ownership columns (4=assignee, 5=due_date;
+        // NULL or epoch-0 maps to the honest nil)
+        let assignee = sqlite3_column_text(stmt, 4)
+            .map { String(cString: $0) } ?? ""
+        let dueRaw = sqlite3_column_double(stmt, 5)
+        let dueDate = sqlite3_column_type(stmt, 5)
+                == SQLITE_NULL || dueRaw <= 0
+            ? nil : Date(timeIntervalSince1970: dueRaw)
         let note = sqlite3_column_text(stmt, 6)
             .map { String(cString: $0) } ?? ""
         let stateRaw = sqlite3_column_text(stmt, 7)
@@ -495,6 +512,8 @@ final class SQLiteIssueRepository: @unchecked Sendable {
             status: IssueRecord.Status(rawValue: stateRaw)
                 ?? .open,
             remediationNote: note,
+            assignee: assignee,
+            dueDate: dueDate,
             revision: Int(sqlite3_column_int64(stmt, 9)),
             createdAt: Date(timeIntervalSince1970:
                 sqlite3_column_double(stmt, 8)))

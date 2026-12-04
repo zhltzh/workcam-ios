@@ -229,27 +229,39 @@ public enum ReportContent {
                     note: "No remediation photo links recorded "
                         + "yet - link photos from the defect "
                         + "detail to build the pairs."))
-            } else {
-                for issue in linkedIssues {
-                    let links = inputs.issuePhotoLinks
-                        .filter { $0.issueID == issue.issueID }
-                    let before = links.first {
-                        $0.role == "before" }?.photoID
-                    let after = links.first {
-                        $0.role == "after" }?.photoID
-                    var rows: [(String, String)] = [
-                        ("Severity",
-                         issue.severity.capitalized),
-                        ("State",
-                         issue.status.rawValue
-                             .replacingOccurrences(
-                                 of: "_", with: " ")
-                             .capitalized),
-                    ]
-                    if !issue.remediationNote.isEmpty {
-                        rows.append(("Remediation note",
-                                     issue.remediationNote))
-                    }
+                } else {
+                    for issue in linkedIssues {
+                        let links = inputs.issuePhotoLinks
+                            .filter { $0.issueID == issue.issueID }
+                        let before = links.first {
+                            $0.role == "before" }?.photoID
+                        let after = links.first {
+                            $0.role == "after" }?.photoID
+                        var rows: [(String, String)] = [
+                            ("Severity",
+                             issue.severity.capitalized),
+                            ("State",
+                             issue.status.rawValue
+                                 .replacingOccurrences(
+                                     of: "_", with: " ")
+                                 .capitalized),
+                        ]
+                        // G11: the ownership rides the defect
+                        // sections WHEN SET - an unassigned issue
+                        // with no deadline renders neither row
+                        // (never a fabricated owner/due)
+                        if !issue.assignee.isEmpty {
+                            rows.append(("Owner", issue.assignee))
+                        }
+                        if let due = issue.dueDate {
+                            let df = DateFormatter()
+                            df.dateFormat = "yyyy-MM-dd"
+                            rows.append(("Due", df.string(from: due)))
+                        }
+                        if !issue.remediationNote.isEmpty {
+                            rows.append(("Remediation note",
+                                         issue.remediationNote))
+                        }
                     sections.append(Section(
                         heading: "Defect: \(issue.title)",
                         rows: rows,

@@ -127,6 +127,13 @@ public struct IssueRecord: Codable, Sendable, Identifiable, Equatable {
     public var severity: String          // low | medium | high | critical
     public var status: Status
     public var remediationNote: String   // human-entered (v12)
+    /// UO-01 G11: the remediation ownership - the assignee the
+    /// defect editor collects and the reports carry. Empty is
+    /// honest (unassigned), never fabricated.
+    public var assignee: String
+    /// UO-01 G11: the remediation deadline; nil = no due date
+    /// claimed (the store's 0/NULL maps to nil, never epoch).
+    public var dueDate: Date?
     public var revision: Int
     public let createdAt: Date
 
@@ -135,7 +142,10 @@ public struct IssueRecord: Codable, Sendable, Identifiable, Equatable {
 
     public init(issueID: String, projectID: String, title: String,
                 severity: String, status: Status = .open,
-                remediationNote: String = "", revision: Int = 1,
+                remediationNote: String = "",
+                assignee: String = "",
+                dueDate: Date? = nil,
+                revision: Int = 1,
                 createdAt: Date) {
         self.issueID = issueID
         self.projectID = projectID
@@ -143,6 +153,8 @@ public struct IssueRecord: Codable, Sendable, Identifiable, Equatable {
         self.severity = severity
         self.status = status
         self.remediationNote = remediationNote
+        self.assignee = assignee
+        self.dueDate = dueDate
         self.revision = revision
         self.createdAt = createdAt
     }
@@ -152,8 +164,36 @@ public struct IssueRecord: Codable, Sendable, Identifiable, Equatable {
         case projectID = "project_id"
         case title, severity, status
         case remediationNote = "remediation_note"
+        case assignee
+        case dueDate = "due_date"
         case revision
         case createdAt = "created_at"
+    }
+
+    /// Backward-compatible decoding: rows predating G11 carry no
+    /// assignee/due_date keys - they decode as the honest
+    /// defaults, never as failures.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(
+            keyedBy: CodingKeys.self)
+        issueID = try c.decode(String.self,
+                               forKey: .issueID)
+        projectID = try c.decode(String.self,
+                                 forKey: .projectID)
+        title = try c.decode(String.self, forKey: .title)
+        severity = try c.decode(String.self,
+                                forKey: .severity)
+        status = try c.decode(Status.self, forKey: .status)
+        remediationNote = try c.decodeIfPresent(
+            String.self, forKey: .remediationNote) ?? ""
+        assignee = try c.decodeIfPresent(
+            String.self, forKey: .assignee) ?? ""
+        dueDate = try c.decodeIfPresent(
+            Date.self, forKey: .dueDate)
+        revision = try c.decodeIfPresent(
+            Int.self, forKey: .revision) ?? 1
+        createdAt = try c.decode(Date.self,
+                                  forKey: .createdAt)
     }
 }
 
