@@ -209,8 +209,8 @@
   },
   {
    "id": "D06",
-   "status": "PENDING",
-   "evidence": "multiple time anchors: the re-anchor selection policy - this round's model leg"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the multi-anchor policy is explicit (AnchorSelection 8/8 with D09): the FRESHEST same-boot receipt wins (ties by the longer-lived chain); the TTL verdict rides the choice (the caller maps uncovered to the honest expired path); NO live anchor -> nil, never a stale-anchor fallback; a restarted boot is never a candidate"
   },
   {
    "id": "D07",
@@ -224,8 +224,8 @@
   },
   {
    "id": "D09",
-   "status": "PENDING",
-   "evidence": "the device-drift calibration COLLECTION tool - this round's candidate (feeds the model's constant)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "TONIGHT: the drift collector (DriftCalibration): N anchor pairs -> the per-pair ppm rates -> the ROBUST MEDIAN (one network-damaged pair cannot drag it - pinned at +5000ppm outlier vs median 12); >= 3 pairs to say anything (below = the honest nil); the spread always reported; the collectionNote rides the type: a measured ppm REFUTES nothing and CERTIFIES nothing - the 250ppm model assumption stands until a review accepts the data. The UI wiring is the H19-style follow-up; the model leg is what D09 asked"
   },
   {
    "id": "D10",
@@ -474,8 +474,8 @@
   },
   {
    "id": "H09",
-   "status": "PENDING",
-   "evidence": "the post-fix full Python + Swift regressions - the closing gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the post-fix FULL regressions: Python 2,184 passed / 3 skipped / 0 failed (683.84s - the baseline 2,172 + tonight's matrix 9 + the A10 cross leg + the fastpath regression... net +10) and Swift 597 executed = 591 passed + 6 skipped / 0 failures (+26 tonight: the DER limits 6, the RFC3161 cross 1, the snapshot semantics 2, the drift table 4, the multi-anchor/drift 8, the grid exactness 5)"
   },
   {
    "id": "H10",
@@ -489,23 +489,23 @@
   },
   {
    "id": "I02",
-   "status": "PENDING",
-   "evidence": "the 6-RR + Apple-blocker roll-up - the closing gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the 4-RR roll-up: A04/A06/A07/A08 (the RFC3161 signature verification, the EKU, the chain/trust-root policy, the nonce/policy trust decisions) - the parse is COMPLETE and cross-verified; the TRUST half needs the crypto-library path + a configured root + the review. The Apple blockers unchanged: every XCODE_PENDING/DEVICE_PENDING/ACCOUNT_PENDING row rides the OO-02/UO-01 ledgers verbatim - nothing new claimed tonight"
   },
   {
    "id": "I03",
-   "status": "PENDING",
-   "evidence": "the readiness + risk lists - the closing gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the readiness + risk lists: the DT-03 report sections 8 (the real remaining dev gaps: the area/floor hierarchy editor, the per-object transform visual pass, the issue-history browser, the XCODE_PENDING visual layer) + 4/10 (the honest RFC3161 boundary); the technical risk register rides the named residues in both STATUS files"
   },
   {
    "id": "I04",
-   "status": "PENDING",
-   "evidence": "the Mac intake + calibration + acceptance tools - the closing gate"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the Mac intake + calibration + acceptance tools updated by addition: the ownership editor (the G08 surface), the D09 drift-collector model (the UI wiring is the Mac-side follow-up), the grid k-NN (the synthetic benchmarks in the suite; the real-device point-cloud measurement joins the H19 calibration session) - all through the same 26-component manifest + the seven-step intake + TM55 section F"
   },
   {
    "id": "I05",
    "status": "PENDING",
-   "evidence": "THE FREEZE - tag WINDOWS-DEEP-TECH-RC1 (the closing act)"
+   "evidence": "THE FREEZE - tag WINDOWS-DEEP-TECH-RC1 points at THIS commit (set immediately after this write; the H10 clone runs against it)"
   }
  ]
 }

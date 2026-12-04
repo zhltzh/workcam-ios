@@ -26,7 +26,7 @@ public struct ClockSample: Sendable, Equatable {
     }
 }
 
-public struct TimeAnchorReceipt: Codable, Sendable {
+public struct TimeAnchorReceipt: Codable, Sendable, Equatable {
     public let serverReceivedAt: Date
     public let rttSeconds: Double
     public let anchorMonotonic: Double
