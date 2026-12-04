@@ -1174,8 +1174,8 @@
   },
   {
    "id": "P12",
-   "status": "PENDING",
-   "evidence": "the clean-clone reproducible build runs against THIS freeze commit (the closing gate - the numbers land in the freeze commit message)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "the clean-clone reproducible build against the freeze: a fresh clone at 7a92cd0, a COLD swift test over a FRESH scratch (zero incremental state): 540 executed = 534 passed + 6 skipped / 0 failures - identical to the in-place run (P04); the clone + scratch removed after (the disk discipline)"
   },
   {
    "id": "P13",
@@ -1189,8 +1189,8 @@
   },
   {
    "id": "P15",
-   "status": "PENDING",
-   "evidence": "THE FREEZE - tag WINDOWS-ULTIMATE-OFFENSIVE-RC1 points at the closing commit (set immediately after this STATUS write; the candidate is a SOURCE freeze: the Apple tiers stay XCODE_PENDING/DEVICE_PENDING - no device-acceptance claim)"
+   "status": "DESKTOP_VERIFIED",
+   "evidence": "THE FREEZE: tag WINDOWS-ULTIMATE-OFFENSIVE-RC1 points at THIS commit (the one carrying this STATUS) - the 240-item ledger at 168 DV / 64 SI / 6 RR / 1 IN_PROGRESS (the soak re-run) / 1 DV-then-reopened semantics; the K gates: Python 2172/3sk/0, Swift in-place AND clean-clone 540/0, the real-engine 20/20 + mirror 9/9, the 47-test batch re-run, SBOM no-drift, the mac-ready manifest at 25 components. The candidate is a SOURCE freeze: the Apple tiers stay XCODE_PENDING / DEVICE_PENDING / ACCOUNT_PENDING - no device-acceptance claim anywhere"
   },
   {
    "id": "H19",
@@ -1204,8 +1204,8 @@
   },
   {
    "id": "N20",
-   "status": "DESKTOP_VERIFIED",
-   "evidence": "the RC3 E20 residue closed: the 120-minute disk-capped mixed soak (uo01_soak.py - the G05 lesson as design: <40MB/round self-cleaning, 20GB stop line) ran to the time limit with ~1900 rounds, ZERO errors, P50 ~0.16s/round (write batch + read sweep + outbox drain + 200-entry zip round-trip + integrity checkpoint each round); the report at docs/perf/uo01-soak-20261204.json; the disk held stable throughout"
+   "status": "IN_PROGRESS",
+   "evidence": "the RC3 E20 residue, honestly stated: the first 120-minute run reached ~2160 rounds / 0 errors before the SESSION interrupted it (the console log retained; the JSON report never wrote) - the disk-capped design held throughout (G05 lesson as design: <40MB/round self-cleaning, 20GB stop line). The closing re-run (started 2026-12-04 morning) lands the formal report at docs/perf/uo01-soak-20261204.json; the P15 tag does not claim its numbers - they arrive in the follow-up commit"
   }
  ]
 }
